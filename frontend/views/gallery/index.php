@@ -24,9 +24,9 @@ declare(strict_types=1);
         <div class="col-md-3">
             <select name="sede" class="form-select form-select-custom w-100">
                 <option value="">Todas las Sedes</option>
-                <option value="Cercado" <?= $sede === 'Cercado' ? 'selected' : '' ?>>Cercado</option>
-                <option value="Lima Norte" <?= $sede === 'Lima Norte' ? 'selected' : '' ?>>Lima Norte</option>
-                <option value="Villa" <?= $sede === 'Villa' ? 'selected' : '' ?>>Villa</option>
+                <?php foreach (sedes() as $sedeOption): ?>
+                    <option value="<?= e($sedeOption) ?>" <?= $sede === $sedeOption ? 'selected' : '' ?>><?= e($sedeOption) ?></option>
+                <?php endforeach; ?>
             </select>
         </div>
         <div class="col-md-1 text-end">

@@ -31,6 +31,11 @@ final class Router
         return $this->addRoute('PUT', $path, $handler, $middlewares, $name);
     }
 
+    public function patch(string $path, array|callable $handler, array $middlewares = [], ?string $name = null): self
+    {
+        return $this->addRoute('PATCH', $path, $handler, $middlewares, $name);
+    }
+
     public function delete(string $path, array|callable $handler, array $middlewares = [], ?string $name = null): self
     {
         return $this->addRoute('DELETE', $path, $handler, $middlewares, $name);
@@ -164,8 +169,10 @@ final class Router
             || str_starts_with($cleanUri, '/api/');
 
         // Validar CSRF automáticamente en mutaciones HTTP (POST, PUT, DELETE)
-        if (in_array($method, ['POST', 'PUT', 'DELETE'], true) && !in_array('no-csrf', $middlewares, true)) {
-            $inputJson = json_decode((string)file_get_contents('php://input'), true) ?: [];
+        if (in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE'], true) && !in_array('no-csrf', $middlewares, true)) {
+            $inputJson = json_decode((string)file_get_contents('php://input'), true);
+            if (!is_array($inputJson)) $inputJson = [];
+            $_POST = array_merge($_POST, $inputJson);
             $allHeaders = function_exists('getallheaders') ? (getallheaders() ?: []) : [];
             $headerToken = $_SERVER['HTTP_X_CSRF_TOKEN']
                 ?? $_SERVER['HTTP_X_XSRF_TOKEN']

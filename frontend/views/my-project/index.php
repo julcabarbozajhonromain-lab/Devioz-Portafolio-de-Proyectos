@@ -3,13 +3,58 @@
 declare(strict_types=1);
 
 /** @var \App\Models\Project $project */
+/** @var \App\Models\Project[] $projects */
 /** @var array $milestones */
 /** @var array $deliveries */
 /** @var array $evaluations */
 /** @var array $checkIns */
 /** @var array $comments */
 /** @var int $progress */
+/** @var bool $canUseWizard */
+$projects = $projects ?? [$project];
+$canUseWizard = $canUseWizard ?? true;
+$missingWizardItems = [];
+if (empty($project->tech_stack)) {
+    $missingWizardItems[] = 'Tecnologías';
+}
+if (empty($project->repository_url)) {
+    $missingWizardItems[] = 'GitHub';
+}
+if (empty($project->video_url)) {
+    $missingWizardItems[] = 'Video demo';
+}
+if (empty($project->documentation)) {
+    $missingWizardItems[] = 'Documentación';
+}
 ?>
+
+<?php if (count($projects) > 1): ?>
+    <!-- Selector de Proyectos Activos y Compartidos -->
+    <div class="card-custom p-3 mb-3">
+        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
+            <div class="small fw-bold" style="color: #1F2937;">
+                <i class="fa-solid fa-layer-group text-success me-1"></i>
+                Tus proyectos activos y compartidos (<?= count($projects) ?>)
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <?php foreach ($projects as $item): ?>
+                    <?php
+                        $isSelected = (int)$item->id === (int)$project->id;
+                        $isOwnerItem = (int)$item->developer_id === (int)auth()->id();
+                    ?>
+                    <a href="<?= url('/my-project?project_id=' . $item->id) ?>"
+                       class="btn btn-sm <?= $isSelected ? 'btn-brand' : 'btn-ghost' ?> d-inline-flex align-items-center gap-2">
+                        <span class="font-monospace"><?= e($item->code) ?></span>
+                        <span><?= e($item->name) ?></span>
+                        <?php if (!$isOwnerItem): ?>
+                            <span class="badge bg-info-subtle text-info-emphasis" style="font-size: 0.65rem;">Colaborador</span>
+                        <?php endif; ?>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </div>
+<?php endif; ?>
 
 <!-- Encabezado Corporativo del Proyecto (Estilo Devioz) -->
 <div class="card-custom p-4 mb-4">
@@ -19,6 +64,9 @@ declare(strict_types=1);
                 <span class="badge font-monospace fw-bold" style="background: rgba(31, 41, 55, 0.08); color: #1F2937; border: 1px solid #DBE2E8; font-size: 0.85rem;"><?= e($project->code) ?></span>
                 <?= $project->statusBadge() ?>
                 <span class="badge-sede"><?= e($project->sede) ?></span>
+                <?php if ((int)$project->developer_id !== (int)auth()->id()): ?>
+                    <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">Proyecto compartido</span>
+                <?php endif; ?>
             </div>
             <h3 class="fw-bold mb-1 project-hero-title" style="color: #1F2937; font-size: 1.45rem; letter-spacing: -0.01em;"><?= e($project->name) ?></h3>
             <div class="text-secondary small">
@@ -26,12 +74,58 @@ declare(strict_types=1);
                 <span class="mx-2">&bull;</span>
                 <span>Asignado el: <strong><?= format_date($project->assigned_at) ?></strong></span>
             </div>
+            <?php if (!empty($project->repository_url) || !empty($project->live_url) || !empty($project->video_url)): ?>
+                <div class="d-flex align-items-center gap-2 flex-wrap mt-2">
+                    <?php if (!empty($project->repository_url)): ?>
+                        <a href="<?= e($project->repository_url) ?>" target="_blank" class="btn btn-ghost btn-sm py-1 px-2 d-inline-flex align-items-center gap-1" style="font-size: 0.78rem;">
+                            <i class="fa-brands fa-github"></i><span>GitHub</span>
+                        </a>
+                    <?php endif; ?>
+                    <?php if (!empty($project->live_url)): ?>
+                        <a href="<?= e($project->live_url) ?>" target="_blank" class="btn btn-ghost btn-sm py-1 px-2 d-inline-flex align-items-center gap-1" style="font-size: 0.78rem;">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i><span>Demo en vivo</span>
+                        </a>
+                    <?php endif; ?>
+                    <?php if (!empty($project->video_url)): ?>
+                        <a href="<?= url('/projects/' . $project->id) ?>" class="btn btn-ghost btn-sm py-1 px-2 d-inline-flex align-items-center gap-1" style="font-size: 0.78rem;">
+                            <i class="fa-brands fa-youtube text-danger"></i><span>Ver video demo</span>
+                        </a>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
         </div>
-        <div class="text-md-end p-3 rounded-3" style="background: #F4F7F9; border: 1px solid #E0E8ED;">
-            <span class="text-secondary small d-block">Avance Ponderado:</span>
-            <div class="fs-4 fw-bold" style="color: #10B981;"><?= $progress ?>%</div>
+        <div class="d-flex flex-column align-items-stretch align-items-md-end gap-2">
+            <div class="d-flex flex-wrap justify-content-md-end gap-2">
+                <a href="<?= url('/projects/' . $project->id) ?>" class="btn btn-ghost d-inline-flex align-items-center justify-content-center gap-2">
+                    <i class="fa-solid fa-eye"></i><span>Ver detalle completo</span>
+                </a>
+                <?php if ($canUseWizard): ?>
+                    <a href="<?= url('/projects/' . $project->id . '/wizard') ?>" class="btn btn-brand-outline d-inline-flex align-items-center justify-content-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i><span>Asistente del proyecto</span>
+                    </a>
+                <?php endif; ?>
+                <a href="<?= url('/projects/' . $project->id . '/board') ?>" class="btn btn-brand d-inline-flex align-items-center justify-content-center gap-2">
+                    <i class="fa-solid fa-table-columns"></i><span>Abrir espacio de trabajo</span>
+                </a>
+            </div>
+            <div class="text-md-end p-3 rounded-3" style="background: #F4F7F9; border: 1px solid #E0E8ED;">
+                <span class="text-secondary small d-block">Avance Ponderado:</span>
+                <div class="fs-4 fw-bold" style="color: #10B981;"><?= $progress ?>%</div>
+            </div>
         </div>
     </div>
+
+    <?php if ($canUseWizard && !empty($missingWizardItems)): ?>
+        <div class="p-3 rounded-3 mb-3 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2" style="background: #EEF8F5; border: 1px solid #B6E8D5;">
+            <div class="small" style="color: #1D3447;">
+                <i class="fa-solid fa-wand-magic-sparkles text-success me-1"></i>
+                <strong>Guía inicial pendiente:</strong> completa <?= e(implode(', ', $missingWizardItems)) ?> para que tu proyecto muestre todo su detalle técnico.
+            </div>
+            <a href="<?= url('/projects/' . $project->id . '/wizard') ?>" class="btn btn-sm btn-brand flex-shrink-0">
+                Completar ahora
+            </a>
+        </div>
+    <?php endif; ?>
 
     <!-- Barra de Progreso Devioz -->
     <div class="progress" style="height: 6px; border-radius: 999px; background: #E0E8ED;">
@@ -351,6 +445,7 @@ declare(strict_types=1);
 
                     <form action="<?= url('/my-project/check-in') ?>" method="POST">
                         <?= csrf_field() ?>
+                        <input type="hidden" name="project_id" value="<?= $project->id ?>">
 
                         <div class="mb-3">
                             <label for="window" class="form-label-custom">Ventana del Standup</label>
@@ -364,9 +459,6 @@ declare(strict_types=1);
                         <div class="mb-3">
                             <div class="d-flex justify-content-between align-items-center mb-1">
                                 <label for="hours_worked" class="form-label-custom mb-0">Horas Invertidas en la Sesión</label>
-                                <button type="button" class="btn btn-link p-0 text-decoration-none small" id="copyTrackerHoursBtn" style="font-size: 0.75rem; color: #10B981;">
-                                    <i class="fa-solid fa-stopwatch me-1"></i> Copiar de Jornada Devioz
-                                </button>
                             </div>
                             <input type="number" step="0.5" min="0.5" max="12" name="hours_worked" id="hours_worked" class="form-control form-control-custom" value="3.5" required>
                         </div>

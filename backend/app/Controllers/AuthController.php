@@ -8,6 +8,7 @@ use App\Core\Auth;
 use App\Core\Session;
 use App\Core\Validator;
 use App\Models\AuditLog;
+use App\Models\Sede;
 use App\Models\User;
 
 /**
@@ -72,7 +73,7 @@ class AuthController extends BaseController
         $validator = $this->validate($_POST, [
             'name'     => 'required|min:3|max:255',
             'email'    => 'required|email|unique:users,email',
-            'sede'     => 'required|in:Cercado,Lima Norte,Villa',
+            'sede'     => 'required',
             'password' => 'required|min:8',
         ]);
 
@@ -85,6 +86,11 @@ class AuthController extends BaseController
         }
 
         if ($validator->fails()) {
+            redirect('/register');
+        }
+
+        if (!Sede::isActiveName(trim((string)($_POST['sede'] ?? '')))) {
+            Session::flash('error', 'Selecciona una sede activa.');
             redirect('/register');
         }
 

@@ -94,7 +94,7 @@ $unassignedProjects = $unassignedProjects ?? [];
                         <td>
                             <div class="fw-semibold text-dark"><?= e($up['project_name']) ?></div>
                         </td>
-                        <td class="col-sede"><span class="badge-sede"><?= e($up['project_sede'] ?: 'Lima Norte') ?></span></td>
+                        <td class="col-sede"><span class="badge-sede"><?= e($up['project_sede'] ?: 'Cercado') ?></span></td>
                         <td>
                             <span class="badge bg-warning-subtle text-warning border border-warning-subtle fw-semibold" style="font-size: 0.72rem;">En Espera</span>
                         </td>

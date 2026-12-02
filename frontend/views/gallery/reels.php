@@ -9,20 +9,20 @@ declare(strict_types=1);
 ?>
 
 <div class="bili-experience-container">
-    <!-- 1. BARRA SUPERIOR DE CONTROL LIQUID GLASS -->
+    <!-- 1. BARRA SUPERIOR DE CONTROL (DISEÑO SÓLIDO BLANCO) -->
     <div class="bili-feed-header d-flex flex-wrap align-items-center justify-content-between gap-3">
         <div class="d-flex align-items-center gap-3">
-            <a href="<?= url('/gallery') ?>" class="btn btn-outline-light btn-sm rounded-pill d-inline-flex align-items-center gap-2" title="Volver a la Galería General" style="backdrop-filter: blur(8px); background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.2);">
+            <a href="<?= url('/gallery') ?>" class="btn btn-sm rounded-pill d-inline-flex align-items-center gap-2 bili-back-btn" title="Volver a la Galería General">
                 <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
                 <span class="d-none d-sm-inline">Galería</span>
             </a>
             <div>
-                <h4 class="fw-bold mb-0 d-flex align-items-center gap-2" style="font-size: 20px; color: #FFFFFF !important; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8) !important;">
-                    <i class="fa-solid fa-film text-info"></i>
+                <h4 class="fw-bold mb-0 d-flex align-items-center gap-2 bili-header-title">
+                    <i class="fa-solid fa-film bili-header-icon" aria-hidden="true"></i>
                     <span>Devioz Reels</span>
                 </h4>
-                <p class="small mb-0 d-none d-md-block" style="font-size: 12.5px; color: rgba(255, 255, 255, 0.82) !important;">
-                    Demostraciones técnicas y sustentaciones de software (Catálogo interactivo estilo Bilibili).
+                <p class="small mb-0 d-none d-md-block bili-header-subtitle">
+                    Demos propios y videos de referencia relacionados con cada proyecto.
                 </p>
             </div>
         </div>
@@ -39,12 +39,13 @@ declare(strict_types=1);
         <!-- Buscador en tiempo real y contador -->
         <div class="d-flex align-items-center gap-2 ms-auto ms-lg-0">
             <div class="bili-search-box">
-                <i class="fa-solid fa-magnifying-glass bili-search-icon"></i>
-                <input type="text" id="biliSearchInput" class="bili-search-input" placeholder="Buscar demo o tecnología..." style="background: rgba(255, 255, 255, 0.12) !important; color: #FFFFFF !important; border: 1px solid rgba(255, 255, 255, 0.25) !important;">
+                <i class="fa-solid fa-magnifying-glass bili-search-icon" aria-hidden="true"></i>
+                <input type="text" id="biliSearchInput" class="bili-search-input" placeholder="Buscar demo o tecnología...">
             </div>
-            <span class="badge rounded-pill py-2 px-3 small font-monospace d-none d-sm-inline-flex align-items-center gap-1.5" style="background: rgba(16, 185, 129, 0.25); border: 1px solid rgba(16, 185, 129, 0.5); color: #FFFFFF;">
-                <i class="fa-solid fa-play text-info"></i>
-                <span id="reelsCountBadge"><?= count($reels) ?></span> Demos
+            <span class="badge rounded-pill py-2 px-3 small font-monospace d-none d-sm-inline-flex align-items-center gap-2 bili-demos-counter">
+                <i class="fa-solid fa-play" aria-hidden="true"></i>
+                <span id="reelsCountBadge"><?= count($reels) ?></span>
+                <span>Demos</span>
             </span>
         </div>
     </div>
@@ -61,7 +62,16 @@ declare(strict_types=1);
                     $techStack = !empty($reel->tech_stack) && is_array($reel->tech_stack) ? $reel->tech_stack : [];
                     $primaryTech = !empty($techStack) ? $techStack[0] : 'Software TI';
                     $score = $reel->final_score ? number_format((float)$reel->final_score, 1) : '9.8';
-                    $searchData = strtolower($reel->name . ' ' . $reel->code . ' ' . $reel->clientName() . ' ' . implode(' ', $techStack) . ' ' . ($dev ? $dev->name : ''));
+                    $reelDescription = $reel->reel_description ?? $reel->description;
+                    $searchData = strtolower($reel->name . ' ' . ($reelDescription ?? '') . ' ' . ($dev ? $dev->name : ''));
+                    $isFinalized = ($reel->status ?? '') === 'completed';
+                    $isReference = !empty($reel->reel_is_reference);
+                    $deliveryStatus = $reel->reel_delivery_status ?? null;
+                    $deliveryStatusLabels = [
+                        'pending' => 'Entrega pendiente',
+                        'approved' => 'Entrega aprobada',
+                        'rejected' => 'Entrega observada',
+                    ];
                 ?>
                 <div class="bili-card js-bili-item" 
                      data-reel-index="<?= $index ?>"
@@ -75,7 +85,7 @@ declare(strict_types=1);
                      data-score="<?= $score ?>"
                      data-client="<?= e($reel->clientName()) ?>"
                      data-likes="<?= $likes ?>"
-                     data-desc="<?= e($reel->description ?: 'Demostración técnica de software, arquitectura de sistemas y aseguramiento de calidad.') ?>"
+                     data-desc="<?= e($reelDescription ?: 'Demostración técnica del proyecto.') ?>"
                      data-slug="<?= url("/gallery/{$reel->slug}") ?>"
                      data-stack='<?= json_encode($techStack) ?>'
                      data-search="<?= e($searchData) ?>">
@@ -83,23 +93,21 @@ declare(strict_types=1);
                     <!-- Caja del Poster con Proporción Vertical (~3:4) -->
                     <div class="bili-poster-box">
                         <img src="<?= e($thumbUrl) ?>" alt="<?= e($reel->name) ?>" class="bili-poster-img" loading="<?= $index < 10 ? 'eager' : 'lazy' ?>">
-                        
-                        <!-- Badges en las Esquinas estilo Bilibili -->
-                        <span class="bili-badge-pink">
-                            <i class="fa-regular fa-clock" style="font-size: 0.65rem;"></i> Free
+                        <span class="reel-status-watermark <?= $isFinalized ? 'is-finalized' : 'is-progress' ?>">
+                            <span class="reel-status-dot" aria-hidden="true"></span>
+                            <?= $isFinalized ? 'Proyecto finalizado' : 'Proyecto en curso' ?>
                         </span>
-                        <span class="bili-badge-glass">
-                            <i class="fa-solid fa-code me-1"></i><?= e($reel->code ?: 'DEV') ?>
-                        </span>
+                        <?php if ($isReference): ?>
+                            <span class="reel-reference-watermark">Video relacionado</span>
+                        <?php endif; ?>
+                        <?php if ($deliveryStatus !== null): ?>
+                            <span class="reel-delivery-watermark is-<?= e($deliveryStatus) ?>">
+                                <?= e($deliveryStatusLabels[$deliveryStatus] ?? 'Entrega en revisión') ?>
+                            </span>
+                        <?php endif; ?>
 
                         <!-- Overlay Liquid Glass que se activa con el Cursor (:hover) -->
                         <div class="bili-hover-overlay">
-                            <div class="bili-overlay-meta">
-                                <span class="bili-tag-pill"><?= e($primaryTech) ?></span>
-                                <div class="bili-duration-text">
-                                    <i class="fa-solid fa-star text-warning me-1"></i> QA Score <?= $score ?>/10
-                                </div>
-                            </div>
                             <!-- Botón Azul de Play de Bilibili -->
                             <button type="button" class="bili-play-btn" title="Reproducir sustentación en pantalla completa">
                                 <i class="fa-solid fa-play"></i> Play
@@ -109,12 +117,16 @@ declare(strict_types=1);
 
                     <!-- Información Debajo de la Tarjeta -->
                     <div class="bili-info-box">
-                        <h6 class="bili-card-title" title="<?= e($reel->name) ?>" style="color: #FFFFFF !important; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95) !important;">
+                        <h6 class="bili-card-title" title="<?= e($reel->name) ?>">
                             <?= e($reel->name) ?>
                         </h6>
-                        <div class="bili-dev-line" style="color: #FFFFFF !important;">
+                        <p class="bili-project-description"><?= e($reelDescription ?: 'Video de demostración del proyecto.') ?></p>
+                        <?php if ($isReference): ?>
+                            <p class="reel-reference-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> <?= e($reel->reel_video_note) ?></p>
+                        <?php endif; ?>
+                        <div class="bili-dev-line">
                             <img src="<?= e($dev ? $dev->avatarUrl() : '') ?>" alt="Dev" class="bili-dev-avatar" loading="lazy">
-                            <span class="text-truncate" style="color: rgba(255, 255, 255, 0.95) !important;"><?= e($dev ? $dev->name : 'Devioz Engineer') ?></span>
+                            <span class="text-truncate"><?= e($dev ? $dev->name : 'Devioz Engineer') ?></span>
                         </div>
                     </div>
 
@@ -134,8 +146,8 @@ declare(strict_types=1);
         <div class="card-custom p-5 text-center my-5" style="max-width: 500px; margin: 0 auto; background: rgba(255,255,255,0.06); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.15);">
             <div class="display-6 mb-3 text-secondary"><i class="fa-solid fa-film" aria-hidden="true"></i></div>
             <h5 class="fw-bold text-white mb-2">No hay demostraciones en video disponibles</h5>
-            <p class="text-white-50 small mb-4">Los ingenieros Devioz pueden registrar las URLs de sustentación en sus proyectos para que aparezcan aquí automáticamente.</p>
-            <a href="<?= url('/gallery') ?>" class="btn btn-brand btn-sm">Explorar Galería General</a>
+            <p class="text-white-50 small mb-4">Aquí aparecen videos registrados en proyectos y entregas, con su estado de avance y revisión.</p>
+            <a href="<?= url('/projects') ?>" class="btn btn-brand btn-sm">Ir a proyectos</a>
         </div>
     <?php endif; ?>
 </div>
@@ -149,10 +161,10 @@ declare(strict_types=1);
         <!-- Cabecera del Cinema Player -->
         <div class="bili-cinema-header">
             <div class="d-flex align-items-center gap-2 text-truncate me-3">
-                <span class="badge bg-danger px-2.5 py-1 rounded-pill fw-bold text-uppercase" style="font-size: 0.65rem;">
-                    <i class="fa-solid fa-circle-play me-1"></i> Bilibili Cinema
+                <span class="badge px-2.5 py-1 rounded-pill fw-bold text-uppercase cinema-brand-badge" style="font-size: 0.65rem;">
+                    <i class="fa-solid fa-circle-play me-1"></i> Devioz24 Cinema
                 </span>
-                <span class="text-white-50 small d-none d-md-inline" style="font-size: 13px;">| Devioz Technology Solutions</span>
+                <span class="small d-none d-md-inline cinema-header-org" style="font-size: 13px;">| Devioz Technology Solutions</span>
             </div>
             <button type="button" class="bili-cinema-close-btn" id="biliCloseCinemaBtn" aria-label="Cerrar reproductor">
                 <i class="fa-solid fa-xmark"></i>
@@ -172,19 +184,19 @@ declare(strict_types=1);
                 <!-- Título y Estadísticas de la Demo -->
                 <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
                     <div style="flex: 1; min-width: 250px;">
-                        <h4 class="fw-bold mb-1" id="cinemaVideoTitle" style="font-size: 1.25rem; color: #FFFFFF !important; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95) !important;">
+                        <h4 class="fw-bold mb-1 cinema-video-title" id="cinemaVideoTitle" style="font-size: 1.25rem;">
                             Título de la Demostración
                         </h4>
-                        <div class="d-flex align-items-center gap-2 flex-wrap" style="font-size: 0.80rem; color: rgba(255, 255, 255, 0.8) !important;">
-                            <span id="cinemaVideoClient" class="text-info fw-semibold">
+                        <div class="d-flex align-items-center gap-2 flex-wrap cinema-meta-row" style="font-size: 0.80rem;">
+                            <span id="cinemaVideoClient" class="fw-semibold cinema-client-name">
                                 <i class="fa-solid fa-building me-1"></i> Cliente Corporativo
                             </span>
                             <span>•</span>
-                            <span class="badge bg-success bg-opacity-75 text-white" id="cinemaVideoScore">
+                            <span class="badge bg-success text-white" id="cinemaVideoScore">
                                 QA Score 9.8/10
                             </span>
                             <span>•</span>
-                            <span id="cinemaVideoSede" class="badge bg-dark border border-secondary" style="color: rgba(255, 255, 255, 0.85) !important;">
+                            <span id="cinemaVideoSede" class="cinema-sede-badge">
                                 Sede
                             </span>
                         </div>
@@ -198,7 +210,7 @@ declare(strict_types=1);
                             <span id="cinemaLikeCount" class="fw-bold">24</span>
                         </button>
                         <!-- Compartir -->
-                        <button type="button" class="btn btn-outline-light btn-sm rounded-pill px-3 py-1.5 d-flex align-items-center gap-1.5" id="cinemaShareBtn" title="Copiar enlace directo">
+                        <button type="button" class="btn btn-sm rounded-pill px-3 py-1.5 d-flex align-items-center gap-1.5 cinema-share-btn" id="cinemaShareBtn" title="Copiar enlace directo">
                             <i class="fa-solid fa-share-nodes"></i>
                             <span class="d-none d-sm-inline">Compartir</span>
                         </button>
@@ -211,41 +223,41 @@ declare(strict_types=1);
                 </div>
 
                 <!-- Tarjeta del Desarrollador / Responsable -->
-                <div class="p-3 rounded-3 mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12);">
+                <div class="p-3 rounded-3 mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2 cinema-dev-card">
                     <div class="d-flex align-items-center gap-2.5">
-                        <img src="" id="cinemaDevAvatar" class="rounded-circle border border-info" width="42" height="42" style="object-fit: cover;" alt="Dev">
+                        <img src="" id="cinemaDevAvatar" class="rounded-circle border" width="42" height="42" style="object-fit: cover;" alt="Dev">
                         <div>
-                            <div class="fw-bold small d-flex align-items-center gap-1.5" id="cinemaDevName" style="color: #FFFFFF !important; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85) !important;">
+                            <div class="fw-bold small d-flex align-items-center gap-1.5 cinema-dev-name" id="cinemaDevName">
                                 Desarrollador Devioz
                                 <i class="fa-solid fa-circle-check text-info" style="font-size: 0.8rem;" title="Ingeniero Certificado"></i>
                             </div>
-                            <span style="font-size: 0.75rem; color: rgba(255, 255, 255, 0.75) !important;">Ingeniero de Software • Aseguramiento de Calidad Devioz</span>
+                            <span class="cinema-dev-role" style="font-size: 0.75rem;">Ingeniero de Software • Aseguramiento de Calidad Devioz</span>
                         </div>
                     </div>
-                    <div id="cinemaTechStackChips" class="d-flex flex-wrap gap-1">
+                    <div id="cinemaTechStackChips" class="d-flex flex-wrap gap-2">
                         <!-- Chips de tecnologías inyectados dinámicamente -->
                     </div>
                 </div>
 
                 <!-- Descripción del Proyecto -->
-                <div class="p-3 rounded-3" style="background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.08);">
-                    <div class="fw-bold text-uppercase mb-1" style="font-size: 0.72rem; letter-spacing: 0.05em; color: rgba(255, 255, 255, 0.75) !important;">
+                <div class="p-3 rounded-3 cinema-desc-card">
+                    <div class="fw-bold text-uppercase mb-1 cinema-desc-label" style="font-size: 0.72rem; letter-spacing: 0.05em;">
                         Resumen de la Solución TI
                     </div>
-                    <p class="mb-0 small" id="cinemaVideoDesc" style="font-size: 0.85rem; line-height: 1.55; color: rgba(255, 255, 255, 0.95) !important; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8) !important;">
+                    <p class="mb-0 small cinema-video-desc" id="cinemaVideoDesc" style="font-size: 0.85rem; line-height: 1.55;">
                         Descripción completa de la sustentación técnica y componentes entregados.
                     </p>
                 </div>
             </div>
 
-            <!-- Columna Derecha: "Recomendados para ti" (Playlist Bilibili — Imagen 2) -->
+            <!-- Columna Derecha: "Recomendados para ti" -->
             <div class="bili-sidebar-pane">
-                <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom border-secondary border-opacity-25">
-                    <h6 class="fw-bold mb-0 d-flex align-items-center gap-2" style="font-size: 0.88rem; color: #FFFFFF !important; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9) !important;">
-                        <i class="fa-solid fa-list-ul text-info"></i>
+                <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                    <h6 class="fw-bold mb-0 d-flex align-items-center gap-2 cinema-sidebar-title" style="font-size: 0.88rem;">
+                        <i class="fa-solid fa-list-ul"></i>
                         <span>Recomendados para ti</span>
                     </h6>
-                    <span class="badge bg-secondary bg-opacity-25 font-monospace" style="font-size: 0.70rem; color: rgba(255, 255, 255, 0.75) !important;">
+                    <span class="badge font-monospace cinema-autonext-badge" style="font-size: 0.70rem;">
                         Auto-Next
                     </span>
                 </div>
@@ -361,10 +373,10 @@ document.addEventListener('DOMContentLoaded', () => {
             item.innerHTML = `
                 <img class="bili-playlist-thumb" loading="lazy">
                 <div class="overflow-hidden" style="flex: 1;">
-                    <h6 class="small fw-bold mb-1 text-truncate" style="font-size: 0.78rem; color: #FFFFFF !important; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9) !important;"></h6>
-                    <div class="d-flex align-items-center justify-content-between" style="font-size: 0.70rem; color: rgba(255, 255, 255, 0.75) !important;">
-                        <span class="text-truncate" style="max-width: 120px; color: rgba(255, 255, 255, 0.85) !important;"></span>
-                        <span class="badge bg-success bg-opacity-75 text-white" style="font-size: 0.65rem;"></span>
+                    <h6 class="small fw-bold mb-1 text-truncate cinema-playlist-title" style="font-size: 0.78rem;"></h6>
+                    <div class="d-flex align-items-center justify-content-between cinema-playlist-meta" style="font-size: 0.70rem;">
+                        <span class="text-truncate cinema-playlist-lead" style="max-width: 120px;"></span>
+                        <span class="badge bg-success text-white" style="font-size: 0.65rem;"></span>
                     </div>
                 </div>
             `;
@@ -430,11 +442,14 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 const stack = JSON.parse(stackRaw);
                 if (Array.isArray(stack)) {
-                    stack.slice(0, 4).forEach(t => {
+                    stack.slice(0, 6).forEach(t => {
                         const span = document.createElement('span');
-                        span.className = 'badge bg-dark border border-secondary text-info font-monospace';
-                        span.style.fontSize = '0.70rem';
-                        span.textContent = '#' + t;
+                        span.className = 'cinema-tech-chip';
+                        const hash = document.createElement('span');
+                        hash.className = 'cinema-tech-hash';
+                        hash.textContent = '#';
+                        span.appendChild(hash);
+                        span.appendChild(document.createTextNode(String(t)));
                         stackEl.appendChild(span);
                     });
                 }

@@ -32,34 +32,26 @@ $isComunidadActive = str_contains($currentUri, '/reels') || str_contains($curren
     <!-- Menú de Navegación Encapsulado (Compacto y Elegante) -->
     <div class="sidebar-menu" id="sidebarMenuAccordion">
         <div class="sidebar-category">Colaboración</div>
-        <a href="<?= url('/dashboard') ?>" class="nav-link-custom <?= $isDashboardActive ? 'active' : '' ?>" title="Feed / Flujo Principal">
+        <a href="<?= url('/dashboard') ?>" class="nav-link-custom <?= $isDashboardActive ? 'active' : '' ?>" title="Dashboard">
             <span class="icon-wrapper">
                 <i class="fa-regular fa-newspaper" style="font-size: 1rem;"></i>
             </span>
-            <span>Feed</span>
+            <span>Dashboard</span>
         </a>
 
         <!-- Chat / Messenger Devioz Suite Trigger -->
-        <a href="<?= url('/chat') ?>" class="nav-link-custom <?= (str_contains($currentUri, '/chat') && (($_GET['channel'] ?? '') !== 'copilot')) ? 'active' : '' ?>" id="sidebarDeviozChatTrigger" title="Messenger Corporativo">
+        <a href="<?= url('/chat') ?>" class="nav-link-custom <?= str_contains($currentUri, '/chat') ? 'active' : '' ?>" id="sidebarDeviozChatTrigger" title="Messenger Corporativo">
             <span class="icon-wrapper text-info">
                 <i class="fa-regular fa-comment-dots" style="font-size: 1rem;"></i>
             </span>
             <span>Messenger</span>
         </a>
 
-        <!-- CoPilot AI Trigger Encapsulado en Devioz Messenger -->
-        <a href="<?= url('/chat?channel=copilot') ?>" class="nav-link-custom <?= (str_contains($currentUri, '/chat') && (($_GET['channel'] ?? '') === 'copilot')) ? 'active' : '' ?>" id="sidebarDeviozCopilotTrigger" title="CoPilot LABVA AI">
-            <span class="icon-wrapper" style="color: #A855F7;">
-                <i class="fa-solid fa-wand-magic-sparkles" style="font-size: 0.95rem;"></i>
-            </span>
-            <span>CoPilot</span>
-        </a>
-
-        <a href="<?= url('/lounge') ?>" class="nav-link-custom <?= $isActive('/lounge') ?>" title="Dev Lounge">
+        <a href="<?= url('/lounge') ?>" class="nav-link-custom <?= $isActive('/lounge') ?>" title="TechFeed">
             <span class="icon-wrapper text-emerald">
                 <i class="fa-solid fa-mug-hot" style="font-size: 0.95rem;"></i>
             </span>
-            <span>Dev Lounge</span>
+            <span>TechFeed</span>
         </a>
 
         <?php if ($isDeveloper): ?>
@@ -81,12 +73,11 @@ $isComunidadActive = str_contains($currentUri, '/reels') || str_contains($curren
         </a>
 
         <?php if ($isAdmin): ?>
-            <a href="<?= url('/admin/review') ?>" class="nav-link-custom <?= $isActive('/admin/review') ?>" title="Tablero de Revisión Kanban">
+            <a href="<?= url('/admin/review') ?>" class="nav-link-custom <?= $isActive('/admin/review') ?>" title="Revisión general de proyectos y QA">
                 <span class="icon-wrapper text-warning">
                     <i class="fa-solid fa-table-columns" style="font-size: 0.95rem;"></i>
                 </span>
-                <span class="flex-grow-1">Tableros</span>
-                <span class="badge bg-secondary-subtle text-secondary gl-sidebar-badge" style="font-size: 0.62rem; padding: 2px 6px;">KANBAN</span>
+                <span class="flex-grow-1">Revisión QA</span>
             </a>
 
             <a href="<?= url('/admin/assignments') ?>" class="nav-link-custom <?= $isActive('/admin/assignments') ?>" title="Asignaciones">

@@ -4,21 +4,25 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use App\Core\Database;
 use App\Models\Project;
 use App\Models\User;
 
 /** Central authorization rules for project-scoped resources. */
 final class ProjectPolicy
 {
-    private const OWNER_ACTIONS = [
+    private const VIEWER_ACTIONS = [
         'view',
         'preview',
-        'copilot',
+        'download',
+    ];
+
+    private const COLLABORATOR_ACTIONS = [
+        'wizard',
         'submit',
         'submit_delivery',
         'complete_milestone',
         'comment',
-        'download',
     ];
 
     private const ADMIN_ACTIONS = [
@@ -42,11 +46,43 @@ final class ProjectPolicy
             return $user->role === 'admin';
         }
 
-        if (!in_array($action, self::OWNER_ACTIONS, true)) {
+        $isViewerAction = in_array($action, self::VIEWER_ACTIONS, true);
+        $isCollaboratorAction = in_array($action, self::COLLABORATOR_ACTIONS, true);
+
+        if (!$isViewerAction && !$isCollaboratorAction) {
             return false;
         }
 
-        return $user->role === 'admin'
-            || ($user->role === 'developer' && (int)$project->developer_id === (int)$user->id);
+        if ($user->role === 'admin') {
+            return true;
+        }
+
+        if ((int)$project->developer_id === (int)$user->id) {
+            return true;
+        }
+
+        $memberRole = self::projectMemberRole((int)$project->id, (int)$user->id);
+        if ($memberRole === null) {
+            return false;
+        }
+
+        if ($isViewerAction) {
+            return true;
+        }
+
+        return in_array($memberRole, ['lead', 'admin', 'member'], true);
+    }
+
+    public static function projectMemberRole(int $projectId, int $userId): ?string
+    {
+        try {
+            $role = Database::getInstance()->fetchColumn(
+                'SELECT project_role FROM project_members WHERE project_id = :project_id AND user_id = :user_id LIMIT 1',
+                ['project_id' => $projectId, 'user_id' => $userId]
+            );
+            return $role !== false && $role !== null ? (string)$role : null;
+        } catch (\Throwable) {
+            return null;
+        }
     }
 }

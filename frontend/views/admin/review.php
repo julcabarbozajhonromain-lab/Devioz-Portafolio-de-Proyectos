@@ -29,7 +29,7 @@ sort($availableSedes);
             </div>
         </div>
         <div class="d-flex align-items-center gap-2">
-            <span class="badge-liquid-glass">
+            <span class="review-board-total">
                 <i class="fa-solid fa-list-check me-1 text-info"></i> Total: <?= count($allProjects) ?> proyectos
             </span>
         </div>

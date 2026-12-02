@@ -26,8 +26,9 @@ declare(strict_types=1);
                         <select name="developer_id" id="developer_id" class="form-select form-select-custom w-100" required>
                             <option value="" disabled selected>Selecciona un desarrollador disponible</option>
                             <?php foreach ($developers as $dev): ?>
+                                <?php $activeCount = (int)($dev['active_projects_count'] ?? 0); ?>
                                 <option value="<?= $dev['id'] ?>" data-sede="<?= e($dev['sede'] ?? '') ?>">
-                                    <?= e($dev['name']) ?>
+                                    <?= e($dev['name']) ?><?= $activeCount > 0 ? " ({$activeCount} proyecto" . ($activeCount === 1 ? '' : 's') . " activo" . ($activeCount === 1 ? '' : 's') . ")" : ' (Disponible)' ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -51,9 +52,9 @@ declare(strict_types=1);
                     <div class="col-md-3">
                         <label for="sede" class="form-label-custom">Sede Operativa *</label>
                         <select name="sede" id="sede" class="form-select form-select-custom w-100" required>
-                            <option value="Cercado">Cercado</option>
-                            <option value="Lima Norte">Lima Norte</option>
-                            <option value="Villa">Villa</option>
+                            <?php foreach (sedes() as $sedeOption): ?>
+                                <option value="<?= e($sedeOption) ?>"><?= e($sedeOption) ?></option>
+                            <?php endforeach; ?>
                         </select>
                     </div>
                 </div>
@@ -136,7 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
         devSelect.addEventListener('change', () => {
             const selectedOption = devSelect.options[devSelect.selectedIndex];
             const devSede = selectedOption.getAttribute('data-sede');
-            if (devSede && ['Cercado', 'Lima Norte', 'Villa'].includes(devSede)) {
+            if (devSede && <?= json_encode(sedes(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>.includes(devSede)) {
                 sedeSelect.value = devSede;
             }
         });

@@ -69,21 +69,56 @@ class User extends Model
     }
 
     /**
-     * Retorna el proyecto actualmente en curso del desarrollador (1 desarrollador = 1 proyecto activo).
+     * Retorna todos los proyectos activos donde el usuario es responsable o colaborador.
+     *
+     * @return Project[]
+     */
+    public function activeProjects(): array
+    {
+        $db = self::getDb();
+        try {
+            $rows = $db->fetchAll(
+                "SELECT p.*,
+                        CASE
+                            WHEN p.`developer_id` = :dev_id_case THEN 'owner'
+                            ELSE COALESCE(pm.`project_role`, 'member')
+                        END AS `membership_role`
+                 FROM `projects` p
+                 LEFT JOIN `project_members` pm
+                        ON pm.`project_id` = p.`id` AND pm.`user_id` = :dev_id_join
+                 WHERE (p.`developer_id` = :dev_id_where OR pm.`user_id` IS NOT NULL)
+                   AND p.`status` NOT IN ('completed', 'archived', 'rejected')
+                   AND p.`deleted_at` IS NULL
+                 GROUP BY p.`id`
+                 ORDER BY (p.`developer_id` = :dev_id_order) DESC, p.`updated_at` DESC, p.`id` DESC",
+                [
+                    'dev_id_case'  => $this->id,
+                    'dev_id_join'  => $this->id,
+                    'dev_id_where' => $this->id,
+                    'dev_id_order' => $this->id,
+                ]
+            );
+        } catch (\Throwable) {
+            $rows = $db->fetchAll(
+                "SELECT *, 'owner' AS `membership_role` FROM `projects`
+                 WHERE `developer_id` = :dev_id
+                   AND `status` NOT IN ('completed', 'archived', 'rejected')
+                   AND `deleted_at` IS NULL
+                 ORDER BY `updated_at` DESC, `id` DESC",
+                ['dev_id' => $this->id]
+            );
+        }
+
+        return array_map(static fn(array $row): Project => new Project($row), $rows);
+    }
+
+    /**
+     * Retorna el proyecto principal en curso del desarrollador.
      */
     public function activeProject(): ?Project
     {
-        $db = self::getDb();
-        $row = $db->fetch(
-            "SELECT * FROM `projects` 
-             WHERE `developer_id` = :dev_id 
-               AND `status` NOT IN ('completed', 'archived', 'rejected') 
-               AND `deleted_at` IS NULL 
-             LIMIT 1",
-            ['dev_id' => $this->id]
-        );
-
-        return $row ? new Project($row) : null;
+        $projects = $this->activeProjects();
+        return $projects[0] ?? null;
     }
 
     /**

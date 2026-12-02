@@ -9,6 +9,7 @@ use App\Core\Database;
 use App\Core\Session;
 use App\Core\Uploader;
 use App\Models\AuditLog;
+use App\Models\Sede;
 use App\Models\User;
 
 /**
@@ -27,6 +28,10 @@ class TeamController extends BaseController
         $sede = trim((string)($_GET['sede'] ?? ''));
         $role = trim((string)($_GET['role'] ?? ''));
         $status = trim((string)($_GET['status'] ?? 'active'));
+        $availableOnly = (($_GET['available'] ?? '') === '1');
+        if ($this->auth->isLider()) {
+            $sede = (string)($this->auth->user()?->sede ?? '');
+        }
 
         $sql = "SELECT u.*, 
                        p.id as project_id, p.code as project_code, p.name as project_name, p.status as project_status 
@@ -60,6 +65,15 @@ class TeamController extends BaseController
             $params['role'] = $role;
         }
 
+        if ($availableOnly) {
+            $sql .= " AND u.role = 'developer' AND u.active = 1 AND u.deleted_at IS NULL
+                      AND u.id NOT IN (
+                          SELECT p2.developer_id FROM projects p2
+                          WHERE p2.status NOT IN ('completed', 'archived', 'rejected')
+                            AND p2.deleted_at IS NULL AND p2.developer_id IS NOT NULL
+                      )";
+        }
+
         $sql .= " ORDER BY (u.role = 'admin') DESC, (u.role = 'lider') DESC, u.active DESC, u.sede, u.name ASC";
 
         $members = $db->fetchAll($sql, $params);
@@ -87,6 +101,7 @@ class TeamController extends BaseController
             'sede'    => $sede,
             'role'    => $role,
             'status'  => $status,
+            'availableOnly' => $availableOnly,
             'stats'   => $stats,
             'isAdmin' => $this->auth->isAdmin(),
         ]);
@@ -154,7 +169,7 @@ class TeamController extends BaseController
             $this->failValidation('El rol seleccionado no es válido.', $isAjax);
         }
 
-        if (!in_array($sede, ['Cercado', 'Lima Norte', 'Villa'], true)) {
+        if (!Sede::isActiveName($sede)) {
             $this->failValidation('La sede seleccionada no es válida.', $isAjax);
         }
 
@@ -251,7 +266,7 @@ class TeamController extends BaseController
             $this->failValidation('El rol seleccionado no es válido.', $isAjax);
         }
 
-        if (!in_array($sede, ['Cercado', 'Lima Norte', 'Villa'], true)) {
+        if (!Sede::isActiveName($sede)) {
             $this->failValidation('La sede seleccionada no es válida.', $isAjax);
         }
 

@@ -151,6 +151,12 @@ final class Auth
         return $user !== null && $user->role === 'developer';
     }
 
+    public function isLider(): bool
+    {
+        $user = $this->user();
+        return $user !== null && $user->isLider();
+    }
+
     /**
      * Genera un hash seguro para contraseñas.
      */

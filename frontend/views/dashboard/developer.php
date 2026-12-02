@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 /** @var \App\Models\Project|null $project */
+/** @var string $selectedPeriod */
+/** @var string $selectedPeriodLabel */
 /** @var array $milestones */
 /** @var array $deliveries */
 /** @var int $progress */
@@ -11,14 +13,32 @@ declare(strict_types=1);
 /** @var array $todayCheckIns */
 ?>
 
-<?php if ($project): ?>
-    <div class="d-flex justify-content-end mb-3">
-        <a href="<?= url('/my-project') ?>" class="btn btn-brand btn-sm d-flex align-items-center gap-2">
-            <span>Ir al Espacio de Trabajo</span>
-            <i class="fa-solid fa-arrow-right"></i>
-        </a>
+<!-- Barra Superior con Selector de Periodo y Enlace de Trabajo -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3">
+    <div class="devioz-period-wrapper">
+        <label class="devioz-period-label text-white" style="color: #ffffff !important; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85), 0 2px 8px rgba(0, 0, 0, 0.5) !important; font-weight: 700 !important;">Periodo</label>
+        <div class="devioz-period-dropdown" id="developerPeriodDropdown" data-current-period="<?= e($selectedPeriod ?? '30d') ?>">
+            <button type="button" class="devioz-period-trigger" aria-haspopup="true" aria-expanded="false" title="Filtrar datos por periodo de tiempo">
+                <span class="devioz-period-selected-text"><?= e($selectedPeriodLabel ?? '30 días') ?></span>
+                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <div class="devioz-period-menu" role="menu">
+                <a href="<?= url('/dashboard?period=7d') ?>" class="devioz-period-item <?= ($selectedPeriod ?? '30d') === '7d' ? 'active' : '' ?>" data-period="7d">7 días</a>
+                <a href="<?= url('/dashboard?period=30d') ?>" class="devioz-period-item <?= ($selectedPeriod ?? '30d') === '30d' ? 'active' : '' ?>" data-period="30d">30 días</a>
+                <a href="<?= url('/dashboard?period=90d') ?>" class="devioz-period-item <?= ($selectedPeriod ?? '30d') === '90d' ? 'active' : '' ?>" data-period="90d">90 días</a>
+                <a href="<?= url('/dashboard?period=12m') ?>" class="devioz-period-item <?= ($selectedPeriod ?? '30d') === '12m' ? 'active' : '' ?>" data-period="12m">12 meses</a>
+            </div>
+        </div>
     </div>
-<?php endif; ?>
+    <?php if ($project): ?>
+        <div>
+            <a href="<?= url('/my-project') ?>" class="btn btn-brand btn-sm d-flex align-items-center gap-2">
+                <span>Ir al Espacio de Trabajo</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+    <?php endif; ?>
+</div>
 
 <?php if (!$project): ?>
     <!-- Estado Vacío: Desarrollador sin proyecto asignado -->

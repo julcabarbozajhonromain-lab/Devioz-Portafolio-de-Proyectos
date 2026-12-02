@@ -1,6 +1,6 @@
 /**
  * DEVIOZ 24 — JavaScript Enterprise Suite v3.0 (Devioz UI/UX Architecture)
- * Video Lightbox, Reels (Shorts), Command Palette (Ctrl+K), LABVA AI, Modales & Kanban
+ * Video Lightbox, Reels (Shorts), Command Palette (Ctrl+K), Modales & Kanban
  */
 
 // Helper para resolución de URLs base (compatible con carpetas raíz y subdirectorios de XAMPP/cPanel)
@@ -26,6 +26,64 @@ async function readApiResponse(response) {
     } catch (e) {
         throw new Error('Respuesta inválida del servidor. No se pudo decodificar el formato JSON.');
     }
+}
+
+function repairChatText(value) {
+    let text = String(value ?? '');
+    if (!/[ÃÂâðï]/.test(text)) return text;
+    const cp1252 = { '€': 0x80, '‚': 0x82, 'ƒ': 0x83, '„': 0x84, '…': 0x85, '†': 0x86, '‡': 0x87, 'ˆ': 0x88, '‰': 0x89, 'Š': 0x8a, '‹': 0x8b, 'Œ': 0x8c, 'Ž': 0x8e, '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '–': 0x96, '—': 0x97, '˜': 0x98, '™': 0x99, 'š': 0x9a, '›': 0x9b, 'œ': 0x9c, 'ž': 0x9e, 'Ÿ': 0x9f };
+    try {
+        const decoder = new TextDecoder('utf-8', { fatal: true });
+        for (let pass = 0; pass < 2; pass++) {
+            if (!/[ÃÂâðï]/.test(text)) break;
+            const bytes = Uint8Array.from(Array.from(text, char => {
+                const point = char.codePointAt(0);
+                if (point <= 0xff) return point;
+                return cp1252[char] ?? point;
+            }));
+            try { text = decoder.decode(bytes); } catch { break; }
+        }
+    } catch { /* Keep original text if the browser lacks TextDecoder. */ }
+    return text;
+}
+
+function renderChatMarkdown(value) {
+    const escape = text => text.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+    const source = repairChatText(value).replace(/\r\n?/g, '\n');
+    const blocks = [];
+    const protectedText = source.replace(/```([^\n`]*)\n([\s\S]*?)```/g, (_, language, code) => {
+        const html = `<pre><code${language.trim() ? ` class="language-${escape(language.trim())}"` : ''}>${escape(code.replace(/\n$/, ''))}</code></pre>`;
+        blocks.push(html);
+        return `\u0000${blocks.length - 1}\u0000`;
+    });
+    const inline = text => escape(text)
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/__(.+?)__/g, '<strong>$1</strong>')
+        .replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, '<em>$1</em>')
+        .replace(/(?<!_)_([^_\n]+)_(?!_)/g, '<em>$1</em>');
+    const lines = protectedText.split('\n');
+    const output = [];
+    let paragraph = [], listType = null;
+    const flushParagraph = () => { if (paragraph.length) output.push(`<p>${paragraph.map(inline).join('<br>')}</p>`); paragraph = []; };
+    const closeList = () => { if (listType) { output.push(`</${listType}>`); listType = null; } };
+    for (const line of lines) {
+        const fence = line.match(/^\u0000(\d+)\u0000$/);
+        if (fence) { flushParagraph(); closeList(); output.push(blocks[Number(fence[1])]); continue; }
+        const heading = line.match(/^\s{0,3}(#{1,6})\s+(.+)$/);
+        if (heading) { flushParagraph(); closeList(); const level = heading[1].length; output.push(`<h${level}>${inline(heading[2])}</h${level}>`); continue; }
+        const item = line.match(/^\s*(?:([-*+•])\s+|(\d+)[.)]\s+)(.+)$/);
+        if (item) {
+            flushParagraph();
+            const type = item[2] ? 'ol' : 'ul';
+            if (listType !== type) { closeList(); output.push(`<${type}>`); listType = type; }
+            output.push(`<li>${inline(item[3])}</li>`); continue;
+        }
+        if (!line.trim()) { flushParagraph(); closeList(); continue; }
+        closeList(); paragraph.push(line);
+    }
+    flushParagraph(); closeList();
+    return output.join('').replace(/\u0000(\d+)\u0000/g, (_, index) => blocks[Number(index)] || '');
 }
 
 function appUrl(path) {
@@ -55,6 +113,7 @@ window.fetch = async function(...args) {
 document.addEventListener('DOMContentLoaded', () => {
     const initializers = [
         ['Theme', initTheme],
+        ['EscapeBack', initEscapeBack],
         ['WallpaperCustomizer', initWallpaperCustomizer],
         ['ResponsiveTopbarNav', initResponsiveTopbarNav],
         ['Sidebar', initSidebar],
@@ -65,9 +124,9 @@ document.addEventListener('DOMContentLoaded', () => {
         ['ConfirmDialogs', initConfirmDialogs],
         ['CopyButtons', initCopyButtons],
         ['StatsChart', initStatsChart],
+        ['PeriodDropdown', initDeviozPeriodDropdown],
         ['VideoLightbox', initVideoLightbox],
         ['CommandPalette', initCommandPalette],
-        ['DeviozBot', initDeviozBot],
         ['ReelsInteractions', initReelsInteractions],
         ['LoungeInteractive', initLoungeInteractive],
         ['DeviozSuite', initDeviozSuite],
@@ -75,6 +134,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ['LinkPreviewListeners', initLinkPreviewListeners],
         ['SidePanel', initSidePanel],
         ['DeviozMessenger', initDeviozMessenger],
+        ['PwaServiceWorker', initPwaServiceWorker],
         ['CheckCelebration', checkForCelebration]
     ];
 
@@ -87,6 +147,33 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
+function initEscapeBack() {
+    document.addEventListener('input', event => {
+        const form = event.target.closest('form');
+        if (form) form.dataset.escapeDirty = 'true';
+    });
+    document.addEventListener('submit', event => {
+        const form = event.target.closest('form');
+        if (form) form.dataset.escapeDirty = 'false';
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || event.defaultPrevented) return;
+        const target = event.target;
+        if (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select'))) return;
+        if (document.querySelector('.modal.show, .offcanvas.show, #commandPaletteBackdrop.active, #deviozSidepanelSlider.active, #deviozChatDrawer.active')) return;
+
+        const dirtyForm = [...document.forms].find(form => form.dataset.escapeDirty === 'true');
+        if (dirtyForm && !window.confirm('Hay cambios sin guardar. ¿Deseas salir de esta pantalla?')) return;
+
+        const previous = document.referrer;
+        if (previous && new URL(previous).origin === window.location.origin && window.history.length > 1) {
+            window.history.back();
+        } else {
+            window.location.href = appUrl('/dashboard');
+        }
+    });
+}
+
 /**
  * 1. Control del Tema Corporativo (Devioz Light por defecto)
  */
@@ -95,38 +182,184 @@ function initTheme() {
     htmlElement.setAttribute('data-theme', 'light');
 }
 
+function initPwaServiceWorker() {
+    const isSecure = window.location.protocol === 'https:'
+        || window.location.hostname === 'localhost'
+        || window.location.hostname === '127.0.0.1';
+
+    if ('serviceWorker' in navigator && isSecure) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register(appUrl('/sw.js')).catch((err) => {
+                console.warn('No se pudo registrar el Service Worker PWA:', err);
+            });
+        }, { once: true });
+    }
+
+    const topbarInstallBtn = document.getElementById('pwaInstallTopbarBtn');
+    const menuInstallBtn = document.getElementById('pwaInstallMenuBtn');
+    const menuInstallBadge = document.getElementById('pwaInstallMenuBadge');
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+
+    let deferredPrompt = null;
+
+    if (isStandalone) {
+        topbarInstallBtn?.classList.add('d-none');
+        if (menuInstallBadge) {
+            menuInstallBadge.textContent = 'Instalada';
+            menuInstallBadge.className = 'badge bg-secondary px-2 py-1';
+        }
+        return;
+    }
+
+    if (isIos && topbarInstallBtn) {
+        topbarInstallBtn.classList.remove('d-none');
+        topbarInstallBtn.classList.add('d-inline-flex');
+    }
+
+    window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        deferredPrompt = event;
+        if (topbarInstallBtn) {
+            topbarInstallBtn.classList.remove('d-none');
+            topbarInstallBtn.classList.add('d-inline-flex');
+        }
+    });
+
+    const triggerInstall = async () => {
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const choice = await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            if (choice?.outcome === 'accepted') {
+                topbarInstallBtn?.classList.add('d-none');
+                topbarInstallBtn?.classList.remove('d-inline-flex');
+            }
+            return;
+        }
+        if (isIos) {
+            const msg = 'En iPhone/iPad: toca el botón Compartir y elige "Añadir a pantalla de inicio".';
+            if (typeof window.showToast === 'function') window.showToast(msg, 'info');
+            else alert(msg);
+            return;
+        }
+        const fallbackMsg = 'Abre el menú de tu navegador y selecciona "Instalar Devioz 24" o "Añadir a pantalla de inicio".';
+        if (typeof window.showToast === 'function') window.showToast(fallbackMsg, 'info');
+        else alert(fallbackMsg);
+    };
+
+    topbarInstallBtn?.addEventListener('click', triggerInstall);
+    menuInstallBtn?.addEventListener('click', triggerInstall);
+
+    window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        topbarInstallBtn?.classList.add('d-none');
+        topbarInstallBtn?.classList.remove('d-inline-flex');
+        if (menuInstallBadge) {
+            menuInstallBadge.textContent = 'Instalada';
+            menuInstallBadge.className = 'badge bg-secondary px-2 py-1';
+        }
+        if (typeof window.showToast === 'function') {
+            window.showToast('¡Devioz 24 instalada correctamente!', 'success');
+        }
+    });
+}
+
 function initWallpaperCustomizer() {
     const themeModalEl = document.getElementById('deviozThemeModal');
-    const allThemeKeys = [
+    const builtInThemeKeys = [
         'vibecode', 'meadow', 'saturn', 'halloween', 'winter',
         'nebula', 'jellyfish', 'earth', 'spring', 'meadow-dew',
         'ocean-silk', 'devioz-blue', 'autumn', 'cyber', 'aurora', 'light'
     ];
 
-    let currentTheme = localStorage.getItem('devioz_visual_theme') || 'vibecode';
+    // Mapa de todos los fondos personalizados subidos: { "custom-wp_xxx": "https://.../uploads/wallpapers/..." }
+    let customWallpaperMap = {};
+    try {
+        const parsed = JSON.parse(document.body.dataset.customWallpapers || '{}');
+        if (parsed && typeof parsed === 'object') {
+            Object.entries(parsed).forEach(([key, url]) => {
+                if (typeof key === 'string' && typeof url === 'string' && url.trim() !== '') {
+                    customWallpaperMap[key] = url.trim();
+                }
+            });
+        }
+    } catch (_) {
+        customWallpaperMap = {};
+    }
+
+    const globalWallpaperUrl = (document.body.dataset.globalWallpaper || '').trim();
+    const globalWallpaperKey = (document.body.dataset.globalWallpaperKey || '').trim();
+    if (globalWallpaperUrl && !customWallpaperMap['custom-global']) {
+        customWallpaperMap['custom-global'] = globalWallpaperUrl;
+    }
+
+    const customThemeKeys = Object.keys(customWallpaperMap);
+    const allThemeKeys = [...builtInThemeKeys, ...customThemeKeys];
+    const hasGlobalWallpaper = Boolean(globalWallpaperUrl && globalWallpaperKey);
+
+    // Si el administrador acaba de subir un nuevo fondo del sistema, activarlo automáticamente
+    const lastKnownGlobalKey = localStorage.getItem('devioz_last_global_wallpaper_key') || '';
+    const isNewGlobalWallpaper = hasGlobalWallpaper && globalWallpaperKey !== lastKnownGlobalKey;
+    if (hasGlobalWallpaper) {
+        localStorage.setItem('devioz_last_global_wallpaper_key', globalWallpaperKey);
+    }
+
+    const themeOverride = localStorage.getItem('devioz_theme_override') === 'true';
+    let savedTheme = localStorage.getItem('devioz_visual_theme');
+    if (savedTheme === 'custom-global' && globalWallpaperKey) {
+        savedTheme = globalWallpaperKey;
+    }
+
+    let currentTheme;
+    if (isNewGlobalWallpaper) {
+        currentTheme = globalWallpaperKey;
+    } else if (hasGlobalWallpaper && !themeOverride) {
+        currentTheme = globalWallpaperKey;
+    } else if (savedTheme && allThemeKeys.includes(savedTheme)) {
+        currentTheme = savedTheme;
+    } else {
+        currentTheme = hasGlobalWallpaper ? globalWallpaperKey : 'vibecode';
+    }
     let themeBeforeModal = currentTheme;
 
-    function applyTheme(themeKey, persist = false) {
+    function applyTheme(themeKey, persist = false, markAsPersonalChoice = false) {
         if (!allThemeKeys.includes(themeKey)) {
-            themeKey = 'vibecode';
+            themeKey = hasGlobalWallpaper ? globalWallpaperKey : 'vibecode';
         }
+
+        const customUrl = customWallpaperMap[themeKey] || '';
+        const isCustom = Boolean(customUrl);
 
         allThemeKeys.forEach(t => {
             document.body.classList.remove(`theme-${t}`);
             document.documentElement.classList.remove(`theme-${t}`);
         });
+        document.body.classList.remove('theme-custom-global');
+        document.documentElement.classList.remove('theme-custom-global');
 
         document.body.style.backgroundImage = '';
         document.body.style.backgroundAttachment = '';
         document.body.style.backgroundSize = '';
         document.body.style.backgroundPosition = '';
-        document.body.classList.add(`theme-${themeKey}`);
-        document.documentElement.classList.add(`theme-${themeKey}`);
+        document.body.classList.toggle('has-global-wallpaper', isCustom);
+
+        if (isCustom) {
+            const safeUrl = customUrl.replace(/"/g, '\\"');
+            document.body.style.setProperty('--devioz-global-wallpaper', `url("${safeUrl}")`);
+            document.body.classList.add('theme-custom-global');
+            document.documentElement.classList.add('theme-custom-global');
+        } else {
+            document.body.style.removeProperty('--devioz-global-wallpaper');
+            document.body.classList.add(`theme-${themeKey}`);
+            document.documentElement.classList.add(`theme-${themeKey}`);
+        }
 
         currentTheme = themeKey;
         if (persist) {
             localStorage.setItem('devioz_visual_theme', themeKey);
         }
+        if (markAsPersonalChoice) localStorage.setItem('devioz_theme_override', 'true');
 
         // Sincronizar estado visual de tarjetas (tanto en modal como en pestañas de perfil)
         document.querySelectorAll('.devioz-theme-card, .theme-preview-card').forEach(c => {
@@ -178,7 +411,7 @@ function initWallpaperCustomizer() {
         if (card) {
             const themeKey = card.getAttribute('data-theme-key');
             if (themeKey) {
-                applyTheme(themeKey, true);
+                applyTheme(themeKey, true, true);
             }
         }
     });
@@ -199,6 +432,30 @@ function initWallpaperCustomizer() {
         });
     }
 
+    const resetThemeBtn = document.getElementById('resetVisualThemeBtn');
+    if (resetThemeBtn) {
+        resetThemeBtn.addEventListener('click', () => {
+            applyTheme('vibecode', true, true);
+            if (typeof window.showToast === 'function') window.showToast('Se restableció el tema predeterminado.', 'success');
+        });
+    }
+
+    const wallpaperInput = document.getElementById('globalWallpaperInput');
+    const wallpaperUploadForm = document.getElementById('globalWallpaperUploadForm');
+    if (wallpaperInput && wallpaperUploadForm) {
+        wallpaperInput.addEventListener('change', () => {
+            const file = wallpaperInput.files?.[0];
+            if (!file) return;
+            const maxBytes = Number(wallpaperUploadForm.elements.MAX_FILE_SIZE?.value || 0);
+            if (maxBytes && file.size > maxBytes) {
+                wallpaperInput.value = '';
+                if (typeof window.showToast === 'function') window.showToast('La imagen supera el límite permitido por el servidor.', 'error');
+                return;
+            }
+            wallpaperUploadForm.requestSubmit();
+        });
+    }
+
     // Botón CANCELAR estilo Devioz
     if (themeModalEl) {
         themeModalEl.addEventListener('hidden.bs.modal', () => {
@@ -208,35 +465,7 @@ function initWallpaperCustomizer() {
         });
     }
 
-    // Botón TEMA PERSONALIZADO estilo Devioz
-    const customThemeBtn = document.getElementById('deviozCustomThemeBtn');
-    const customWallpaperInput = document.getElementById('deviozCustomWallpaperInput');
-    if (customThemeBtn && customWallpaperInput) {
-        customThemeBtn.addEventListener('click', () => {
-            customWallpaperInput.click();
-        });
 
-        customWallpaperInput.addEventListener('change', (e) => {
-            const file = e.target.files?.[0];
-            if (file) {
-                if (!file.type.startsWith('image/')) {
-                    alert('Por favor selecciona un archivo de imagen válido (JPG, PNG o WEBP).');
-                    return;
-                }
-                if (file.size > 8 * 1024 * 1024) {
-                    alert('La imagen excede el límite máximo permitido de 8MB.');
-                    return;
-                }
-                const reader = new FileReader();
-                reader.onload = (event) => {
-                    const base64Img = event.target.result;
-                    localStorage.setItem('devioz_custom_wallpaper_data', base64Img);
-                    applyTheme('custom', true);
-                };
-                reader.readAsDataURL(file);
-            }
-        });
-    }
 }
 
 /**
@@ -927,343 +1156,6 @@ function initCommandPalette() {
     }
 }
 
-/**
- * 8. DEVIOZ BOT (ASISTENTE VIRTUAL: LABVA AI - ORBE REACTIVO X.AI / GROK)
- */
-function initDeviozBot() {
-    const launchersContainer = document.getElementById('botLaunchersContainer');
-    const pillSofiaBtn = document.getElementById('botPillSofiaBtn');
-    const avatarSofiaBtn = document.getElementById('botAvatarSofiaBtn');
-    const windowEl = document.getElementById('deviozBotWindow');
-    const closeBtn = document.getElementById('deviozBotClose');
-    const form = document.getElementById('deviozBotForm');
-    const input = document.getElementById('deviozBotInput');
-    const body = document.getElementById('deviozBotBody');
-
-    if (!windowEl || !form) return;
-
-    let isSearching = false;
-    const conversationId = (() => {
-        const bytes = new Uint8Array(16);
-        if (window.crypto?.getRandomValues) {
-            window.crypto.getRandomValues(bytes);
-            return Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('');
-        }
-        return `${Date.now().toString(16)}${Math.random().toString(16).slice(2)}`.padEnd(32, '0').slice(0, 32);
-    })();
-
-    const labvaMiniOrbSvg = `
-        <div class="labva-orb-container state-idle flex-shrink-0" style="width: 28px; height: 28px; margin-top: 2px;">
-            <svg class="labva-orb-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                <circle class="labva-sphere" cx="50" cy="50" r="44"></circle>
-                <g class="labva-eyes-wrap">
-                    <rect class="labva-eye eye-left" x="52" y="34" width="7.5" height="15" rx="3.75"></rect>
-                    <rect class="labva-eye eye-right" x="65" y="33" width="7.5" height="14" rx="3.75"></rect>
-                </g>
-            </svg>
-        </div>
-    `;
-
-    function setLabvaState(state) {
-        const orbs = document.querySelectorAll('.labva-orb-container');
-        orbs.forEach(orb => {
-            orb.classList.remove('state-idle', 'state-typing', 'state-searching', 'state-happy');
-            orb.classList.add('state-' + state);
-        });
-
-        const statusEl = document.getElementById('labvaStatusText');
-        if (statusEl) {
-            if (state === 'searching') {
-                statusEl.innerHTML = '<span class="bot-status-dot-inline" style="color: #10B981;">●</span> Analizando consulta...';
-            } else if (state === 'typing') {
-                statusEl.innerHTML = '<span class="bot-status-dot-inline" style="color: #10B981;">●</span> Escuchando...';
-            } else if (state === 'happy') {
-                statusEl.innerHTML = '<span class="bot-status-dot-inline" style="color: #16A34A;">●</span> Respuesta lista';
-            } else {
-                statusEl.innerHTML = '<span class="bot-status-dot-inline" style="color: #16A34A;">●</span> En línea &bull; Asistente Devioz 24';
-            }
-        }
-    }
-
-    function toggleBot() {
-        windowEl.classList.toggle('active');
-        if (windowEl.classList.contains('active')) {
-            setTimeout(() => {
-                if (input) input.focus();
-                if (body) body.scrollTop = body.scrollHeight;
-            }, 120);
-        } else {
-            if (!isSearching) setLabvaState('idle');
-        }
-    }
-
-    if (pillSofiaBtn) {
-        pillSofiaBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            toggleBot();
-        });
-    }
-
-
-
-    if (avatarSofiaBtn) {
-        avatarSofiaBtn.addEventListener('mouseenter', () => {
-            if (!isSearching && !windowEl.classList.contains('active')) {
-                setLabvaState('typing');
-            }
-        });
-
-        avatarSofiaBtn.addEventListener('mouseleave', () => {
-            if (!isSearching && !windowEl.classList.contains('active')) {
-                setLabvaState('idle');
-            }
-        });
-
-        avatarSofiaBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            toggleBot();
-        });
-    }
-
-    if (closeBtn) {
-        closeBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            windowEl.classList.remove('active');
-            if (!isSearching) setLabvaState('idle');
-        });
-    }
-
-    // Cerrar la ventana flotante si el usuario hace clic fuera de ella
-    document.addEventListener('click', (e) => {
-        if (windowEl.classList.contains('active')) {
-            if (!windowEl.contains(e.target) && (!launchersContainer || !launchersContainer.contains(e.target))) {
-                windowEl.classList.remove('active');
-                if (!isSearching) setLabvaState('idle');
-            }
-        }
-    });
-
-    // Cerrar con la tecla Escape
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && windowEl.classList.contains('active')) {
-            windowEl.classList.remove('active');
-            if (!isSearching) setLabvaState('idle');
-        }
-    });
-
-    // Reactividad en el campo de texto (Focus, Input, Blur)
-    if (input) {
-        input.addEventListener('focus', () => {
-            if (!isSearching) setLabvaState('typing');
-        });
-
-        input.addEventListener('input', () => {
-            if (!isSearching) {
-                if (input.value.trim().length > 0) {
-                    setLabvaState('typing');
-                } else {
-                    setLabvaState('idle');
-                }
-            }
-        });
-
-        input.addEventListener('blur', () => {
-            if (!isSearching) setLabvaState('idle');
-        });
-    }
-
-    // Manejo de chips de preguntas rápidas
-    document.querySelectorAll('[data-bot-prompt]').forEach(chip => {
-        chip.addEventListener('click', () => {
-            const prompt = chip.getAttribute('data-bot-prompt');
-            askBot(prompt);
-        });
-    });
-
-    form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const msg = input.value.trim();
-        if (!msg) return;
-        askBot(msg);
-        input.value = '';
-    });
-
-    function askBot(userMessage) {
-        if (isSearching) return;
-        appendMessage(userMessage, 'user');
-        isSearching = true;
-        setLabvaState('searching');
-
-        const loaderId = 'botLoader_' + Date.now();
-        const loaderHtml = `
-            <div class="bot-message-row" id="${loaderId}">
-                <div class="labva-orb-container state-searching flex-shrink-0" style="width: 28px; height: 28px; margin-top: 2px;">
-                    <svg class="labva-orb-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                        <circle class="labva-aura" cx="50" cy="50" r="47"></circle>
-                        <circle class="labva-sphere" cx="50" cy="50" r="44"></circle>
-                        <g class="labva-eyes-wrap">
-                            <rect class="labva-eye eye-left" x="52" y="34" width="7.5" height="15" rx="3.75"></rect>
-                            <rect class="labva-eye eye-right" x="65" y="33" width="7.5" height="14" rx="3.75"></rect>
-                        </g>
-                    </svg>
-                </div>
-                <div class="bot-speech-bubble d-flex align-items-center gap-2">
-                    <span class="spinner-border spinner-border-sm" style="width: 12px; height: 12px; color: #10B981;" role="status"></span>
-                    <span style="font-size: 0.85rem; color: #5E6C84;">LABVA está analizando la consulta...</span>
-                </div>
-            </div>
-        `;
-        body.insertAdjacentHTML('beforeend', loaderHtml);
-        body.scrollTop = body.scrollHeight;
-
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-        fetch(appUrl('/api/bot'), {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': csrfToken
-            },
-            body: JSON.stringify({ message: userMessage, conversation_id: conversationId })
-        })
-        .then(res => res.json())
-        .then(data => {
-            const loaderEl = document.getElementById(loaderId);
-            if (loaderEl) loaderEl.remove();
-            isSearching = false;
-            setLabvaState('happy');
-            appendMessage(data.reply || 'No pude encontrar información para esa consulta.', 'bot', data.response_id);
-            setTimeout(() => {
-                if (!isSearching) setLabvaState('idle');
-            }, 1400);
-        })
-        .catch(err => {
-            const loaderEl = document.getElementById(loaderId);
-            if (loaderEl) loaderEl.remove();
-            isSearching = false;
-            setLabvaState('idle');
-            appendMessage('Ocurrió un error al contactar con el servicio LABVA AI.', 'bot');
-        });
-    }
-
-    function formatBotMarkdown(rawText) {
-        if (!rawText) return '';
-        let html = rawText;
-
-        // Limpieza de emojis para mantener estética 100% sobria y profesional
-        html = html.replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F700}-\u{1F77F}\u{1F780}-\u{1F7FF}\u{1F800}-\u{1F8FF}\u{1F900}-\u{1F9FF}\u{1FA00}-\u{1FA6F}\u{1FA70}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, '');
-
-        // 1. Escapar HTML base para evitar inyección
-        html = html.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-        // 2. Negritas **texto**
-        html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-
-        // 3. Cursivas *texto*
-        html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
-
-        // 4. Código en línea `code`
-        html = html.replace(/`([^`]+)`/g, '<code class="bot-inline-code">$1</code>');
-
-        // 5. Enlaces markdown [label](url)
-        html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, function (match, label, href) {
-            let fullHref = href;
-            if (href.startsWith('/')) {
-                fullHref = appUrl(href);
-            }
-            return `<a href="${fullHref}" class="bot-link">${label} &rarr;</a>`;
-        });
-
-        // 6. Elementos de lista con viñeta (• o -)
-        html = html.replace(/(?:^|\n)[•\-]\s+(.+)/g, '<div class="bot-list-item"><span class="bot-bullet">●</span> <span>$1</span></div>');
-
-        // 7. Saltos de párrafo y líneas
-        html = html.replace(/\n\n/g, '<div class="bot-paragraph-gap"></div>');
-        html = html.replace(/\n/g, '<br>');
-
-        return html;
-    }
-
-    function appendMessage(text, sender, responseId = null) {
-        if (sender === 'user') {
-            const bubble = document.createElement('div');
-            bubble.className = 'bot-msg-user-bubble';
-            bubble.textContent = text;
-            body.appendChild(bubble);
-        } else {
-            const row = document.createElement('div');
-            row.className = 'bot-message-row';
-
-            const orbWrap = document.createElement('div');
-            orbWrap.innerHTML = labvaMiniOrbSvg.trim();
-            const orbEl = orbWrap.firstElementChild;
-
-            const bubble = document.createElement('div');
-            bubble.className = 'bot-speech-bubble';
-            bubble.innerHTML = formatBotMarkdown(text);
-
-            if (typeof responseId === 'string' && /^[a-f0-9]{32}$/.test(responseId)) {
-                const feedback = document.createElement('div');
-                feedback.className = 'd-flex align-items-center flex-wrap gap-2 mt-3 pt-2 border-top bot-response-feedback';
-
-                const prompt = document.createElement('span');
-                prompt.className = 'small text-secondary';
-                prompt.textContent = '¿Te resultó útil?';
-                feedback.appendChild(prompt);
-
-                const status = document.createElement('span');
-                status.className = 'small text-secondary';
-
-                [
-                    { rating: 'helpful', label: 'Sí', icon: 'fa-thumbs-up' },
-                    { rating: 'not_helpful', label: 'No', icon: 'fa-thumbs-down' },
-                ].forEach(option => {
-                    const button = document.createElement('button');
-                    button.type = 'button';
-                    button.className = 'btn btn-sm btn-outline-secondary rounded-pill';
-                    button.setAttribute('aria-label', option.rating === 'helpful' ? 'Valorar respuesta como útil' : 'Valorar respuesta como no útil');
-                    button.innerHTML = `<i class="fa-regular ${option.icon}" aria-hidden="true"></i> ${option.label}`;
-                    button.addEventListener('click', () => {
-                        feedback.querySelectorAll('button').forEach(item => { item.disabled = true; });
-                        status.textContent = 'Registrando…';
-
-                        fetch(appUrl('/api/bot/feedback'), {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
-                            },
-                            body: JSON.stringify({ response_id: responseId, rating: option.rating })
-                        })
-                        .then(response => response.json().then(data => ({ ok: response.ok, data })))
-                        .then(result => {
-                            if (!result.ok) throw new Error(result.data.error || 'No se pudo registrar la valoración.');
-                            prompt.textContent = 'Gracias por tu valoración.';
-                            feedback.querySelectorAll('button').forEach(item => item.remove());
-                            status.remove();
-                        })
-                        .catch(() => {
-                            status.textContent = 'No se pudo guardar. Inténtalo otra vez.';
-                            feedback.querySelectorAll('button').forEach(item => { item.disabled = false; });
-                        });
-                    });
-                    feedback.appendChild(button);
-                });
-
-                feedback.appendChild(status);
-                bubble.appendChild(feedback);
-            }
-
-            row.appendChild(orbEl);
-            row.appendChild(bubble);
-            body.appendChild(row);
-        }
-        body.scrollTop = body.scrollHeight;
-    }
-}
-
-/**
- * 9. INTERACCIONES DE DEVIOZ REELS
- */
 function initReelsInteractions() {
     const reelsViewport = document.getElementById('reelsViewport');
     if (!reelsViewport) return;
@@ -1573,6 +1465,97 @@ function initLoungeInteractive() {
     initLoungeReactions();
     initLoungeComments();
     initLoungeLinkPreview();
+    initLoungeNewsCarousel();
+}
+
+function initLoungeNewsCarousel() {
+    const carousel = document.querySelector('.lounge-news-carousel');
+    const track = carousel?.querySelector('.lounge-news-track');
+    const slides = track ? Array.from(track.querySelectorAll('.lounge-news-slide')) : [];
+    if (!carousel || !track || slides.length < 2) return;
+
+    const interval = Math.max(4000, Number(carousel.dataset.interval) || 7000);
+    const progress = carousel.querySelector('#loungeNewsProgress');
+    const counter = carousel.querySelector('#loungeNewsCounter');
+    const toggle = carousel.querySelector('[data-news-toggle]');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let index = 0;
+    let timer = null;
+    let paused = reducedMotion;
+    let pointerInside = false;
+    let focusInside = false;
+    let touchStartX = null;
+
+    const update = () => {
+        track.style.transform = `translate3d(-${index * 100}%, 0, 0)`;
+        slides.forEach((slide, slideIndex) => {
+            const active = slideIndex === index;
+            slide.setAttribute('aria-hidden', String(!active));
+            slide.inert = !active;
+        });
+        if (counter) counter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    };
+    const clearTimer = () => {
+        window.clearTimeout(timer);
+        timer = null;
+        if (progress) {
+            progress.style.transition = 'none';
+            progress.style.width = '0%';
+        }
+    };
+    const schedule = () => {
+        clearTimer();
+        if (paused || pointerInside || focusInside || document.hidden) return;
+        requestAnimationFrame(() => {
+            if (progress) {
+                progress.style.transition = `width ${interval}ms linear`;
+                progress.style.width = '100%';
+            }
+        });
+        timer = window.setTimeout(() => {
+            index = (index + 1) % slides.length;
+            update();
+            schedule();
+        }, interval);
+    };
+    const move = direction => {
+        index = (index + direction + slides.length) % slides.length;
+        update();
+        schedule();
+    };
+    const setPaused = value => {
+        paused = value;
+        if (toggle) {
+            toggle.setAttribute('aria-pressed', String(paused));
+            toggle.setAttribute('aria-label', paused ? 'Reanudar reproducción automática' : 'Pausar reproducción automática');
+            toggle.innerHTML = `<i class="fa-solid ${paused ? 'fa-play' : 'fa-pause'}" aria-hidden="true"></i>`;
+        }
+        schedule();
+    };
+
+    carousel.querySelector('[data-news-prev]')?.addEventListener('click', () => move(-1));
+    carousel.querySelector('[data-news-next]')?.addEventListener('click', () => move(1));
+    toggle?.addEventListener('click', () => setPaused(!paused));
+    carousel.addEventListener('pointerenter', () => { pointerInside = true; clearTimer(); });
+    carousel.addEventListener('pointerleave', () => { pointerInside = false; schedule(); });
+    carousel.addEventListener('focusin', () => { focusInside = true; clearTimer(); });
+    carousel.addEventListener('focusout', event => {
+        if (!carousel.contains(event.relatedTarget)) { focusInside = false; schedule(); }
+    });
+    carousel.addEventListener('keydown', event => {
+        if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1); }
+        if (event.key === 'ArrowRight') { event.preventDefault(); move(1); }
+    });
+    carousel.addEventListener('touchstart', event => { touchStartX = event.changedTouches[0]?.clientX ?? null; }, { passive: true });
+    carousel.addEventListener('touchend', event => {
+        if (touchStartX === null) return;
+        const delta = event.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(delta) > 45) move(delta < 0 ? 1 : -1);
+        touchStartX = null;
+    }, { passive: true });
+    document.addEventListener('visibilitychange', schedule);
+    update();
+    setPaused(paused);
 }
 
 function initLoungeReactions() {
@@ -1777,123 +1760,270 @@ function initLoungeComments() {
 
 function initLoungeLinkPreview() {
     const linkInput = document.getElementById('loungeLinkInput');
-    const detectBtn = document.getElementById('btnDetectLink');
+    const urlField = document.getElementById('loungeUrlField');
     const previewContainer = document.getElementById('linkLivePreview');
+    const previewSkeleton = document.getElementById('linkPreviewSkeleton');
     const previewCard = document.getElementById('linkLivePreviewCard');
     const clearBtn = document.getElementById('btnClearPreview');
-
+    const status = document.getElementById('loungePreviewStatus');
+    const spinner = document.getElementById('loungePreviewSpinner');
+    const fallbackAlert = document.getElementById('loungeAutofillAlert');
+    const fallbackAlertText = document.getElementById('loungeAutofillAlertText');
     const hiddenTitle = document.getElementById('hiddenLinkTitle');
     const hiddenDesc = document.getElementById('hiddenLinkDesc');
-    const hiddenImage = document.getElementById('hiddenLinkImage');
-    const hiddenDomain = document.getElementById('hiddenLinkDomain');
     const titleInput = document.getElementById('postTitleInput');
-
+    const contextInput = document.getElementById('loungeContext');
+    const sourceInput = document.getElementById('postSourceInput');
+    const imageInput = document.getElementById('postImageInput');
+    const categoryInput = document.getElementById('loungeCategory');
+    const composerForm = document.getElementById('loungeComposerForm');
+    const composerModal = document.getElementById('composerModal');
     if (!linkInput || !previewContainer || !previewCard) return;
 
     let debounceTimer = null;
+    let requestVersion = 0;
+    let lastFetchedUrl = '';
+    const autofillFields = [titleInput, contextInput, sourceInput, imageInput].filter(Boolean);
 
-    function fetchPreview(url) {
-        if (!url || !url.startsWith('http')) return;
+    const setStatus = text => { if (status) status.textContent = text; };
 
-        if (detectBtn) {
-            detectBtn.disabled = true;
-            detectBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Analizando...';
+    const showFallbackAlert = (message) => {
+        if (!fallbackAlert) return;
+        if (fallbackAlertText && message) fallbackAlertText.textContent = message;
+        fallbackAlert.classList.remove('d-none');
+    };
+
+    const hideFallbackAlert = () => {
+        fallbackAlert?.classList.add('d-none');
+    };
+
+    const setLoadingState = (isLoading) => {
+        urlField?.classList.toggle('is-loading', isLoading);
+        spinner?.classList.toggle('d-none', !isLoading);
+        autofillFields.forEach(field => field.classList.toggle('is-loading', isLoading));
+        if (isLoading) {
+            previewContainer.classList.remove('d-none');
+            previewSkeleton?.classList.remove('d-none');
+            previewCard.classList.add('d-none');
+            hideFallbackAlert();
+        } else {
+            previewSkeleton?.classList.add('d-none');
+            previewCard.classList.remove('d-none');
         }
+    };
 
-        fetch(appUrl(`/lounge/preview-link?url=${encodeURIComponent(url)}`))
-            .then(res => res.json())
-            .then(data => {
-                if (detectBtn) {
-                    detectBtn.disabled = false;
-                    detectBtn.textContent = 'Analizar Enlace';
-                }
+    const classify = text => {
+        const value = text.toLocaleLowerCase();
+        if (/security|seguridad|vulnerab|ciber|malware|owasp/.test(value)) return 'servers_infra';
+        if (/data|datos|inteligencia artificial|machine learning|anal[ií]tica|modelo|\bia\b/.test(value)) return 'data_analytics';
+        if (/cloud|nube|aws|azure|kubernetes|docker|devops|infraestructura/.test(value)) return 'cloud_devops';
+        if (/arquitectura|producto|experiencia de usuario|diseño/.test(value)) return 'idea';
+        if (/tutorial|gu[ií]a|buenas pr[aá]cticas|consejos/.test(value)) return 'tip';
+        return 'software_dev';
+    };
 
-                if (data.success && data.preview) {
-                    const p = data.preview;
+    const appendText = (parent, tag, className, text) => {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        element.textContent = text || '';
+        parent.appendChild(element);
+        return element;
+    };
 
-                    if (hiddenTitle) hiddenTitle.value = p.title || '';
-                    if (hiddenDesc) hiddenDesc.value = p.description || '';
-                    if (hiddenImage) hiddenImage.value = p.image || '';
-                    if (hiddenDomain) hiddenDomain.value = p.domain || '';
-
-                    if (titleInput && (!titleInput.value || titleInput.value.trim() === '')) {
-                        titleInput.value = p.title || '';
-                    }
-
-                    previewCard.innerHTML = `
-                        <div class="lounge-link-card mb-0">
-                            <div class="lounge-link-img-wrapper position-relative">
-                                <img src="${p.image}" alt="${p.title}" class="lounge-link-img">
-                                ${p.is_youtube ? `
-                                    <div class="position-absolute top-50 start-50 translate-middle">
-                                        <div class="rounded-circle d-flex align-items-center justify-content-center shadow-lg" style="width: 44px; height: 44px; background: rgba(239, 68, 68, 0.95); color: #fff;">
-                                            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                                        </div>
-                                    </div>
-                                ` : ''}
-                            </div>
-                            <div class="lounge-link-body">
-                                <div class="lounge-link-domain">
-                                    <span class="badge ${p.is_youtube ? 'bg-danger' : 'bg-brand'} p-1" style="font-size: 0.6rem;">${p.domain.toUpperCase()}</span>
-                                    <span>${p.domain}</span>
-                                </div>
-                                <div class="lounge-link-title">${p.title}</div>
-                                <div class="lounge-link-desc">${p.description || 'Vista previa enriquecida para la comunidad.'}</div>
-                            </div>
-                        </div>
-                    `;
-
-                    previewContainer.classList.remove('d-none');
-                    previewContainer.classList.add('has-preview');
-                }
-            })
-            .catch(err => {
-                if (detectBtn) {
-                    detectBtn.disabled = false;
-                    detectBtn.textContent = 'Analizar Enlace';
-                }
-                console.error('Error al detectar enlace:', err);
-            });
+    function drawPreview(data) {
+        previewCard.replaceChildren();
+        const imageUrl = /^https?:\/\//i.test(data.image || '') ? data.image : '';
+        if (imageUrl) {
+            const image = document.createElement('img');
+            image.src = imageUrl;
+            image.alt = data.title || 'Imagen del recurso';
+            image.loading = 'lazy';
+            image.referrerPolicy = 'no-referrer';
+            image.addEventListener('error', () => image.remove(), { once: true });
+            previewCard.appendChild(image);
+        }
+        const body = document.createElement('div');
+        body.className = 'lounge-preview-copy';
+        const domain = appendText(body, 'span', 'lounge-preview-domain', data.domain || 'RECURSO EXTERNO');
+        domain.setAttribute('aria-label', `Fuente: ${data.domain || 'recurso'}`);
+        appendText(body, 'strong', 'lounge-preview-title', data.title || 'Añade un título para esta publicación');
+        appendText(body, 'span', 'lounge-preview-description', data.description || 'Puedes editar la descripción o extracto manualmente.');
+        previewCard.appendChild(body);
     }
+
+    function syncPreviewFromInputs() {
+        if (!linkInput.value.trim()) return;
+        const currentTitle = titleInput?.value.trim() || '';
+        const currentDesc = contextInput?.value.trim() || '';
+        const currentSource = sourceInput?.value.trim() || '';
+        const currentImage = imageInput?.value.trim() || '';
+
+        if (hiddenTitle) hiddenTitle.value = currentTitle;
+        if (hiddenDesc) hiddenDesc.value = currentDesc;
+
+        drawPreview({
+            title: currentTitle,
+            description: currentDesc,
+            domain: currentSource || 'RECURSO EXTERNO',
+            image: currentImage,
+        });
+        previewContainer.classList.remove('d-none');
+    }
+
+    async function fetchPreview(url) {
+        if (!/^https?:\/\//i.test(url)) return;
+        if (url === lastFetchedUrl) return;
+        lastFetchedUrl = url;
+        const version = ++requestVersion;
+        setStatus('Extrayendo metadatos…');
+        setLoadingState(true);
+
+        try {
+            const response = await fetch(appUrl(`/lounge/preview-link?url=${encodeURIComponent(url)}`), { headers: apiFetchHeaders() });
+            const data = await response.json();
+            if (version !== requestVersion || linkInput.value.trim() !== url) return;
+            if (!response.ok || !data.success || !data.preview) {
+                throw new Error(data.message || 'No pudimos extraer los metadatos de la URL.');
+            }
+
+            const preview = data.preview;
+            setLoadingState(false);
+
+            if (hiddenTitle) hiddenTitle.value = preview.title || '';
+            if (hiddenDesc) hiddenDesc.value = preview.description || '';
+
+            if (titleInput && (!titleInput.value.trim() || titleInput.dataset.autofilled === 'true')) {
+                titleInput.value = preview.title || '';
+                titleInput.dataset.autofilled = 'true';
+            }
+            if (contextInput && (!contextInput.value.trim() || contextInput.dataset.autofilled === 'true')) {
+                contextInput.value = preview.description || '';
+                contextInput.dataset.autofilled = 'true';
+            }
+            if (sourceInput && (!sourceInput.value.trim() || sourceInput.dataset.autofilled === 'true')) {
+                sourceInput.value = preview.domain || '';
+                sourceInput.dataset.autofilled = 'true';
+            }
+            if (imageInput && (!imageInput.value.trim() || imageInput.dataset.autofilled === 'true')) {
+                imageInput.value = preview.image || '';
+                imageInput.dataset.autofilled = 'true';
+            }
+            if (categoryInput && categoryInput.dataset.manuallyChanged !== 'true') {
+                categoryInput.value = classify(`${preview.title || ''} ${preview.description || ''} ${preview.domain || ''}`);
+            }
+
+            syncPreviewFromInputs();
+
+            // Fallback manual sutil si los metadatos fueron parciales o el sitio bloqueó el scraping
+            if (preview.fetch_failed || !preview.metadata_complete) {
+                showFallbackAlert('No pudimos extraer toda la información automáticamente. Puedes completarla o editarla manualmente.');
+                setStatus('Metadatos parciales · editable');
+            } else {
+                hideFallbackAlert();
+                setStatus('Metadatos completados · puedes editarlos');
+            }
+        } catch (error) {
+            if (version !== requestVersion) return;
+            setLoadingState(false);
+            previewContainer.classList.add('d-none');
+
+            // Autocompletar al menos el dominio desde la URL para agilizar el fallback manual
+            try {
+                const parsedHost = new URL(url).hostname.replace(/^www\./i, '');
+                if (sourceInput && (!sourceInput.value.trim() || sourceInput.dataset.autofilled === 'true')) {
+                    sourceInput.value = parsedHost;
+                    sourceInput.dataset.autofilled = 'true';
+                }
+            } catch (_) {
+                // URL no parseable por el navegador
+            }
+
+            showFallbackAlert('No pudimos extraer toda la información automáticamente. Puedes completarla o editarla manualmente.');
+            setStatus('Completa los campos manualmente');
+            console.warn('No se pudieron detectar los metadatos del enlace:', error);
+        }
+    }
+
+    categoryInput?.addEventListener('change', () => { categoryInput.dataset.manuallyChanged = 'true'; });
+
+    [titleInput, contextInput, sourceInput, imageInput].forEach(field => {
+        field?.addEventListener('input', () => {
+            field.dataset.autofilled = 'false';
+            syncPreviewFromInputs();
+        });
+    });
 
     linkInput.addEventListener('input', () => {
         clearTimeout(debounceTimer);
+        ++requestVersion;
+        lastFetchedUrl = '';
         const url = linkInput.value.trim();
-        if (url.startsWith('http://') || url.startsWith('https://')) {
-            debounceTimer = setTimeout(() => fetchPreview(url), 400);
+        setLoadingState(false);
+        hideFallbackAlert();
+        previewContainer.classList.add('d-none');
+        previewCard.replaceChildren();
+        if (hiddenTitle) hiddenTitle.value = '';
+        if (hiddenDesc) hiddenDesc.value = '';
+        autofillFields.forEach(field => {
+            if (field.dataset.autofilled === 'true') field.value = '';
+        });
+        clearBtn?.classList.toggle('d-none', !url);
+        if (/^https?:\/\//i.test(url)) {
+            debounceTimer = setTimeout(() => fetchPreview(url), 420);
+        } else {
+            setStatus('Autocompletado por URL');
         }
     });
 
     linkInput.addEventListener('paste', () => {
         setTimeout(() => {
             const url = linkInput.value.trim();
-            if (url.startsWith('http://') || url.startsWith('https://')) {
+            if (/^https?:\/\//i.test(url)) {
+                clearTimeout(debounceTimer);
                 fetchPreview(url);
             }
-        }, 100);
+        }, 50);
     });
 
-    if (detectBtn) {
-        detectBtn.addEventListener('click', () => {
-            const url = linkInput.value.trim();
-            fetchPreview(url);
-        });
-    }
+    linkInput.addEventListener('blur', () => {
+        const url = linkInput.value.trim();
+        if (/^https?:\/\//i.test(url)) fetchPreview(url);
+    });
 
-    if (clearBtn) {
-        clearBtn.addEventListener('click', () => {
-            linkInput.value = '';
-            previewContainer.classList.add('d-none');
-            previewContainer.classList.remove('has-preview');
-            previewCard.innerHTML = '';
-            if (hiddenTitle) hiddenTitle.value = '';
-            if (hiddenDesc) hiddenDesc.value = '';
-            if (hiddenImage) hiddenImage.value = '';
-            if (hiddenDomain) hiddenDomain.value = '';
+    const resetComposerState = () => {
+        clearTimeout(debounceTimer);
+        ++requestVersion;
+        lastFetchedUrl = '';
+        setLoadingState(false);
+        hideFallbackAlert();
+        clearBtn?.classList.add('d-none');
+        previewContainer.classList.add('d-none');
+        previewCard.replaceChildren();
+        if (hiddenTitle) hiddenTitle.value = '';
+        if (hiddenDesc) hiddenDesc.value = '';
+        autofillFields.forEach(field => {
+            field.value = '';
+            field.dataset.autofilled = 'false';
         });
-    }
+        if (categoryInput) {
+            categoryInput.value = 'software_dev';
+            categoryInput.dataset.manuallyChanged = 'false';
+        }
+        setStatus('Autocompletado por URL');
+    };
+
+    clearBtn?.addEventListener('click', () => {
+        linkInput.value = '';
+        resetComposerState();
+        linkInput.focus();
+    });
+
+    composerModal?.addEventListener('hidden.bs.modal', () => {
+        composerForm?.reset();
+        resetComposerState();
+        document.querySelector('#composerModal .lounge-advanced-fields')?.removeAttribute('open');
+    });
 }
-
 /**
  * 11. CONFETTI DE CELEBRACIÓN
  */
@@ -1923,10 +2053,12 @@ function initFileUploadPreviews() {
     fileInputs.forEach((input) => {
         const previewTargetId = input.getAttribute('data-preview');
         const previewTarget = document.getElementById(previewTargetId);
+        const fileNameTarget = document.getElementById(input.getAttribute('data-file-name'));
         if (!previewTarget) return;
 
         input.addEventListener('change', () => {
             const file = input.files[0];
+            if (fileNameTarget) fileNameTarget.textContent = file ? file.name : 'Se conserva la portada actual';
             if (file && file.type.startsWith('image/')) {
                 const reader = new FileReader();
                 reader.onload = (e) => {
@@ -1967,64 +2099,67 @@ function initCopyButtons() {
     });
 }
 
-function initStatsChart() {
+let dashboardChartInstance = null;
+
+function renderDashboardActivityChart(canvas, labels, hours) {
+    if (dashboardChartInstance) {
+        dashboardChartInstance.destroy();
+    }
+
+    dashboardChartInstance = new Chart(canvas, {
+        type: 'line',
+        data: {
+            labels: (labels && labels.length) ? labels : ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+            datasets: [
+                {
+                    label: 'Horas Trabajadas Reportadas',
+                    data: (hours && hours.length) ? hours : [4, 6, 7.5, 5, 8, 3, 2],
+                    borderColor: '#10B981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                    fill: true,
+                    tension: 0.35,
+                    borderWidth: 2.5,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#10B981',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
+                },
+            ],
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => ` ${ctx.parsed.y} hrs de actividad`
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(31, 41, 55, 0.08)' },
+                    ticks: { color: '#78909C' },
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#78909C' },
+                },
+            },
+        },
+    });
+}
+
+function loadDashboardPeriodStats(period, label) {
     const canvas = document.getElementById('dashboardActivityChart');
     if (!canvas || typeof Chart === 'undefined') return;
 
-    let chartInstance = null;
+    const urlParams = new URLSearchParams(window.location.search);
+    const effectivePeriod = period || urlParams.get('period') || '30d';
 
-    function renderChart(labels, hours) {
-        if (chartInstance) {
-            chartInstance.destroy();
-        }
-
-        chartInstance = new Chart(canvas, {
-            type: 'line',
-            data: {
-                labels: (labels && labels.length) ? labels : ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
-                datasets: [
-                    {
-                        label: 'Horas Trabajadas Reportadas',
-                        data: (hours && hours.length) ? hours : [4, 6, 7.5, 5, 8, 3, 2],
-                        borderColor: '#10B981',
-                        backgroundColor: 'rgba(16, 185, 129, 0.12)',
-                        fill: true,
-                        tension: 0.35,
-                        borderWidth: 2.5,
-                        pointRadius: 4,
-                        pointBackgroundColor: '#10B981',
-                        pointBorderColor: '#ffffff',
-                        pointBorderWidth: 2,
-                    },
-                ],
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        callbacks: {
-                            label: (ctx) => ` ${ctx.parsed.y} hrs de actividad`
-                        }
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        grid: { color: 'rgba(31, 41, 55, 0.08)' },
-                        ticks: { color: '#78909C' },
-                    },
-                    x: {
-                        grid: { display: false },
-                        ticks: { color: '#78909C' },
-                    },
-                },
-            },
-        });
-    }
-
-    fetch(appUrl('/api/stats'))
+    fetch(appUrl(`/api/stats?period=${encodeURIComponent(effectivePeriod)}`))
         .then((res) => {
             if (!res.ok) throw new Error('HTTP ' + res.status);
             return res.json();
@@ -2033,19 +2168,194 @@ function initStatsChart() {
             const rawActivity = data.activity || [];
             if (rawActivity.length > 0) {
                 const labels = rawActivity.map((item) => {
-                    const parts = (item.check_in_date || '').split('-');
-                    return parts.length === 3 ? `${parts[2]}/${parts[1]}` : item.check_in_date;
+                    const rawDate = item.check_in_date || '';
+                    const parts = rawDate.split('-');
+                    return parts.length === 3 ? `${parts[2]}/${parts[1]}` : rawDate;
                 });
                 const hours = rawActivity.map((item) => parseFloat(item.total_hours || 0));
-                renderChart(labels, hours);
+                renderDashboardActivityChart(canvas, labels, hours);
             } else {
-                renderChart(null, null);
+                renderDashboardActivityChart(canvas, null, null);
+            }
+
+            // Actualizar subtítulos e indicadores visuales de periodo
+            const resolvedLabel = label || data.periodLabel || '30 días';
+            const chartPeriodSub = document.getElementById('dashboardActivityPeriodLabel');
+            if (chartPeriodSub) chartPeriodSub.textContent = `Últimos ${resolvedLabel}`;
+            const feedPeriodLbl = document.getElementById('feedPeriodLabel');
+            if (feedPeriodLbl) feedPeriodLbl.textContent = resolvedLabel;
+
+            // Actualizar feed de actividad en tiempo real si el contenedor existe
+            if (Array.isArray(data.feed)) {
+                updateDashboardActivityFeed(data.feed, resolvedLabel);
             }
         })
         .catch((err) => {
-            console.warn('[Devioz 24] Usando estadísticas base para gráfica:', err);
-            renderChart(null, null);
+            console.warn('[Devioz 24] Error cargando estadísticas del periodo:', err);
+            renderDashboardActivityChart(canvas, null, null);
         });
+}
+
+function updateDashboardActivityFeed(feedItems, periodLabel) {
+    const streamContainer = document.getElementById('activityStreamList');
+    if (!streamContainer) return;
+
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
+
+    const badge = document.getElementById('feedCountBadge');
+    if (badge) {
+        badge.textContent = `${feedItems.length} actividades`;
+    }
+
+    if (!feedItems.length) {
+        streamContainer.innerHTML = `
+            <div class="p-4 text-center text-secondary small" id="feedEmptyMessage">
+                No hay actividad registrada en los últimos ${esc(periodLabel || '30 días')}.
+            </div>
+        `;
+        return;
+    }
+
+    let html = '';
+    feedItems.forEach((ci) => {
+        const devName = ci.dev_name || 'Desarrollador';
+        const avatar = ci.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=256&h=256&auto=format&fit=crop&crop=faces&q=80';
+        const content = ci.content || 'Reporte de avance';
+        const hours = parseFloat(ci.hours_worked || 0).toFixed(1);
+        const dateStr = ci.check_in_date || '';
+        const windowLabel = ci.window === 'morning' ? 'Mañana' : (ci.window === 'afternoon' ? 'Tarde' : 'Mediodía');
+
+        html += `
+            <div class="list-group-item border-bottom p-3" style="border-color: var(--border-color) !important;">
+                <div class="d-flex align-items-center justify-content-between mb-1 gap-2">
+                    <div class="d-flex align-items-center gap-2 min-w-0">
+                        <img src="${esc(avatar)}" class="rounded-circle flex-shrink-0" width="22" height="22" loading="lazy" alt="Avatar" style="object-fit: cover;">
+                        <span class="fw-medium small text-truncate" style="color: var(--text-primary);">${esc(devName)}</span>
+                    </div>
+                    <span class="badge bg-secondary p-1 flex-shrink-0 text-nowrap" style="font-size: 0.65rem;">${esc(windowLabel)}</span>
+                </div>
+                <p class="text-secondary small mb-1 text-truncate" title="${esc(content)}">${esc(content)}</p>
+                <div class="d-flex justify-content-between text-muted" style="font-size: 0.72rem;">
+                    <span><i class="fas fa-clock text-info me-1"></i>${hours} hrs</span>
+                    <span>${esc(dateStr)}</span>
+                </div>
+            </div>
+        `;
+    });
+
+    streamContainer.innerHTML = html;
+}
+
+function initStatsChart() {
+    const canvas = document.getElementById('dashboardActivityChart');
+    if (!canvas || typeof Chart === 'undefined') return;
+
+    const dropdown = document.getElementById('dashboardPeriodDropdown');
+    const initialPeriod = dropdown ? (dropdown.dataset.currentPeriod || '30d') : '30d';
+    const textSpan = document.getElementById('dashboardPeriodText');
+    const initialLabel = textSpan ? textSpan.textContent.trim() : '30 días';
+
+    loadDashboardPeriodStats(initialPeriod, initialLabel);
+}
+
+function initDeviozPeriodDropdown() {
+    const dropdowns = document.querySelectorAll('.devioz-period-dropdown');
+    if (!dropdowns.length) return;
+
+    dropdowns.forEach((dropdown) => {
+        const trigger = dropdown.querySelector('.devioz-period-trigger');
+        const menu = dropdown.querySelector('.devioz-period-menu');
+        const textSpan = dropdown.querySelector('.devioz-period-selected-text');
+        const items = dropdown.querySelectorAll('.devioz-period-item');
+        if (!trigger || !menu) return;
+
+        trigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isOpen = menu.classList.contains('show');
+
+            // Cerrar otros menús abiertos
+            document.querySelectorAll('.devioz-period-menu.show').forEach((m) => {
+                if (m !== menu) m.classList.remove('show');
+            });
+            document.querySelectorAll('.devioz-period-trigger.open').forEach((t) => {
+                if (t !== trigger) t.classList.remove('open');
+            });
+
+            if (!isOpen) {
+                menu.classList.add('show');
+                trigger.classList.add('open');
+                trigger.setAttribute('aria-expanded', 'true');
+            } else {
+                menu.classList.remove('show');
+                trigger.classList.remove('open');
+                trigger.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        items.forEach((item) => {
+            item.addEventListener('mouseenter', () => {
+                items.forEach((it) => it.classList.remove('highlighted'));
+                item.classList.add('highlighted');
+            });
+
+            item.addEventListener('click', (e) => {
+                const period = item.dataset.period;
+                const label = item.textContent.trim();
+
+                // Si es un enlace (como en lounge o developer), navegación estándar
+                if (item.tagName.toLowerCase() === 'a') {
+                    return;
+                }
+
+                e.preventDefault();
+                menu.classList.remove('show');
+                trigger.classList.remove('open');
+                trigger.setAttribute('aria-expanded', 'false');
+
+                // Actualizar texto en trigger
+                if (textSpan) textSpan.textContent = label;
+
+                // Actualizar estado activo
+                items.forEach((it) => {
+                    it.classList.remove('active');
+                    it.classList.remove('highlighted');
+                });
+                item.classList.add('active');
+
+                // Reflejar parámetro en la URL sin forzar recarga
+                try {
+                    const currentUrl = new URL(window.location.href);
+                    currentUrl.searchParams.set('period', period);
+                    window.history.replaceState({}, '', currentUrl.toString());
+                } catch (err) {}
+
+                // Recargar estadísticas del feed y gráfica en tiempo real
+                loadDashboardPeriodStats(period, label);
+            });
+        });
+    });
+
+    // Cerrar al pulsar fuera del menú
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.devioz-period-dropdown')) {
+            document.querySelectorAll('.devioz-period-menu.show').forEach((m) => m.classList.remove('show'));
+            document.querySelectorAll('.devioz-period-trigger.open').forEach((t) => {
+                t.classList.remove('open');
+                t.setAttribute('aria-expanded', 'false');
+            });
+        }
+    });
+
+    // Cerrar con Escape
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.devioz-period-menu.show').forEach((m) => m.classList.remove('show'));
+            document.querySelectorAll('.devioz-period-trigger.open').forEach((t) => {
+                t.classList.remove('open');
+                t.setAttribute('aria-expanded', 'false');
+            });
+        }
+    });
 }
 
 /**
@@ -2643,344 +2953,7 @@ function initDeviozSuite() {
     });
 
     // --------------------------------------------------------------------------
-    // 5. TEMPORIZADOR DE JORNADA (DEVIOZ WORKDAY TRACKER)
-    // --------------------------------------------------------------------------
-
-    const trackerToggleBtn = document.getElementById('deviozTrackerToggle');
-    const trackerTimerText = document.getElementById('trackerTimerText');
-    const trackerActionLabel = document.getElementById('trackerActionLabel');
-    const copyTrackerHoursBtn = document.getElementById('copyTrackerHoursBtn');
-    const hoursWorkedInput = document.getElementById('hours_worked');
-
-    // Elementos del Popover Devioz Workday
-    const popoverTimerText = document.getElementById('popoverTimerText');
-    const popoverProgressBar = document.getElementById('popoverProgressBar');
-    const popoverDailyProgressPercent = document.getElementById('popoverDailyProgressPercent');
-    const workdayBadgeStatus = document.getElementById('workdayBadgeStatus');
-    const workdayStatusSubtitle = document.getElementById('workdayStatusSubtitle');
-    const workdayCheckinTimeText = document.getElementById('workdayCheckinTimeText');
-    const workdayWeeklyHoursText = document.getElementById('workdayWeeklyHoursText');
-    const popoverStartBtn = document.getElementById('popoverStartBtn');
-    const popoverStartIcon = document.getElementById('popoverStartIcon');
-    const popoverStartLabel = document.getElementById('popoverStartLabel');
-    const popoverBreakBtn = document.getElementById('popoverBreakBtn');
-    const popoverFinishBtn = document.getElementById('popoverFinishBtn');
-    const workdayStandupInput = document.getElementById('workdayStandupInput');
-    const workdayStandupSaveBtn = document.getElementById('workdayStandupSaveBtn');
-    const workdayStandupSavedMsg = document.getElementById('workdayStandupSavedMsg');
-
-    // Elementos del Popover de Perfil (Configuración de perfil)
-    const popoverWorkdayClock = document.getElementById('popoverWorkdayClock');
-    const popoverWorkdayLabel = document.getElementById('popoverWorkdayLabel');
-    const profileWorkdayDot = document.getElementById('profileWorkdayDot');
-    const popoverQuickWorkdayBtn = document.getElementById('popoverQuickWorkdayBtn');
-    const popoverQuickWorkdayIcon = document.getElementById('popoverQuickWorkdayIcon');
-    const popoverQuickWorkdayLabel = document.getElementById('popoverQuickWorkdayLabel');
-    const popoverFinishWorkdayBtn = document.getElementById('popoverFinishWorkdayBtn');
-
-    let trackerRunning = localStorage.getItem('devioz_tracker_running') === 'true';
-    let trackerSeconds = parseInt(localStorage.getItem('devioz_tracker_seconds') || '0', 10);
-    let trackerTimerInterval = null;
-
-    function formatTrackerTime(totalSec) {
-        const hrs = Math.floor(totalSec / 3600);
-        const mins = Math.floor((totalSec % 3600) / 60);
-        const secs = totalSec % 60;
-        return [
-            hrs.toString().padStart(2, '0'),
-            mins.toString().padStart(2, '0'),
-            secs.toString().padStart(2, '0')
-        ].join(':');
-    }
-
-    function updateTrackerUI() {
-        const timeFormatted = formatTrackerTime(trackerSeconds);
-        if (trackerTimerText) {
-            trackerTimerText.textContent = timeFormatted;
-        }
-        if (popoverTimerText) {
-            popoverTimerText.textContent = timeFormatted;
-        }
-        if (popoverWorkdayClock) {
-            popoverWorkdayClock.textContent = timeFormatted;
-        }
-
-        // Progreso hacia la meta diaria de 8 horas (28,800 segundos)
-        const progressPercent = Math.min(100, Math.round((trackerSeconds / 28800) * 100));
-        if (popoverProgressBar) {
-            popoverProgressBar.style.width = progressPercent + '%';
-        }
-        if (popoverDailyProgressPercent) {
-            popoverDailyProgressPercent.textContent = progressPercent + '%';
-        }
-
-        // Acumulado de horas
-        const totalHrs = (trackerSeconds / 3600).toFixed(1);
-        if (workdayWeeklyHoursText) {
-            workdayWeeklyHoursText.textContent = totalHrs + ' / 40 hrs';
-        }
-
-        // Hora de marcación de ingreso
-        const checkinTime = localStorage.getItem('devioz_workday_checkin') || '—';
-        if (workdayCheckinTimeText) {
-            workdayCheckinTimeText.textContent = checkinTime;
-        }
-
-        if (trackerRunning) {
-            if (trackerToggleBtn) trackerToggleBtn.classList.add('running');
-            if (trackerActionLabel) trackerActionLabel.textContent = 'Pausar';
-
-            if (workdayBadgeStatus) {
-                workdayBadgeStatus.textContent = 'En Turno';
-                workdayBadgeStatus.className = 'badge bg-success';
-            }
-            if (workdayStatusSubtitle) {
-                workdayStatusSubtitle.textContent = 'Turno activo de ingeniería';
-            }
-            if (popoverStartBtn) {
-                popoverStartBtn.className = 'btn btn-sm btn-warning d-flex align-items-center justify-content-center gap-2 py-2';
-            }
-            if (popoverStartLabel) {
-                popoverStartLabel.textContent = 'Pausar Jornada';
-            }
-            if (popoverStartIcon) {
-                popoverStartIcon.className = 'fa-solid fa-pause';
-            }
-
-            // Elementos del Popover de Perfil
-            if (popoverWorkdayLabel) {
-                popoverWorkdayLabel.innerHTML = '<span class="text-success fw-semibold">En el trabajo</span>';
-            }
-            if (profileWorkdayDot) {
-                profileWorkdayDot.style.backgroundColor = '#10B981';
-                profileWorkdayDot.style.boxShadow = '0 0 6px rgba(16, 185, 129, 0.7)';
-            }
-            if (popoverQuickWorkdayBtn) {
-                popoverQuickWorkdayBtn.style.background = '#F59E0B';
-                popoverQuickWorkdayBtn.title = 'Pausar jornada';
-            }
-            if (popoverQuickWorkdayLabel) {
-                popoverQuickWorkdayLabel.textContent = 'Pausar';
-            }
-            if (popoverQuickWorkdayIcon) {
-                popoverQuickWorkdayIcon.className = 'fa-solid fa-pause';
-            }
-            if (popoverFinishWorkdayBtn) {
-                popoverFinishWorkdayBtn.classList.remove('d-none');
-            }
-        } else {
-            if (trackerToggleBtn) trackerToggleBtn.classList.remove('running');
-            if (trackerActionLabel) {
-                trackerActionLabel.textContent = (trackerSeconds > 0) ? 'Continuar' : 'Iniciar';
-            }
-
-            if (workdayBadgeStatus) {
-                if (trackerSeconds > 0) {
-                    workdayBadgeStatus.textContent = 'En Pausa';
-                    workdayBadgeStatus.className = 'badge bg-warning text-dark';
-                } else {
-                    workdayBadgeStatus.textContent = 'Detenido';
-                    workdayBadgeStatus.className = 'badge bg-secondary-subtle text-secondary';
-                }
-            }
-            if (workdayStatusSubtitle) {
-                workdayStatusSubtitle.textContent = (trackerSeconds > 0) ? 'Pausa activa / refrigerio' : 'Turno no iniciado';
-            }
-            if (popoverStartBtn) {
-                popoverStartBtn.className = 'btn btn-sm btn-brand d-flex align-items-center justify-content-center gap-2 py-2';
-            }
-            if (popoverStartLabel) {
-                popoverStartLabel.textContent = (trackerSeconds > 0) ? 'Continuar Jornada' : 'Iniciar Jornada';
-            }
-            if (popoverStartIcon) {
-                popoverStartIcon.className = 'fa-solid fa-play';
-            }
-
-            // Elementos del Popover de Perfil
-            if (trackerSeconds > 0) {
-                if (popoverWorkdayLabel) {
-                    popoverWorkdayLabel.innerHTML = '<span class="text-warning fw-semibold">En pausa</span>';
-                }
-                if (profileWorkdayDot) {
-                    profileWorkdayDot.style.backgroundColor = '#F59E0B';
-                    profileWorkdayDot.style.boxShadow = 'none';
-                }
-                if (popoverQuickWorkdayBtn) {
-                    popoverQuickWorkdayBtn.style.background = '#059669';
-                    popoverQuickWorkdayBtn.title = 'Continuar jornada';
-                }
-                if (popoverQuickWorkdayLabel) {
-                    popoverQuickWorkdayLabel.textContent = 'Continuar';
-                }
-                if (popoverQuickWorkdayIcon) {
-                    popoverQuickWorkdayIcon.className = 'fa-solid fa-play';
-                }
-                if (popoverFinishWorkdayBtn) {
-                    popoverFinishWorkdayBtn.classList.remove('d-none');
-                }
-            } else {
-                if (popoverWorkdayLabel) {
-                    popoverWorkdayLabel.textContent = 'Fuera del trabajo';
-                }
-                if (profileWorkdayDot) {
-                    profileWorkdayDot.style.backgroundColor = '#94A3B8';
-                    profileWorkdayDot.style.boxShadow = 'none';
-                }
-                if (popoverQuickWorkdayBtn) {
-                    popoverQuickWorkdayBtn.style.background = '#059669';
-                    popoverQuickWorkdayBtn.title = 'Iniciar jornada';
-                }
-                if (popoverQuickWorkdayLabel) {
-                    popoverQuickWorkdayLabel.textContent = 'Iniciar';
-                }
-                if (popoverQuickWorkdayIcon) {
-                    popoverQuickWorkdayIcon.className = 'fa-solid fa-play';
-                }
-                if (popoverFinishWorkdayBtn) {
-                    popoverFinishWorkdayBtn.classList.add('d-none');
-                }
-            }
-        }
-    }
-
-    function startTracker() {
-        trackerRunning = true;
-        localStorage.setItem('devioz_tracker_running', 'true');
-
-        // Registrar hora de ingreso si no existe aún hoy
-        if (!localStorage.getItem('devioz_workday_checkin')) {
-            const now = new Date();
-            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            localStorage.setItem('devioz_workday_checkin', timeStr);
-        }
-
-        updateTrackerUI();
-        if (!trackerTimerInterval) {
-            trackerTimerInterval = setInterval(() => {
-                trackerSeconds++;
-                localStorage.setItem('devioz_tracker_seconds', trackerSeconds.toString());
-                updateTrackerUI();
-            }, 1000);
-        }
-    }
-
-    function pauseTracker() {
-        trackerRunning = false;
-        localStorage.setItem('devioz_tracker_running', 'false');
-        if (trackerTimerInterval) {
-            clearInterval(trackerTimerInterval);
-            trackerTimerInterval = null;
-        }
-        updateTrackerUI();
-    }
-
-    function toggleTracker() {
-        if (trackerRunning) {
-            pauseTracker();
-        } else {
-            startTracker();
-        }
-    }
-
-    // Inicializar listeners del Popover y del Timer
-    if (popoverWorkdayClock || trackerToggleBtn) {
-        updateTrackerUI();
-        if (trackerRunning) {
-            startTracker();
-        }
-    }
-
-    if (popoverQuickWorkdayBtn) {
-        popoverQuickWorkdayBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            toggleTracker();
-        });
-    }
-
-    if (popoverFinishWorkdayBtn) {
-        popoverFinishWorkdayBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (confirm('¿Confirmas que deseas finalizar tu jornada laboral de hoy? Se registrará el tiempo acumulado.')) {
-                pauseTracker();
-                localStorage.removeItem('devioz_workday_checkin');
-                trackerSeconds = 0;
-                localStorage.setItem('devioz_tracker_seconds', '0');
-                updateTrackerUI();
-            }
-        });
-    }
-
-    if (popoverStartBtn) {
-        popoverStartBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            toggleTracker();
-        });
-    }
-
-    if (popoverBreakBtn) {
-        popoverBreakBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (trackerRunning) {
-                pauseTracker();
-            }
-            if (workdayStatusSubtitle) {
-                workdayStatusSubtitle.textContent = 'Pausa de refrigerio activa';
-            }
-            if (workdayBadgeStatus) {
-                workdayBadgeStatus.textContent = 'Refrigerio';
-                workdayBadgeStatus.className = 'badge bg-warning text-dark';
-            }
-        });
-    }
-
-    if (popoverFinishBtn) {
-        popoverFinishBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (confirm('¿Confirmas que deseas finalizar tu jornada laboral de hoy? Se registrará el tiempo acumulado.')) {
-                pauseTracker();
-                localStorage.removeItem('devioz_workday_checkin');
-                trackerSeconds = 0;
-                localStorage.setItem('devioz_tracker_seconds', '0');
-                updateTrackerUI();
-            }
-        });
-    }
-
-    // Persistencia del Standup diario
-    if (workdayStandupInput) {
-        workdayStandupInput.value = localStorage.getItem('devioz_workday_standup') || '';
-
-        if (workdayStandupSaveBtn) {
-            workdayStandupSaveBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const val = workdayStandupInput.value.trim();
-                localStorage.setItem('devioz_workday_standup', val);
-                if (workdayStandupSavedMsg) {
-                    workdayStandupSavedMsg.textContent = '✓ Standup guardado correctamente';
-                    workdayStandupSavedMsg.style.color = '#10B981';
-                    setTimeout(() => {
-                        workdayStandupSavedMsg.textContent = '';
-                    }, 2500);
-                }
-            });
-        }
-    }
-
-    if (copyTrackerHoursBtn && hoursWorkedInput) {
-        copyTrackerHoursBtn.addEventListener('click', () => {
-            // Convertir segundos a horas redondeadas al medio paso más cercano (mínimo 0.5)
-            const hrs = trackerSeconds / 3600;
-            const rounded = Math.max(0.5, Math.round(hrs * 2) / 2);
-            hoursWorkedInput.value = rounded;
-            copyTrackerHoursBtn.innerHTML = `<i class="fa-solid fa-check text-success me-1"></i> ${rounded} hrs copiadas`;
-            setTimeout(() => {
-                copyTrackerHoursBtn.innerHTML = '<i class="fa-solid fa-stopwatch me-1"></i> Copiar de Jornada Devioz';
-            }, 2500);
-        });
-    }
-
-    // --------------------------------------------------------------------------
-    // 6. ALTERNADOR DE VISTAS DE HITOS (LISTA, GANTT, CALENDARIO)
+    // 5. ALTERNADOR DE VISTAS DE HITOS (LISTA, GANTT, CALENDARIO)
     // --------------------------------------------------------------------------
 
     const viewSwitcher = document.getElementById('milestoneViewSwitcher');
@@ -3452,7 +3425,7 @@ function initDeviozMessenger() {
     const messengerWrapper = document.querySelector('.devioz-messenger-wrapper');
     if (!messengerWrapper) return;
 
-    let activeChannelType = 'copilot';
+    let activeChannelType = '';
     let activeContactId = null;
 
     const chatItems = document.querySelectorAll('.devioz-chat-item');
@@ -3487,28 +3460,238 @@ function initDeviozMessenger() {
         return (num / (1024 * 1024)).toFixed(1) + ' MB';
     }
 
-    function switchChatView(type, contactId = null, title = '', subtitle = '', avatarUrl = '', isBot = false) {
+    let activeCustomChannelId = null;
+    let replyToMessage = null;
+    let editingMessageId = null;
+    let scheduledAtValue = '';
+    let currentPinnedMessages = [];
+    let currentSharedFiles = [];
+
+    const teamsThreadTabs = document.getElementById('teamsThreadTabs');
+    const teamsFilesCountBadge = document.getElementById('teamsFilesCountBadge');
+    const sharedFilesList = document.getElementById('sharedFilesList');
+    const threadSearchBtn = document.getElementById('chatSearchInThreadBtn');
+    const threadSearchBar = document.getElementById('chatThreadSearchBar');
+    const threadSearchInput = document.getElementById('chatThreadSearchInput');
+    const threadSearchCount = document.getElementById('chatThreadSearchCount');
+    const threadSearchClose = document.getElementById('chatThreadSearchClose');
+    const pinnedBanner = document.getElementById('chatPinnedBanner');
+    const pinnedPreview = document.getElementById('chatPinnedPreview');
+    const pinnedCountBadge = document.getElementById('chatPinnedCountBadge');
+    const replyBanner = document.getElementById('chatReplyBanner');
+    const replyAuthorEl = document.getElementById('chatReplyAuthor');
+    const replySnippetEl = document.getElementById('chatReplySnippet');
+    const cancelContextBtn = document.getElementById('chatCancelContextBtn');
+    const mentionPopover = document.getElementById('chatMentionPopover');
+    const scheduleBtn = document.getElementById('composerScheduleBtn');
+    const schedulePopover = document.getElementById('chatSchedulePopover');
+    const scheduleDateTimeInput = document.getElementById('chatScheduleDateTime');
+    const scheduleApplyBtn = document.getElementById('chatScheduleApplyBtn');
+    const scheduleCancelBtn = document.getElementById('chatScheduleCancelBtn');
+    const scheduleActiveBanner = document.getElementById('chatScheduleActiveBanner');
+    const scheduleLabel = document.getElementById('chatScheduleLabel');
+    const clearScheduleBtn = document.getElementById('chatClearScheduleBtn');
+    const approvalBtn = document.getElementById('composerApprovalBtn');
+    const approvalForm = document.getElementById('chatApprovalForm');
+    const createChannelBtn = document.getElementById('openCreateChannelBtn');
+    const createChannelForm = document.getElementById('createChannelForm');
+    const newChannelVisibility = document.getElementById('newChannelVisibility');
+    const newChannelMembersBox = document.getElementById('newChannelMembersBox');
+
+    function formatChatBody(rawText) {
+        let html = escapeHtml(rawText || '');
+        html = html.replace(/`([^`]+)`/g, '<code class="teams-inline-code">$1</code>');
+        html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+        html = html.replace(/(https:\/\/meet\.jit\.si\/[A-Za-z0-9_-]+)/g, '<a href="$1" class="teams-meet-inline-link fw-semibold text-success" data-jitsi-url="$1"><i class="fa-solid fa-video me-1"></i>Unirse a la reunión aquí</a>');
+        html = html.replace(/(^|\s)(@[A-Za-zÁÉÍÓÚÑáéíóúñ0-9._-]{2,32})/g, '$1<span class="chat-mention-tag">$2</span>');
+        return html.replace(/\n/g, '<br>');
+    }
+
+    // Visor interno de Jitsi Meet (abre dentro del sistema sin sacar a otra pestaña)
+    const meetModalEl = document.getElementById('deviozMeetModal');
+    const meetIframe = document.getElementById('deviozMeetIframe');
+    const meetTitleEl = document.getElementById('deviozMeetModalTitle');
+    const meetExternalLink = document.getElementById('deviozMeetExternalLink');
+
+    function openEmbeddedJitsi(roomUrl, title = 'Reunión Técnica en Vivo') {
+        if (!roomUrl || !meetModalEl || !meetIframe) return;
+        const cleanUrl = roomUrl.trim();
+        const embedUrl = cleanUrl.includes('#')
+            ? cleanUrl
+            : `${cleanUrl}#config.prejoinPageEnabled=false&interfaceConfig.SHOW_JITSI_WATERMARK=false`;
+        if (meetTitleEl) meetTitleEl.textContent = title;
+        if (meetExternalLink) meetExternalLink.href = cleanUrl;
+        meetIframe.src = embedUrl;
+        if (window.bootstrap?.Modal) {
+            bootstrap.Modal.getOrCreateInstance(meetModalEl).show();
+        }
+    }
+
+    meetModalEl?.addEventListener('hidden.bs.modal', () => {
+        if (meetIframe) meetIframe.src = 'about:blank';
+    });
+
+    // Visor interno de PDF (muestra el documento dentro del sistema en lugar de descargar)
+    const pdfModalEl = document.getElementById('deviozPdfViewerModal');
+    const pdfIframe = document.getElementById('deviozPdfIframe');
+    const pdfTitleEl = document.getElementById('deviozPdfModalTitle');
+    const pdfDownloadBtn = document.getElementById('deviozPdfDownloadBtn');
+
+    function openInternalPdfViewer(pdfUrl, fileName = 'Documento PDF') {
+        if (!pdfUrl || !pdfModalEl || !pdfIframe) return;
+        if (pdfTitleEl) pdfTitleEl.textContent = fileName;
+        if (pdfDownloadBtn) {
+            pdfDownloadBtn.href = pdfUrl;
+            pdfDownloadBtn.setAttribute('download', fileName);
+        }
+        pdfIframe.src = `${pdfUrl}#toolbar=1&navpanes=0`;
+        if (window.bootstrap?.Modal) {
+            bootstrap.Modal.getOrCreateInstance(pdfModalEl).show();
+        }
+    }
+
+    pdfModalEl?.addEventListener('hidden.bs.modal', () => {
+        if (pdfIframe) pdfIframe.src = 'about:blank';
+    });
+
+    // Delegación global dentro del chat para abrir PDFs y enlaces Jitsi internamente
+    document.getElementById('deviozChatStream')?.addEventListener('click', (e) => {
+        const pdfTrigger = e.target.closest('[data-pdf-preview-url]');
+        if (pdfTrigger) {
+            e.preventDefault();
+            openInternalPdfViewer(
+                pdfTrigger.getAttribute('data-pdf-preview-url'),
+                pdfTrigger.getAttribute('data-pdf-preview-name') || 'Documento PDF'
+            );
+            return;
+        }
+        const jitsiTrigger = e.target.closest('[data-jitsi-url]');
+        if (jitsiTrigger) {
+            e.preventDefault();
+            openEmbeddedJitsi(
+                jitsiTrigger.getAttribute('data-jitsi-url'),
+                chatTitle?.textContent?.trim() ? `Reunión — ${chatTitle.textContent.trim()}` : 'Reunión Devioz Meet'
+            );
+        }
+    });
+
+    function clearComposerContext() {
+        replyToMessage = null;
+        editingMessageId = null;
+        if (replyBanner) replyBanner.classList.add('d-none');
+    }
+
+    function clearScheduleState() {
+        scheduledAtValue = '';
+        if (scheduleDateTimeInput) scheduleDateTimeInput.value = '';
+        if (scheduleActiveBanner) scheduleActiveBanner.classList.add('d-none');
+    }
+
+    function renderPinnedBanner(pinnedList) {
+        currentPinnedMessages = Array.isArray(pinnedList) ? pinnedList : [];
+        if (!pinnedBanner) return;
+        if (currentPinnedMessages.length === 0) {
+            pinnedBanner.classList.add('d-none');
+            return;
+        }
+        const latest = currentPinnedMessages[currentPinnedMessages.length - 1];
+        if (pinnedPreview) pinnedPreview.textContent = `${latest.sender_name}: ${latest.body}`;
+        if (pinnedCountBadge) pinnedCountBadge.textContent = String(currentPinnedMessages.length);
+        pinnedBanner.dataset.targetMsgId = String(latest.id);
+        pinnedBanner.classList.remove('d-none');
+    }
+
+    function renderSharedFiles(filesList) {
+        currentSharedFiles = Array.isArray(filesList) ? filesList : [];
+        if (teamsFilesCountBadge) teamsFilesCountBadge.textContent = String(currentSharedFiles.length);
+        if (!sharedFilesList) return;
+        if (currentSharedFiles.length === 0) {
+            sharedFilesList.innerHTML = `
+                <div class="text-center py-5 text-secondary small w-100">
+                    <i class="fa-regular fa-folder-open fs-2 mb-2 d-block text-muted"></i>
+                    Aún no se han compartido archivos en esta conversación.
+                </div>`;
+            return;
+        }
+        sharedFilesList.innerHTML = currentSharedFiles.map(f => {
+            const isImg = f.type === 'image';
+            const isAudio = f.type === 'audio';
+            const isPdf = (f.name || '').toLowerCase().endsWith('.pdf') || (f.url || '').toLowerCase().endsWith('.pdf');
+            const thumb = isImg
+                ? `<img src="${escapeHtml(f.url)}" alt="${escapeHtml(f.name)}" class="teams-file-thumb" loading="lazy">`
+                : `<div class="teams-file-icon-box"><i class="fa-solid ${isPdf ? 'fa-file-pdf text-danger' : (isAudio ? 'fa-microphone text-success' : 'fa-file-lines text-primary')}"></i></div>`;
+            const pdfAttrs = isPdf
+                ? `data-pdf-preview-url="${escapeHtml(f.url)}" data-pdf-preview-name="${escapeHtml(f.name)}"`
+                : 'target="_blank" rel="noopener noreferrer"';
+            const metaParts = [f.sender_name, f.date_label, f.size ? formatFileSize(f.size) : ''].filter(Boolean).join(' • ');
+            return `
+                <a href="${escapeHtml(f.url)}" ${pdfAttrs} class="teams-file-card text-decoration-none" title="${escapeHtml(f.name)}">
+                    ${thumb}
+                    <div class="teams-file-info">
+                        <div class="teams-file-name" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</div>
+                        <div class="teams-file-meta" title="${escapeHtml(metaParts)}">${escapeHtml(metaParts)}</div>
+                    </div>
+                    <span class="teams-file-action-icon" title="${isPdf ? 'Ver PDF' : 'Abrir archivo'}">
+                        <i class="fa-solid ${isPdf ? 'fa-eye text-danger' : 'fa-arrow-up-right-from-square text-secondary'}"></i>
+                    </span>
+                </a>`;
+        }).join('');
+    }
+
+    function setThreadSubTab(tabName) {
+        document.querySelectorAll('.teams-thread-tab').forEach(btn => {
+            const isAct = btn.getAttribute('data-thread-tab') === tabName;
+            btn.classList.toggle('active', isAct);
+            btn.setAttribute('aria-selected', String(isAct));
+        });
+        const vDirect = document.getElementById('viewDirect');
+        const vFiles = document.getElementById('viewSharedFiles');
+        if (tabName === 'files') {
+            vDirect?.classList.add('d-none');
+            vFiles?.classList.remove('d-none');
+        } else {
+            vFiles?.classList.add('d-none');
+            vDirect?.classList.remove('d-none');
+        }
+    }
+
+    function switchChatView(type, contactId = null, title = '', subtitle = '', avatarUrl = '', isBot = false, customChannelId = null) {
         activeChannelType = type;
-        activeContactId = contactId;
-        window.DeviozMessengerActiveContactId = contactId;
+        activeContactId = type === 'direct' ? contactId : null;
+        activeCustomChannelId = type === 'custom_channel' ? customChannelId : null;
+        window.DeviozMessengerActiveContactId = activeContactId;
         setActionStatus('');
+        clearComposerContext();
+        clearScheduleState();
+        if (threadSearchBar) threadSearchBar.classList.add('d-none');
+        if (threadSearchInput) threadSearchInput.value = '';
+        if (threadSearchCount) threadSearchCount.textContent = '';
 
         if (mainEl) mainEl.classList.remove('is-empty');
+        document.querySelector('.devioz-messenger-container')?.classList.add('mobile-thread-open');
 
         document.querySelectorAll('.chat-view-container').forEach(el => el.classList.add('d-none'));
 
         if (chatTitle) chatTitle.innerHTML = title;
-        if (chatSubtitle) chatSubtitle.textContent = subtitle;
+        if (chatSubtitle) {
+            chatSubtitle.textContent = subtitle;
+            chatSubtitle.classList.toggle('d-none', !subtitle);
+        }
         if (chatAvatarImg && avatarUrl) chatAvatarImg.src = avatarUrl;
         if (chatBotBadge) {
             if (isBot) chatBotBadge.classList.remove('d-none');
             else chatBotBadge.classList.add('d-none');
         }
 
-        if (type === 'copilot') {
-            const v = document.getElementById('viewCopilot');
-            if (v) v.classList.remove('d-none');
-        } else if (type === 'notes') {
+        const supportsTeamsTabs = (type === 'direct' || type === 'custom_channel');
+        if (teamsThreadTabs) teamsThreadTabs.classList.toggle('d-none', !supportsTeamsTabs);
+        if (!supportsTeamsTabs) {
+            renderPinnedBanner([]);
+            renderSharedFiles([]);
+        }
+
+        if (type === 'notes') {
             const v = document.getElementById('viewNotes');
             if (v) v.classList.remove('d-none');
         } else if (type === 'news') {
@@ -3518,22 +3701,28 @@ function initDeviozMessenger() {
             const v = document.getElementById('viewGeneral');
             if (v) v.classList.remove('d-none');
         } else if (type === 'direct') {
-            const v = document.getElementById('viewDirect');
-            if (v) v.classList.remove('d-none');
-            loadDirectConversation(contactId);
+            setThreadSubTab('messages');
+            loadDirectConversation(contactId, null);
+        } else if (type === 'custom_channel') {
+            setThreadSubTab('messages');
+            loadDirectConversation(null, customChannelId);
         }
 
         const stream = document.getElementById('deviozChatStream');
         if (stream) stream.scrollTop = stream.scrollHeight;
     }
 
-    function loadDirectConversation(contactId) {
-        if (!contactId || !directMessagesContainer) return;
+    function loadDirectConversation(contactId, channelId = null) {
+        if ((!contactId && !channelId) || !directMessagesContainer) return;
         window.DeviozMessengerActiveContactId = contactId;
-        window.refreshDeviozDirectConversation = () => loadDirectConversation(contactId);
+        window.refreshDeviozDirectConversation = () => loadDirectConversation(contactId, channelId);
         if (directLoadingIndicator) directLoadingIndicator.classList.remove('d-none');
 
-        return fetch(appUrl(`/api/chat/conversation?contact_id=${encodeURIComponent(contactId)}`), {
+        const query = channelId
+            ? `channel_id=${encodeURIComponent(channelId)}`
+            : `contact_id=${encodeURIComponent(contactId)}`;
+
+        return fetch(appUrl(`/api/chat/conversation?${query}`), {
             headers: apiFetchHeaders()
         })
             .then(async res => {
@@ -3546,16 +3735,18 @@ function initDeviozMessenger() {
             .then(data => {
                 if (directLoadingIndicator) directLoadingIndicator.classList.add('d-none');
                 directMessagesContainer.innerHTML = '';
+                renderPinnedBanner(data.pinned_messages || []);
+                renderSharedFiles(data.shared_files || []);
                 if (data.messages && data.messages.length > 0) {
                     data.messages.forEach(m => {
                         appendDirectBubble(m);
                     });
                 } else {
                     directMessagesContainer.innerHTML = `
-                        <div class="text-center py-5 text-muted small">
+                        <div class="text-center py-5 text-muted small chat-empty-notice">
                             <i class="fa-regular fa-comment-dots fs-3 mb-2 d-block text-secondary"></i>
-                            <div>No hay mensajes anteriores con este contacto.</div>
-                            <div class="text-secondary" style="font-size: 0.70rem;">Envía un mensaje, audio, archivo o sticker para comenzar la conversación segura.</div>
+                            <div class="chat-empty-title">${channelId ? 'Aún no hay publicaciones en este canal.' : 'No hay mensajes anteriores con este contacto.'}</div>
+                            <div class="chat-empty-subtitle text-secondary" style="font-size: 0.75rem;">Envía un mensaje, @mención, aprobación, archivo o audio para comenzar.</div>
                         </div>`;
                 }
                 const stream = document.getElementById('deviozChatStream');
@@ -3574,17 +3765,35 @@ function initDeviozMessenger() {
     function appendDirectBubble(msgOrText, isMine = false, time = 'Ahora', attachment = null) {
         if (!directMessagesContainer) return;
 
+        let msgId = null;
+        let senderName = '';
         let text = '';
         let attUrl = null;
         let attType = null;
         let attName = null;
         let attSize = null;
         let isRead = false;
+        let isEdited = false;
+        let isPinned = false;
+        let scheduledAt = null;
+        let isScheduledPending = false;
+        let replyTo = null;
+        let reactions = [];
+        let approval = null;
 
         if (typeof msgOrText === 'object' && msgOrText !== null) {
+            msgId = msgOrText.id || msgOrText.message_id || null;
+            senderName = msgOrText.sender_name || (msgOrText.is_mine ? 'Tú' : 'Usuario');
             text = msgOrText.body || '';
             isMine = msgOrText.is_mine !== undefined ? !!msgOrText.is_mine : isMine;
             isRead = !!msgOrText.is_read;
+            isEdited = !!msgOrText.is_edited;
+            isPinned = !!msgOrText.is_pinned;
+            scheduledAt = msgOrText.scheduled_at || null;
+            isScheduledPending = !!msgOrText.is_scheduled_pending;
+            replyTo = msgOrText.reply_to || null;
+            reactions = Array.isArray(msgOrText.reactions) ? msgOrText.reactions : [];
+            approval = msgOrText.approval || null;
             time = msgOrText.date_label || 'Ahora';
             attUrl = msgOrText.attachment_url || null;
             attType = msgOrText.attachment_type || null;
@@ -3592,6 +3801,7 @@ function initDeviozMessenger() {
             attSize = msgOrText.attachment_size || null;
         } else {
             text = msgOrText || '';
+            senderName = isMine ? 'Tú' : 'Usuario';
             if (attachment) {
                 attUrl = attachment.url || null;
                 attType = attachment.type || null;
@@ -3602,6 +3812,11 @@ function initDeviozMessenger() {
 
         const bubble = document.createElement('div');
         bubble.className = `devioz-msg-bubble ${isMine ? 'outgoing' : 'incoming'}`;
+        if (msgId) {
+            bubble.dataset.messageId = String(msgId);
+        }
+        bubble.dataset.rawBody = text;
+        bubble.dataset.senderName = senderName;
 
         // Indicador de estado de entrega y lectura estilo WhatsApp
         const statusCheckHtml = isMine
@@ -3670,33 +3885,250 @@ function initDeviozMessenger() {
             else if (isDoc) fileIcon = 'fa-file-word text-primary';
             else if (isXls) fileIcon = 'fa-file-excel text-success';
 
-            mediaHtml += `
-                <a href="${escapeHtml(attUrl)}" target="_blank" download="${escapeHtml(attName || 'archivo')}" class="devioz-chat-file-card text-decoration-none" title="${escapeHtml(attName || 'Archivo adjunto')}">
-                    <div class="devioz-chat-file-icon">
-                        <i class="fa-solid ${fileIcon}"></i>
-                    </div>
-                    <div class="min-w-0 flex-grow-1 overflow-hidden">
-                        <div class="devioz-chat-file-name">${escapeHtml(attName || 'Archivo adjunto')}</div>
-                        <div class="devioz-chat-file-meta">${formatFileSize(attSize)} &bull; Descargar</div>
-                    </div>
-                </a>`;
+            if (isPdf) {
+                mediaHtml += `
+                    <div class="devioz-chat-file-card devioz-chat-pdf-card">
+                        <a href="${escapeHtml(attUrl)}" data-pdf-preview-url="${escapeHtml(attUrl)}" data-pdf-preview-name="${escapeHtml(attName || 'Documento.pdf')}" class="d-flex align-items-center gap-2 text-decoration-none flex-grow-1 min-w-0" title="Abrir PDF en el visor interno">
+                            <div class="devioz-chat-file-icon">
+                                <i class="fa-solid fa-file-pdf text-danger"></i>
+                            </div>
+                            <div class="min-w-0 flex-grow-1 overflow-hidden">
+                                <div class="devioz-chat-file-name">${escapeHtml(attName || 'Documento.pdf')}</div>
+                                <div class="devioz-chat-file-meta">${formatFileSize(attSize)} &bull; <span class="text-danger fw-semibold"><i class="fa-regular fa-eye me-1"></i>Ver PDF</span></div>
+                            </div>
+                        </a>
+                        <a href="${escapeHtml(attUrl)}" download="${escapeHtml(attName || 'documento.pdf')}" class="btn btn-sm btn-light border text-secondary ms-1 px-2 py-1" title="Descargar PDF" aria-label="Descargar PDF">
+                            <i class="fa-solid fa-download" style="font-size: 0.72rem;"></i>
+                        </a>
+                    </div>`;
+            } else {
+                mediaHtml += `
+                    <a href="${escapeHtml(attUrl)}" target="_blank" download="${escapeHtml(attName || 'archivo')}" class="devioz-chat-file-card text-decoration-none" title="${escapeHtml(attName || 'Archivo adjunto')}">
+                        <div class="devioz-chat-file-icon">
+                            <i class="fa-solid ${fileIcon}"></i>
+                        </div>
+                        <div class="min-w-0 flex-grow-1 overflow-hidden">
+                            <div class="devioz-chat-file-name">${escapeHtml(attName || 'Archivo adjunto')}</div>
+                            <div class="devioz-chat-file-meta">${formatFileSize(attSize)} &bull; Descargar</div>
+                        </div>
+                    </a>`;
+            }
         }
 
-        const bodyHtml = text ? `<div class="msg-body">${escapeHtml(text).replace(/\n/g, '<br>')}</div>` : '';
+        const authorHtml = (activeChannelType === 'custom_channel' && !isMine && senderName)
+            ? `<div class="fw-bold text-primary mb-1" style="font-size: 0.72rem;">${escapeHtml(senderName)}</div>`
+            : '';
 
-        // Si es solo imagen, el tiempo y checks ya van sobre la imagen en su badge flotante
+        const replyQuoteHtml = replyTo
+            ? `<div class="teams-reply-quote" data-jump-msg="${escapeHtml(String(replyTo.id))}">
+                    <div class="fw-bold text-success">${escapeHtml(replyTo.sender_name || 'Mensaje')}</div>
+                    <div class="text-secondary text-truncate">${escapeHtml(replyTo.body || '')}</div>
+               </div>`
+            : '';
+
+        let approvalHtml = '';
+        if (approval && approval.status && approval.status !== 'none') {
+            const stMap = {
+                pending:  { cls: 'bg-warning-subtle text-warning-emphasis', label: 'Pendiente' },
+                approved: { cls: 'bg-success-subtle text-success', label: 'Aprobado' },
+                rejected: { cls: 'bg-danger-subtle text-danger', label: 'Rechazado' }
+            };
+            const st = stMap[approval.status] || stMap.pending;
+            const decisionMeta = approval.decided_by_name
+                ? `<div class="text-secondary mt-1" style="font-size: 0.7rem;">Por ${escapeHtml(approval.decided_by_name)}</div>`
+                : '';
+            const actionBtns = approval.status === 'pending'
+                ? `<div class="teams-approval-actions">
+                        <button type="button" class="btn btn-xs btn-success px-2 py-1 teams-approval-btn" data-decision="approved"><i class="fa-solid fa-check me-1"></i>Aprobar</button>
+                        <button type="button" class="btn btn-xs btn-outline-danger px-2 py-1 teams-approval-btn" data-decision="rejected"><i class="fa-solid fa-xmark me-1"></i>Rechazar</button>
+                   </div>`
+                : '';
+            approvalHtml = `
+                <div class="teams-approval-card">
+                    <div class="teams-approval-header">
+                        <span class="fw-bold small"><i class="fa-solid fa-file-signature text-primary me-1"></i>${escapeHtml(approval.title || 'Aprobación')}</span>
+                        <span class="badge ${st.cls}" style="font-size: 0.65rem;">${st.label}</span>
+                    </div>
+                    ${decisionMeta}
+                    ${actionBtns}
+                </div>`;
+        }
+
+        const bodyHtml = text ? `<div class="msg-body">${formatChatBody(text)}</div>` : '';
+        const editedBadge = isEdited ? `<span class="text-muted fst-italic me-1" style="font-size: 0.66rem;">(editado)</span>` : '';
+        const pinnedIcon = isPinned ? `<i class="fa-solid fa-thumbtack text-success me-1" style="font-size: 0.65rem;" title="Mensaje fijado"></i>` : '';
+        const scheduledBadge = isScheduledPending && scheduledAt
+            ? `<span class="badge bg-info-subtle text-info-emphasis me-1" style="font-size: 0.64rem;" title="Se entregará al destinatario a la hora programada"><i class="fa-regular fa-clock me-1"></i>${escapeHtml(scheduledAt)}</span>`
+            : '';
+
+        const renderReactionsHtml = (list) => {
+            if (!Array.isArray(list) || list.length === 0) return '';
+            return list.map(r => `<button type="button" class="teams-reaction-chip ${r.reacted ? 'reacted' : ''}" data-react-emoji="${escapeHtml(r.emoji)}">${escapeHtml(r.emoji)} <span>${r.count}</span></button>`).join('');
+        };
+
         const footerHtml = isImageOnly ? '' : `
             <div class="msg-footer text-end">
-                <span class="msg-time">${time || 'Ahora'}</span>
+                ${scheduledBadge}${pinnedIcon}${editedBadge}<span class="msg-time">${time || 'Ahora'}</span>
                 ${statusCheckHtml}
             </div>`;
 
+        const toolbarHtml = msgId ? `
+            <div class="teams-msg-toolbar">
+                <button type="button" class="teams-tb-btn" data-quick-react="👍" title="Me gusta">👍</button>
+                <button type="button" class="teams-tb-btn" data-quick-react="❤️" title="Me encanta">❤️</button>
+                <button type="button" class="teams-tb-btn" data-quick-react="😂" title="Divertido">😂</button>
+                <button type="button" class="teams-tb-btn" data-quick-react="🚀" title="Excelente">🚀</button>
+                <span class="teams-tb-sep"></span>
+                <button type="button" class="teams-tb-btn" data-action="reply" title="Responder / Citar"><i class="fa-solid fa-reply"></i></button>
+                <button type="button" class="teams-tb-btn ${isPinned ? 'is-active' : ''}" data-action="pin" title="${isPinned ? 'Desfijar' : 'Fijar mensaje'}"><i class="fa-solid fa-thumbtack"></i></button>
+                ${(isMine && text) ? `<button type="button" class="teams-tb-btn" data-action="edit" title="Editar mensaje"><i class="fa-solid fa-pen"></i></button>` : ''}
+                ${isMine ? `<button type="button" class="teams-tb-btn is-danger" data-action="delete" title="Eliminar mensaje"><i class="fa-solid fa-trash-can"></i></button>` : ''}
+            </div>` : '';
+
         bubble.innerHTML = `
+            ${toolbarHtml}
             <div class="msg-content">
+                ${authorHtml}
+                ${replyQuoteHtml}
+                ${approvalHtml}
                 ${mediaHtml}
                 ${bodyHtml}
+                <div class="teams-reactions-bar">${renderReactionsHtml(reactions)}</div>
                 ${footerHtml}
             </div>`;
+
+        // Eventos de la burbuja estilo Teams (Reaccionar, Responder, Fijar, Editar, Eliminar, Aprobar)
+        if (msgId) {
+            const csrfToken = () => document.querySelector('meta[name="csrf-token"]')?.content || '';
+
+            const toggleReaction = async (emoji) => {
+                try {
+                    const res = await fetch(appUrl('/api/chat/react'), {
+                        method: 'POST',
+                        headers: apiFetchHeaders({ 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken() }),
+                        body: JSON.stringify({ message_id: Number(msgId), emoji })
+                    });
+                    const resData = await readApiResponse(res);
+                    if (res.ok && resData.success) {
+                        const bar = bubble.querySelector('.teams-reactions-bar');
+                        if (bar) bar.innerHTML = renderReactionsHtml(resData.reactions || []);
+                    }
+                } catch (_) {}
+            };
+
+            bubble.querySelectorAll('[data-quick-react]').forEach(btn => {
+                btn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    toggleReaction(btn.getAttribute('data-quick-react'));
+                });
+            });
+
+            bubble.querySelector('.teams-reactions-bar')?.addEventListener('click', (ev) => {
+                const chip = ev.target.closest('[data-react-emoji]');
+                if (chip) {
+                    ev.stopPropagation();
+                    toggleReaction(chip.getAttribute('data-react-emoji'));
+                }
+            });
+
+            bubble.querySelector('[data-jump-msg]')?.addEventListener('click', () => {
+                const jumpId = bubble.querySelector('[data-jump-msg]')?.getAttribute('data-jump-msg');
+                const target = directMessagesContainer?.querySelector(`[data-message-id="${jumpId}"]`);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    target.classList.add('teams-msg-highlight');
+                    setTimeout(() => target.classList.remove('teams-msg-highlight'), 1400);
+                }
+            });
+
+            bubble.querySelector('[data-action="reply"]')?.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                clearComposerContext();
+                replyToMessage = {
+                    id: Number(msgId),
+                    sender_name: bubble.dataset.senderName || 'Mensaje',
+                    body: bubble.dataset.rawBody || attName || 'Archivo adjunto'
+                };
+                if (replyAuthorEl) replyAuthorEl.textContent = `Respondiendo a ${replyToMessage.sender_name}`;
+                if (replySnippetEl) replySnippetEl.textContent = replyToMessage.body;
+                if (replyBanner) replyBanner.classList.remove('d-none');
+                messageInput?.focus();
+            });
+
+            bubble.querySelector('[data-action="edit"]')?.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                clearComposerContext();
+                editingMessageId = Number(msgId);
+                if (replyAuthorEl) replyAuthorEl.textContent = 'Editando mensaje';
+                if (replySnippetEl) replySnippetEl.textContent = bubble.dataset.rawBody || '';
+                if (replyBanner) replyBanner.classList.remove('d-none');
+                if (messageInput) {
+                    messageInput.value = bubble.dataset.rawBody || '';
+                    messageInput.focus();
+                }
+            });
+
+            bubble.querySelector('[data-action="pin"]')?.addEventListener('click', async (ev) => {
+                ev.stopPropagation();
+                try {
+                    const res = await fetch(appUrl('/api/chat/pin'), {
+                        method: 'POST',
+                        headers: apiFetchHeaders({ 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken() }),
+                        body: JSON.stringify({ message_id: Number(msgId) })
+                    });
+                    const resData = await readApiResponse(res);
+                    if (res.ok && resData.success) {
+                        loadDirectConversation(activeContactId, activeCustomChannelId);
+                        if (typeof window.showToast === 'function') {
+                            window.showToast(resData.is_pinned ? 'Mensaje fijado en la conversación' : 'Mensaje desfijado', 'success');
+                        }
+                    }
+                } catch (_) {}
+            });
+
+            bubble.querySelector('[data-action="delete"]')?.addEventListener('click', async (ev) => {
+                ev.stopPropagation();
+                if (!window.confirm('¿Eliminar este mensaje?')) return;
+                try {
+                    const res = await fetch(appUrl('/api/chat/delete'), {
+                        method: 'POST',
+                        headers: apiFetchHeaders({ 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken() }),
+                        body: JSON.stringify({ message_id: Number(msgId) })
+                    });
+                    const resData = await readApiResponse(res);
+                    if (!res.ok || !resData.success) throw new Error(resData.message || 'No se pudo eliminar el mensaje.');
+                    bubble.classList.add('is-deleting');
+                    setTimeout(() => bubble.remove(), 180);
+                    if (typeof window.showToast === 'function') window.showToast('Mensaje eliminado', 'success');
+                } catch (err) {
+                    setActionStatus(err.message || 'Error al eliminar el mensaje.', true);
+                }
+            });
+
+            bubble.querySelectorAll('.teams-approval-btn').forEach(btn => {
+                btn.addEventListener('click', async (ev) => {
+                    ev.stopPropagation();
+                    const decision = btn.getAttribute('data-decision');
+                    btn.disabled = true;
+                    try {
+                        const res = await fetch(appUrl('/api/chat/approval'), {
+                            method: 'POST',
+                            headers: apiFetchHeaders({ 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken() }),
+                            body: JSON.stringify({ message_id: Number(msgId), decision })
+                        });
+                        const resData = await readApiResponse(res);
+                        if (res.ok && resData.success) {
+                            loadDirectConversation(activeContactId, activeCustomChannelId);
+                            if (typeof window.showToast === 'function') {
+                                window.showToast(decision === 'approved' ? 'Solicitud aprobada' : 'Solicitud rechazada', 'success');
+                            }
+                        }
+                    } catch (_) {
+                        btn.disabled = false;
+                    }
+                });
+            });
+        }
 
         // Inicializar reproductor de audio si existe en esta burbuja
         const voicePlayerEl = bubble.querySelector('.devioz-voice-player');
@@ -3786,21 +4218,247 @@ function initDeviozMessenger() {
         return div.innerHTML;
     }
 
-    // Click en item del listado de chats
-    chatItems.forEach(item => {
-        item.addEventListener('click', () => {
-            chatItems.forEach(i => i.classList.remove('active'));
+    // Click delegado en item del listado de chats (soporta canales creados dinámicamente)
+    const chatListEl = document.getElementById('deviozChatList');
+    if (chatListEl) {
+        chatListEl.addEventListener('click', (e) => {
+            const item = e.target.closest('.devioz-chat-item');
+            if (!item) return;
+            chatListEl.querySelectorAll('.devioz-chat-item').forEach(i => i.classList.remove('active'));
             item.classList.add('active');
 
             const type = item.getAttribute('data-channel-type');
             const contactId = item.getAttribute('data-contact-id');
+            const customChannelId = item.getAttribute('data-custom-channel-id');
             const title = item.getAttribute('data-channel-title') || '';
             const subtitle = item.getAttribute('data-channel-subtitle') || '';
             const avatar = item.getAttribute('data-contact-avatar') || (item.querySelector('img') ? item.querySelector('img').src : '');
-            const isBot = (type === 'copilot');
+            const isBot = false;
 
-            switchChatView(type, contactId, title, subtitle, avatar, isBot);
+            switchChatView(type, contactId, title, subtitle, avatar, isBot, customChannelId);
         });
+    }
+
+    // Botón volver a la lista de chats en móvil (< 768px)
+    document.getElementById('chatMobileBackBtn')?.addEventListener('click', () => {
+        document.querySelector('.devioz-messenger-container')?.classList.remove('mobile-thread-open');
+    });
+
+    // Sub-pestañas Chat | Archivos
+    document.querySelectorAll('.teams-thread-tab').forEach(tabBtn => {
+        tabBtn.addEventListener('click', () => {
+            setThreadSubTab(tabBtn.getAttribute('data-thread-tab') || 'messages');
+        });
+    });
+
+    // Búsqueda dentro de la conversación activa
+    threadSearchBtn?.addEventListener('click', () => {
+        if (!threadSearchBar) return;
+        threadSearchBar.classList.toggle('d-none');
+        if (!threadSearchBar.classList.contains('d-none')) {
+            threadSearchInput?.focus();
+        } else {
+            if (threadSearchInput) threadSearchInput.value = '';
+            if (threadSearchCount) threadSearchCount.textContent = '';
+            directMessagesContainer?.querySelectorAll('.devioz-msg-bubble').forEach(b => {
+                b.style.display = '';
+                b.classList.remove('teams-msg-highlight');
+            });
+        }
+    });
+
+    threadSearchClose?.addEventListener('click', () => {
+        threadSearchBar?.classList.add('d-none');
+        if (threadSearchInput) threadSearchInput.value = '';
+        if (threadSearchCount) threadSearchCount.textContent = '';
+        directMessagesContainer?.querySelectorAll('.devioz-msg-bubble').forEach(b => {
+            b.style.display = '';
+            b.classList.remove('teams-msg-highlight');
+        });
+    });
+
+    threadSearchInput?.addEventListener('input', () => {
+        const q = (threadSearchInput.value || '').trim().toLowerCase();
+        const bubbles = directMessagesContainer ? Array.from(directMessagesContainer.querySelectorAll('.devioz-msg-bubble')) : [];
+        let matches = 0;
+        bubbles.forEach(b => {
+            const content = (b.textContent || '').toLowerCase();
+            if (!q || content.includes(q)) {
+                b.style.display = '';
+                b.classList.toggle('teams-msg-highlight', Boolean(q));
+                if (q) matches++;
+            } else {
+                b.style.display = 'none';
+                b.classList.remove('teams-msg-highlight');
+            }
+        });
+        if (threadSearchCount) threadSearchCount.textContent = q ? `${matches} coincidencias` : '';
+    });
+
+    // Salto rápido al mensaje fijado
+    pinnedBanner?.addEventListener('click', () => {
+        const targetId = pinnedBanner.dataset.targetMsgId;
+        if (!targetId) return;
+        setThreadSubTab('messages');
+        const target = directMessagesContainer?.querySelector(`[data-message-id="${targetId}"]`);
+        if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            target.classList.add('teams-msg-highlight');
+            setTimeout(() => target.classList.remove('teams-msg-highlight'), 1400);
+        }
+    });
+
+    cancelContextBtn?.addEventListener('click', () => {
+        clearComposerContext();
+        if (messageInput && editingMessageId) messageInput.value = '';
+    });
+
+    // Autocompletado de menciones @usuario
+    const contactDirectory = Array.from(document.querySelectorAll('.devioz-chat-item[data-channel-type="direct"]')).map(el => ({
+        id: el.getAttribute('data-contact-id'),
+        name: el.getAttribute('data-channel-title') || '',
+        avatar: el.getAttribute('data-contact-avatar') || ''
+    }));
+
+    messageInput?.addEventListener('input', () => {
+        if (!mentionPopover) return;
+        const val = messageInput.value;
+        const caret = messageInput.selectionStart || val.length;
+        const beforeCaret = val.slice(0, caret);
+        const match = beforeCaret.match(/(?:^|\s)@([A-Za-zÁÉÍÓÚÑáéíóúñ0-9._-]{0,24})$/);
+        if (!match) {
+            mentionPopover.classList.add('d-none');
+            return;
+        }
+        const term = match[1].toLowerCase();
+        const hits = contactDirectory.filter(c => c.name.toLowerCase().includes(term)).slice(0, 6);
+        if (hits.length === 0) {
+            mentionPopover.classList.add('d-none');
+            return;
+        }
+        mentionPopover.innerHTML = hits.map(c => `
+            <button type="button" class="teams-mention-item" data-mention-name="${escapeHtml(c.name.replace(/\s+/g, '.'))}">
+                <img src="${escapeHtml(c.avatar)}" width="24" height="24" class="rounded-circle" alt="">
+                <span class="fw-semibold">${escapeHtml(c.name)}</span>
+            </button>`).join('');
+        mentionPopover.classList.remove('d-none');
+    });
+
+    mentionPopover?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-mention-name]');
+        if (!btn || !messageInput) return;
+        const handle = btn.getAttribute('data-mention-name');
+        const val = messageInput.value;
+        const caret = messageInput.selectionStart || val.length;
+        const before = val.slice(0, caret).replace(/@[A-Za-zÁÉÍÓÚÑáéíóúñ0-9._-]*$/, `@${handle} `);
+        messageInput.value = before + val.slice(caret);
+        mentionPopover.classList.add('d-none');
+        messageInput.focus();
+    });
+
+    // Programación de mensajes
+    scheduleBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        schedulePopover?.classList.toggle('d-none');
+    });
+    scheduleCancelBtn?.addEventListener('click', () => schedulePopover?.classList.add('d-none'));
+    scheduleApplyBtn?.addEventListener('click', () => {
+        const dt = (scheduleDateTimeInput?.value || '').trim();
+        if (!dt) return;
+        scheduledAtValue = dt;
+        if (scheduleLabel) scheduleLabel.textContent = `Programado para: ${dt.replace('T', ' ')}`;
+        scheduleActiveBanner?.classList.remove('d-none');
+        schedulePopover?.classList.add('d-none');
+    });
+    clearScheduleBtn?.addEventListener('click', clearScheduleState);
+
+    // Solicitud de Aprobación (Approvals)
+    approvalBtn?.addEventListener('click', () => {
+        if (activeChannelType !== 'direct' && activeChannelType !== 'custom_channel') {
+            setActionStatus('Abre un chat directo o un canal de equipo para enviar una aprobación.', true);
+            return;
+        }
+        const modalEl = document.getElementById('chatApprovalModal');
+        if (modalEl && window.bootstrap?.Modal) bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    });
+
+    approvalForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const title = (document.getElementById('approvalTitleInput')?.value || '').trim();
+        const details = (document.getElementById('approvalDetailsInput')?.value || '').trim();
+        if (!title) return;
+        const modalEl = document.getElementById('chatApprovalModal');
+        if (modalEl && window.bootstrap?.Modal) bootstrap.Modal.getInstance(modalEl)?.hide();
+        approvalForm.reset();
+        await sendDirectMessageWithPayload({
+            body: details || title,
+            approval_title: title
+        });
+    });
+
+    // Crear Canal de Equipo
+    createChannelBtn?.addEventListener('click', () => {
+        const modalEl = document.getElementById('createChannelModal');
+        if (modalEl && window.bootstrap?.Modal) bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    });
+    newChannelVisibility?.addEventListener('change', () => {
+        newChannelMembersBox?.classList.toggle('d-none', newChannelVisibility.value !== 'private');
+    });
+    createChannelForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = (document.getElementById('newChannelName')?.value || '').trim();
+        const description = (document.getElementById('newChannelDesc')?.value || '').trim();
+        const visibility = newChannelVisibility?.value || 'public';
+        const memberIds = Array.from(document.querySelectorAll('.new-channel-member-cb:checked')).map(cb => Number(cb.value));
+        if (!name) return;
+
+        try {
+            const res = await fetch(appUrl('/api/chat/channels'), {
+                method: 'POST',
+                headers: apiFetchHeaders({
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
+                }),
+                body: JSON.stringify({ name, description, visibility, member_ids: memberIds })
+            });
+            const data = await readApiResponse(res);
+            if (!res.ok || !data.success || !data.channel) throw new Error(data.message || 'No se pudo crear el canal.');
+
+            const ch = data.channel;
+            const list = document.getElementById('deviozCustomChannelsList');
+            if (list) {
+                const div = document.createElement('div');
+                div.className = 'devioz-chat-item';
+                div.setAttribute('data-rail-group', 'channels');
+                div.setAttribute('data-channel-type', 'custom_channel');
+                div.setAttribute('data-custom-channel-id', String(ch.id));
+                div.setAttribute('data-channel-title', ch.name);
+                div.setAttribute('data-channel-subtitle', (ch.visibility === 'private' ? 'Canal privado' : 'Canal estándar') + (ch.description ? ' • ' + ch.description : ''));
+                div.innerHTML = `
+                    <div class="devioz-chat-avatar">
+                        <div class="channel-icon-box ${ch.visibility === 'private' ? 'bg-amber-box' : 'bg-indigo-box'}">
+                            <i class="fa-solid ${ch.visibility === 'private' ? 'fa-lock' : 'fa-hashtag'}"></i>
+                        </div>
+                    </div>
+                    <div class="devioz-chat-info">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="chat-title text-truncate"><strong>${escapeHtml(ch.name)}</strong></span>
+                            <span class="badge bg-light text-secondary border" style="font-size: 0.6rem;">${ch.visibility === 'private' ? 'Privado' : 'Público'}</span>
+                        </div>
+                        <div class="chat-snippet text-truncate">${escapeHtml(ch.description || 'Canal colaborativo de equipo')}</div>
+                    </div>`;
+                list.prepend(div);
+                div.click();
+            }
+
+            const modalEl = document.getElementById('createChannelModal');
+            if (modalEl && window.bootstrap?.Modal) bootstrap.Modal.getInstance(modalEl)?.hide();
+            createChannelForm.reset();
+            newChannelMembersBox?.classList.add('d-none');
+            if (typeof window.showToast === 'function') window.showToast(`Canal "${ch.name}" creado`, 'success');
+        } catch (err) {
+            setActionStatus(err.message || 'Error al crear canal.', true);
+        }
     });
 
     // Filtros del Rail Vertical (All / CoPilot / Canales / Equipo / Notas)
@@ -3828,10 +4486,7 @@ function initDeviozMessenger() {
                 categoryHeader.style.display = (filter === 'all' || filter === 'direct') ? 'flex' : 'none';
             }
 
-            if (filter === 'copilot') {
-                const copilotItem = document.querySelector('.devioz-chat-item[data-channel-type="copilot"]');
-                if (copilotItem) copilotItem.click();
-            } else if (filter === 'notes') {
+            if (filter === 'notes') {
                 const notesItem = document.querySelector('.devioz-chat-item[data-channel-type="notes"]');
                 if (notesItem) notesItem.click();
             }
@@ -3858,13 +4513,6 @@ function initDeviozMessenger() {
     });
 
     // Botones del Estado Vacío
-    document.querySelectorAll('[data-open-channel="copilot"]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const copilotItem = document.querySelector('.devioz-chat-item[data-channel-type="copilot"]');
-            if (copilotItem) copilotItem.click();
-        });
-    });
-
     const emptyNewChatBtn = document.getElementById('uiEmptyNewChatBtn');
     if (emptyNewChatBtn) {
         emptyNewChatBtn.addEventListener('click', () => {
@@ -3940,10 +4588,11 @@ function initDeviozMessenger() {
     let recordingSeconds = 0;
     let mediaStream = null;
 
-    // Función universal para enviar mensajes con o sin adjunto
+    // Función universal para enviar mensajes con o sin adjunto (Chat 1:1 o Canal de Equipo)
     async function sendDirectMessageWithPayload(payload) {
-        if (!activeContactId) {
-            setActionStatus('Selecciona un contacto antes de enviar el mensaje.', true);
+        const hasTarget = (activeChannelType === 'custom_channel' && activeCustomChannelId) || activeContactId;
+        if (!hasTarget) {
+            setActionStatus('Selecciona un contacto o canal antes de enviar el mensaje.', true);
             return;
         }
 
@@ -3955,12 +4604,16 @@ function initDeviozMessenger() {
             let response;
             if (payload.file) {
                 const formData = new FormData();
-                formData.append('receiver_id', activeContactId);
+                if (activeChannelType === 'custom_channel' && activeCustomChannelId) {
+                    formData.append('channel_id', activeCustomChannelId);
+                } else {
+                    formData.append('receiver_id', activeContactId);
+                }
                 formData.append('body', payload.body || '');
                 formData.append('attachment', payload.file);
-                if (payload.attachment_type) {
-                    formData.append('attachment_type', payload.attachment_type);
-                }
+                if (payload.attachment_type) formData.append('attachment_type', payload.attachment_type);
+                if (replyToMessage?.id) formData.append('reply_to_id', String(replyToMessage.id));
+                if (scheduledAtValue) formData.append('scheduled_at', scheduledAtValue);
 
                 response = await fetch(appUrl('/api/chat/send'), {
                     method: 'POST',
@@ -3970,20 +4623,28 @@ function initDeviozMessenger() {
                     body: formData
                 });
             } else {
+                const bodyObj = {
+                    body: payload.body || '',
+                    attachment_url: payload.attachment_url || null,
+                    attachment_type: payload.attachment_type || null,
+                    attachment_name: payload.attachment_name || null,
+                    attachment_size: payload.attachment_size || null,
+                    reply_to_id: replyToMessage?.id || null,
+                    scheduled_at: scheduledAtValue || null,
+                    approval_title: payload.approval_title || null
+                };
+                if (activeChannelType === 'custom_channel' && activeCustomChannelId) {
+                    bodyObj.channel_id = Number(activeCustomChannelId);
+                } else {
+                    bodyObj.receiver_id = Number(activeContactId);
+                }
                 response = await fetch(appUrl('/api/chat/send'), {
                     method: 'POST',
                     headers: apiFetchHeaders({
                         'Content-Type': 'application/json',
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
                     }),
-                    body: JSON.stringify({
-                        receiver_id: activeContactId,
-                        body: payload.body || '',
-                        attachment_url: payload.attachment_url || null,
-                        attachment_type: payload.attachment_type || null,
-                        attachment_name: payload.attachment_name || null,
-                        attachment_size: payload.attachment_size || null
-                    })
+                    body: JSON.stringify(bodyObj)
                 });
             }
 
@@ -3997,9 +4658,14 @@ function initDeviozMessenger() {
             stagedFile = null;
             if (fileInput) fileInput.value = '';
             if (attachmentPreview) attachmentPreview.classList.add('d-none');
+            clearComposerContext();
+            clearScheduleState();
             setActionStatus('');
 
             appendDirectBubble(data);
+            if (data.attachment_url && data.attachment_type !== 'sticker') {
+                loadDirectConversation(activeContactId, activeCustomChannelId);
+            }
 
         } catch (error) {
             console.error('Error enviando mensaje:', error);
@@ -4013,8 +4679,10 @@ function initDeviozMessenger() {
     if (attachBtn && fileInput) {
         attachBtn.addEventListener('click', (e) => {
             e.preventDefault();
-            if (activeChannelType !== 'direct' || !activeContactId) {
-                setActionStatus('Abre una conversación directa con un usuario para adjuntar archivos.', true);
+            const canAttach = (activeChannelType === 'direct' && activeContactId)
+                || (activeChannelType === 'custom_channel' && activeCustomChannelId);
+            if (!canAttach) {
+                setActionStatus('Abre una conversación directa o canal de equipo para adjuntar archivos.', true);
                 return;
             }
             fileInput.click();
@@ -4277,7 +4945,28 @@ function initDeviozMessenger() {
             e.preventDefault();
             const text = messageInput.value.trim();
 
-            if (activeChannelType === 'direct') {
+            if (activeChannelType === 'direct' || activeChannelType === 'custom_channel') {
+                if (editingMessageId) {
+                    if (!text) return;
+                    try {
+                        const res = await fetch(appUrl('/api/chat/edit'), {
+                            method: 'POST',
+                            headers: apiFetchHeaders({
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
+                            }),
+                            body: JSON.stringify({ message_id: editingMessageId, body: text })
+                        });
+                        const resData = await readApiResponse(res);
+                        if (!res.ok || !resData.success) throw new Error(resData.message || 'No se pudo editar el mensaje.');
+                        if (messageInput) messageInput.value = '';
+                        clearComposerContext();
+                        loadDirectConversation(activeContactId, activeCustomChannelId);
+                    } catch (err) {
+                        setActionStatus(err.message || 'Error al editar el mensaje.', true);
+                    }
+                    return;
+                }
                 if (!text && !stagedFile) return;
 
                 await sendDirectMessageWithPayload({
@@ -4293,70 +4982,7 @@ function initDeviozMessenger() {
             const now = new Date();
             const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-            if (activeChannelType === 'copilot') {
-                const copilotContainer = document.getElementById('copilotDynamicMessages');
-                if (copilotContainer) {
-                    const outBubble = document.createElement('div');
-                    outBubble.className = 'devioz-msg-bubble outgoing';
-                    outBubble.innerHTML = `
-                        <div class="msg-content">
-                            <div class="msg-body">${escapeHtml(text).replace(/\n/g, '<br>')}</div>
-                            <div class="msg-footer text-end"><span class="msg-time">${timeStr}</span></div>
-                        </div>`;
-                    copilotContainer.appendChild(outBubble);
-
-                    const typingBubble = document.createElement('div');
-                    typingBubble.className = 'devioz-msg-bubble incoming';
-                    typingBubble.id = 'copilotTypingIndicator';
-                    typingBubble.innerHTML = `
-                        <div class="msg-avatar">
-                            <img src="${appUrl('/images/sofia-avatar.webp')}" class="rounded-circle" onerror="this.src='https://ui-avatars.com/api/?name=CoPilot&background=A855F7&color=fff';">
-                        </div>
-                        <div class="msg-content">
-                            <div class="msg-author"><strong>CoPilot LABVA AI</strong></div>
-                            <div class="text-secondary small"><i class="fa-solid fa-spinner fa-spin me-2"></i> Procesando consulta técnica...</div>
-                        </div>`;
-                    copilotContainer.appendChild(typingBubble);
-
-                    const stream = document.getElementById('deviozChatStream');
-                    if (stream) stream.scrollTop = stream.scrollHeight;
-
-                    fetch(appUrl('/api/projects/1/copilot'), {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
-                        },
-                        body: JSON.stringify({ prompt: text })
-                    })
-                    .then(r => r.json())
-                    .then(data => {
-                        const ind = document.getElementById('copilotTypingIndicator');
-                        if (ind) ind.remove();
-
-                        const inBubble = document.createElement('div');
-                        inBubble.className = 'devioz-msg-bubble incoming';
-                        inBubble.innerHTML = `
-                            <div class="msg-avatar">
-                                <img src="${appUrl('/images/sofia-avatar.webp')}" class="rounded-circle" onerror="this.src='https://ui-avatars.com/api/?name=CoPilot&background=A855F7&color=fff';">
-                            </div>
-                            <div class="msg-content">
-                                <div class="msg-author d-flex align-items-center gap-2">
-                                    <span class="badge-devioz-bot">24</span>
-                                    <strong>CoPilot LABVA AI</strong>
-                                </div>
-                                <div class="msg-body copilot-markdown-content">${data.output || escapeHtml(data.message || 'Análisis completado.')}</div>
-                                <div class="msg-footer text-end"><span class="msg-time">${timeStr}</span></div>
-                            </div>`;
-                        copilotContainer.appendChild(inBubble);
-                        if (stream) stream.scrollTop = stream.scrollHeight;
-                    })
-                    .catch(() => {
-                        const ind = document.getElementById('copilotTypingIndicator');
-                        if (ind) ind.remove();
-                    });
-                }
-            } else if (activeChannelType === 'notes') {
+            if (activeChannelType === 'notes') {
                 const notesContainer = document.getElementById('notesMessagesContainer');
                 if (notesContainer) {
                     const bubble = document.createElement('div');
@@ -4391,52 +5017,48 @@ function initDeviozMessenger() {
         });
     }
 
-    // Chips de CoPilot
-    document.querySelectorAll('.copilot-chip-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const prompt = btn.getAttribute('data-copilot-prompt');
-            if (prompt && messageInput) {
-                messageInput.value = prompt;
-                if (composerForm) composerForm.dispatchEvent(new Event('submit'));
-            }
-        });
-    });
-
     if (videocallBtn) {
         videocallBtn.addEventListener('click', async () => {
-            if (activeChannelType !== 'direct' || !activeContactId) {
-                setActionStatus('Abre una conversación directa y selecciona a la persona antes de iniciar la videollamada.', true);
+            const isDirect = activeChannelType === 'direct' && activeContactId;
+            const isChannel = activeChannelType === 'custom_channel' && activeCustomChannelId;
+            if (!isDirect && !isChannel) {
+                setActionStatus('Abre una conversación directa o un canal antes de iniciar la videollamada.', true);
                 return;
             }
 
-            const meetingTab = window.open('about:blank', '_blank');
-            if (!meetingTab) {
-                setActionStatus('El navegador bloqueó la ventana de la reunión. Permite ventanas emergentes para este sitio.', true);
-                return;
-            }
-
-            setActionStatus('Enviando la invitación y preparando la sala Jitsi…');
+            setActionStatus('Preparando la sala Devioz Meet dentro del sistema…');
             try {
-                const response = await fetch(appUrl('/api/chat/request-call'), {
-                    method: 'POST',
-                    headers: apiFetchHeaders({
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
-                    }),
-                    body: JSON.stringify({
-                        receiver_id: activeContactId,
-                        reason: 'Videollamada directa desde Messenger'
-                    })
-                });
-                const data = await readApiResponse(response);
-                if (!response.ok || !data.success || !data.room_url) {
-                    throw new Error(data.message || data.error || 'No se pudo crear la sala de llamada.');
+                let roomUrl = '';
+                const titleLabel = chatTitle?.textContent?.trim() ? `Reunión — ${chatTitle.textContent.trim()}` : 'Reunión Devioz Meet';
+
+                if (isDirect) {
+                    const response = await fetch(appUrl('/api/chat/request-call'), {
+                        method: 'POST',
+                        headers: apiFetchHeaders({
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
+                        }),
+                        body: JSON.stringify({
+                            receiver_id: activeContactId,
+                            reason: 'Videollamada directa desde Messenger'
+                        })
+                    });
+                    const data = await readApiResponse(response);
+                    if (!response.ok || !data.success || !data.room_url) {
+                        throw new Error(data.message || data.error || 'No se pudo crear la sala de llamada.');
+                    }
+                    roomUrl = data.room_url;
+                } else {
+                    const rand = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+                    roomUrl = `https://meet.jit.si/Devioz-Canal-${activeCustomChannelId}-${rand}`;
+                    await sendDirectMessageWithPayload({
+                        body: `Reunión de canal iniciada. Entrar aquí: ${roomUrl}`
+                    });
                 }
 
-                meetingTab.location.href = data.room_url;
-                setActionStatus('Invitación enviada. La otra persona puede abrir la sala desde su notificación.');
+                setActionStatus('');
+                openEmbeddedJitsi(roomUrl, titleLabel);
             } catch (error) {
-                meetingTab.close();
                 console.error('Error iniciando videollamada:', error);
                 setActionStatus(error.message || 'No se pudo iniciar la videollamada.', true);
             }

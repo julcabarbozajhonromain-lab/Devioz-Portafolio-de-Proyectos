@@ -19,7 +19,12 @@ $latestQualityAudit = $latestQualityAudit ?? null;
 $isCertified = $latestQualityAudit && $latestQualityAudit['gate_status'] === 'passed' && $latestQualityAudit['status'] === 'passed';
 $baseScore = $latestQualityAudit['score'] ?? null;
 $isoMetrics = [];
-$owaspChecklist = [];?>
+$owaspChecklist = [];
+$qualityCriteria = $latestQualityAudit['criteria'] ?? [];
+$isoEvidenceCount = count(array_filter($qualityCriteria['iso'] ?? [], static fn(array $item): bool => ($item['rating'] ?? null) !== null && trim((string)($item['evidence'] ?? '')) !== ''));
+$owaspEvidenceCount = count(array_filter($qualityCriteria['owasp']['items'] ?? [], static fn(array $item): bool => in_array($item['result'] ?? '', ['no_finding', 'finding', 'not_applicable'], true) && trim((string)($item['evidence'] ?? '')) !== ''));
+$openFindings = array_values(array_filter($latestQualityAudit['findings'] ?? [], static fn(array $finding): bool => !in_array($finding['status'] ?? '', ['closed', 'resolved'], true)));
+$gateLabels = ['passed' => 'Aprobada', 'failed' => 'No supera', 'blocked' => 'Bloqueada', 'pending' => 'Pendiente', 'not_run' => 'Sin ejecutar']; ?>
 
 <!-- Encabezado Corporativo del Proyecto (Estilo Devioz) -->
 <div class="card-custom p-4 mb-4 project-header-card">
@@ -55,6 +60,24 @@ $owaspChecklist = [];?>
         </div>
 
         <div class="d-flex gap-2 flex-wrap align-items-center">
+            <?php if (!empty($canUseWizard)): ?>
+                <a href="<?= url('/projects/' . $project->id . '/wizard') ?>" class="btn btn-brand-outline btn-sm d-flex align-items-center gap-2" title="Completar o actualizar información técnica, enlaces y documentación">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i><span>Asistente</span>
+                </a>
+            <?php endif; ?>
+            <?php if (auth()->isDeveloper()): ?>
+                <a href="<?= url('/my-project?project_id=' . $project->id) ?>" class="btn btn-ghost btn-sm d-flex align-items-center gap-1" title="Volver a Mi Proyecto">
+                    <i class="fa-solid fa-arrow-left"></i><span>Mi Proyecto</span>
+                </a>
+            <?php endif; ?>
+            <?php if (auth()->isAdmin()): ?>
+                <a href="<?= url('/projects/' . $project->id . '/edit') ?>" class="btn btn-ghost btn-sm d-flex align-items-center gap-1" title="Editar configuración administrativa">
+                    <i class="fa-solid fa-pen-to-square"></i><span>Editar</span>
+                </a>
+            <?php endif; ?>
+            <a href="<?= url('/projects/' . $project->id . '/board') ?>" class="btn btn-brand btn-sm d-flex align-items-center gap-2">
+                <i class="fa-solid fa-table-columns"></i><span>Tablero del proyecto</span>
+            </a>
             <!-- Botón de Exportación de Dossier para el Cliente (Print/PDF) -->
             <button type="button" class="btn btn-ghost btn-sm d-flex align-items-center gap-1" onclick="window.print()" title="Imprimir o Exportar Dossier de Auditoría para el Cliente">
                 <i class="fa-solid fa-file-pdf text-danger"></i>
@@ -101,7 +124,7 @@ $owaspChecklist = [];?>
         <!-- ========================================================================= -->
         <div class="card-custom p-4 mb-4">
             <h5 class="fw-bold mb-3" style="color: #1F2937;">Descripción y Alcance Ejecutivo</h5>
-            <div class="text-secondary"><?= render_markdown($project->description ?: 'No se ha provisto una descripción detallada.') ?></div>
+            <div class="project-description-body"><?= render_markdown($project->description ?: 'No se ha provisto una descripción detallada.') ?></div>
 
             <!-- Stack Tecnológico -->
             <div class="mt-4">
@@ -172,99 +195,6 @@ $owaspChecklist = [];?>
         <?php endif; ?>
 
         <!-- ========================================================================= -->
-        <!-- 4. ASISTENTE COPILOT LABVA AI • CALIDAD, APPSEC & GOBERNANZA SDLC        -->
-        <!-- ========================================================================= -->
-        <div class="card-custom p-4 mb-4" id="copilotProjectSuite" style="border: 1px solid #DBE2E8; background: #FFFFFF;">
-            <div class="d-flex align-items-center justify-content-between mb-3 pb-3 border-bottom flex-wrap gap-2">
-                <div class="d-flex align-items-center gap-2">
-                    <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(22, 163, 74, 0.15)); color: #10B981;">
-                        <i class="fa-solid fa-wand-magic-sparkles fs-5"></i>
-                    </div>
-                    <div>
-                        <div class="d-flex align-items-center gap-2">
-                            <h5 class="fw-bold mb-0" style="color: #1F2937;">CoPilot LABVA AI</h5>
-                            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25" style="font-size: 0.65rem;">ASISTENTE SDLC & QA</span>
-                        </div>
-                        <div class="text-secondary small" style="font-size: 0.74rem;">Auditoría heurística, gobernanza ISO 25010 y mitigación OWASP en tiempo real.</div>
-                    </div>
-                </div>
-                <div class="d-flex align-items-center gap-2">
-                    <span class="badge font-monospace" style="background: rgba(22, 163, 74, 0.1); color: #438A00; border: 1px solid rgba(22, 163, 74, 0.25); font-size: 0.68rem;">
-                        <i class="fa-solid fa-circle text-success me-1" style="font-size: 0.5rem;"></i> Motor Activo
-                    </span>
-                    <button type="button" class="btn btn-sm btn-ghost p-1" id="copilotToggleCollapse" title="Minimizar / Expandir CoPilot" aria-label="Minimizar panel">
-                        <i class="fa-solid fa-chevron-up text-secondary" id="copilotToggleIcon"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div id="copilotSuiteBody">
-                <!-- Prompts Rápidos (Chips de Acciones Heurísticas con 1 Clic) -->
-                <div class="mb-3">
-                    <div class="text-secondary small mb-2 fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.03em; text-transform: uppercase;">
-                        Acciones Heurísticas con 1 Clic:
-                    </div>
-                    <div class="d-flex flex-wrap gap-2">
-                        <button type="button" class="copilot-chip-btn" data-copilot-mode="audit_iso25010">
-                            <i class="fa-solid fa-chart-radar text-primary"></i>
-                            <span>Auditoría ISO 25010: marco de referencia</span>
-                        </button>
-                        <button type="button" class="copilot-chip-btn" data-copilot-mode="security_owasp">
-                            <i class="fa-solid fa-shield-halved text-success"></i>
-                            <span>Mitigación OWASP Top 10</span>
-                        </button>
-                        <button type="button" class="copilot-chip-btn" data-copilot-mode="sonar_qa">
-                            <i class="fa-solid fa-code text-warning"></i>
-                            <span>Quality Gate SonarQube</span>
-                        </button>
-                        <button type="button" class="copilot-chip-btn" data-copilot-mode="release_notes">
-                            <i class="fa-solid fa-file-contract text-info"></i>
-                            <span>Dossier de Release al Cliente</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Área de Visualización del Dictamen CoPilot -->
-                <div class="rounded p-3 mb-3 position-relative" id="copilotOutputContainer" style="background: #F8FAFB; border: 1px solid #E0E8ED; min-height: 120px; max-height: 480px; overflow-y: auto;">
-                    <div id="copilotEmptyState" class="text-center py-4 text-secondary">
-                        <i class="fa-solid fa-brain fs-3 mb-2 opacity-50" style="color: #10B981;"></i>
-                        <div class="fw-semibold small text-dark">CoPilot LABVA AI listo para asistir</div>
-                        <div class="small text-muted" style="font-size: 0.75rem;">Haz clic en una de las acciones arriba o escribe una consulta técnica específica para este proyecto.</div>
-                    </div>
-                    <div id="copilotLoadingState" class="text-center py-4 d-none">
-                        <div class="spinner-border spinner-border-sm text-primary mb-2" role="status" style="color: #10B981 !important;"></div>
-                        <div class="small text-secondary fw-medium" id="copilotLoadingMsg">Procesando diagnóstico de ingeniería de software con LABVA AI...</div>
-                    </div>
-                    <div id="copilotResultContent" class="copilot-markdown-content d-none"></div>
-                </div>
-
-                <!-- Barra de Acciones del Resultado -->
-                <div class="d-none align-items-center justify-content-between mb-3 pt-2 border-top" id="copilotResultActions">
-                    <span class="small text-muted font-monospace" style="font-size: 0.68rem;" id="copilotEngineInfo">Modelo: Devioz Heuristic Engine</span>
-                    <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-sm btn-ghost border" id="copilotCopyBtn" title="Copiar reporte al portapapeles" style="font-size: 0.75rem; color: #1F2937;">
-                            <i class="fa-regular fa-copy me-1"></i> <span id="copilotCopyBtnText">Copiar</span>
-                        </button>
-                        <button type="button" class="btn btn-sm btn-ghost border" id="copilotInsertCommentBtn" title="Insertar en observaciones técnicas" style="font-size: 0.75rem; color: #10B981;">
-                            <i class="fa-solid fa-arrow-down-to-bracket me-1"></i> Insertar en Observaciones
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Formulario Interactivo de Consulta -->
-                <form id="copilotForm" class="d-flex gap-2">
-                    <div class="position-relative flex-grow-1">
-                        <input type="text" id="copilotInput" class="form-control form-control-custom w-100" placeholder="Pregunta sobre arquitectura, pruebas o gobernanza de este proyecto..." autocomplete="off">
-                    </div>
-                    <button type="submit" class="btn btn-brand btn-sm d-flex align-items-center gap-1" id="copilotSubmitBtn">
-                        <span>Consultar</span>
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </button>
-                </form>
-            </div>
-        </div>
-
-        <!-- ========================================================================= -->
         <!-- 5. HITOS Y AVANCE DEL PROYECTO (SDLC TIMELINE)                            -->
         <!-- ========================================================================= -->
         <div class="card-custom p-4 mb-4">
@@ -320,7 +250,7 @@ $owaspChecklist = [];?>
 
     <!-- Columna Lateral: Desarrollador, Dictamen QA y Sellos de Garantía -->
     <div class="col-lg-4">
-        <!-- Tarjeta del Desarrollador Responsable -->
+        <!-- Tarjeta del Desarrollador Responsable y Colaboradores -->
         <div class="card-custom p-3 mb-4">
             <h6 class="fw-bold small mb-3" style="color: #1F2937;">Desarrollador Responsable</h6>
             <div class="d-flex align-items-center gap-3">
@@ -331,6 +261,31 @@ $owaspChecklist = [];?>
                     <span class="badge-sede mt-1"><?= e($developer ? $developer->sede : 'Sin sede') ?></span>
                 </div>
             </div>
+            <?php
+                $extraCollaborators = array_values(array_filter(
+                    $collaborators ?? [],
+                    static fn(array $m): bool => !$developer || (int)$m['id'] !== (int)$developer->id
+                ));
+                $memberRoleLabels = [
+                    'lead'     => 'Líder',
+                    'admin'    => 'Admin proyecto',
+                    'member'   => 'Colaborador',
+                    'observer' => 'Observador',
+                ];
+            ?>
+            <?php if (!empty($extraCollaborators)): ?>
+                <div class="mt-3 pt-3 border-top" style="border-color: #E0E8ED !important;">
+                    <div class="small fw-bold mb-2" style="color: #475569;">Colaboradores (<?= count($extraCollaborators) ?>)</div>
+                    <div class="d-flex flex-column gap-2">
+                        <?php foreach ($extraCollaborators as $col): ?>
+                            <div class="d-flex align-items-center justify-content-between gap-2 small">
+                                <span class="fw-semibold text-dark text-truncate"><?= e($col['name']) ?></span>
+                                <span class="badge bg-light text-secondary border"><?= e($memberRoleLabels[$col['project_role']] ?? 'Colaborador') ?></span>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            <?php endif; ?>
         </div>
 
         <div class="card-custom p-3 mb-4">
@@ -527,184 +482,12 @@ $owaspChecklist = [];?>
 
     if (document.readyState === 'complete') {
         initIsoRadar();
-        initProjectCopilot();
+        
     } else {
         window.addEventListener('load', () => {
             initIsoRadar();
-            initProjectCopilot();
         });
     }
 
-    /**
-     * =========================================================================
-     * INICIALIZADOR DE COPILOT LABVA AI EN FICHA TÉCNICA
-     * =========================================================================
-     */
-    function initProjectCopilot() {
-        const suiteBody = document.getElementById('copilotSuiteBody');
-        const toggleBtn = document.getElementById('copilotToggleCollapse');
-        const toggleIcon = document.getElementById('copilotToggleIcon');
-        const chips = document.querySelectorAll('.copilot-chip-btn');
-        const form = document.getElementById('copilotForm');
-        const input = document.getElementById('copilotInput');
-        const submitBtn = document.getElementById('copilotSubmitBtn');
-        const emptyState = document.getElementById('copilotEmptyState');
-        const loadingState = document.getElementById('copilotLoadingState');
-        const resultContent = document.getElementById('copilotResultContent');
-        const actionsBar = document.getElementById('copilotResultActions');
-        const engineInfo = document.getElementById('copilotEngineInfo');
-        const copyBtn = document.getElementById('copilotCopyBtn');
-        const copyBtnText = document.getElementById('copilotCopyBtnText');
-        const insertCommentBtn = document.getElementById('copilotInsertCommentBtn');
-
-        if (!form || !resultContent) return;
-
-        let currentCopilotRaw = '';
-
-        // Minimizar / Expandir panel
-        if (toggleBtn && suiteBody && toggleIcon) {
-            toggleBtn.addEventListener('click', () => {
-                const isHidden = suiteBody.classList.toggle('d-none');
-                toggleIcon.className = isHidden ? 'fa-solid fa-chevron-down text-secondary' : 'fa-solid fa-chevron-up text-secondary';
-            });
-        }
-
-        // Petición al CoPilot
-        function queryCopilot(mode, message) {
-            if (emptyState) emptyState.classList.add('d-none');
-            if (resultContent) resultContent.classList.add('d-none');
-            if (actionsBar) actionsBar.classList.replace('d-flex', 'd-none') || actionsBar.classList.add('d-none');
-            if (loadingState) loadingState.classList.remove('d-none');
-
-            // Deshabilitar controles
-            if (submitBtn) submitBtn.disabled = true;
-            chips.forEach(c => c.disabled = true);
-
-            fetch('<?= url("/api/projects/{$project->id}/copilot") ?>', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'X-CSRF-TOKEN': '<?= csrf_token() ?>'
-                },
-                body: JSON.stringify({ mode, message })
-            })
-            .then(res => {
-                if (!res.ok) throw new Error('Error de comunicación con el motor AI: ' + res.status);
-                return res.json();
-            })
-            .then(data => {
-                if (!data.success) throw new Error(data.error || 'Respuesta vacía');
-                currentCopilotRaw = data.reply || '';
-
-                if (loadingState) loadingState.classList.add('d-none');
-                if (resultContent) {
-                    resultContent.innerHTML = renderMarkdown(currentCopilotRaw);
-                    resultContent.classList.remove('d-none');
-                }
-                if (actionsBar) {
-                    actionsBar.classList.remove('d-none');
-                    actionsBar.classList.add('d-flex');
-                }
-                if (engineInfo) {
-                    engineInfo.textContent = `Modelo: ${data.model || 'Devioz 24'} (${data.provider || 'local'})`;
-                }
-            })
-            .catch(err => {
-                console.error('[CoPilot AI Error]:', err);
-                if (loadingState) loadingState.classList.add('d-none');
-                if (resultContent) {
-                    resultContent.innerHTML = `
-                        <div class="alert alert-danger py-2 small mb-0">
-                            <i class="fa-solid fa-triangle-exclamation me-1"></i>
-                            <strong>No se pudo procesar la solicitud:</strong> ${err.message || 'Error desconocido'}
-                        </div>
-                    `;
-                    resultContent.classList.remove('d-none');
-                }
-            })
-            .finally(() => {
-                if (submitBtn) submitBtn.disabled = false;
-                chips.forEach(c => c.disabled = false);
-            });
-        }
-
-        // Eventos en chips heurísticos
-        chips.forEach(chip => {
-            chip.addEventListener('click', function() {
-                chips.forEach(c => c.classList.remove('active'));
-                this.classList.add('active');
-                const mode = this.getAttribute('data-copilot-mode');
-                queryCopilot(mode, '');
-            });
-        });
-
-        // Envío de formulario interactivo
-        form.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const val = input.value.trim();
-            if (!val) return;
-            chips.forEach(c => c.classList.remove('active'));
-            queryCopilot('chat', val);
-            input.value = '';
-        });
-
-        // Botón copiar al portapapeles
-        if (copyBtn && copyBtnText) {
-            copyBtn.addEventListener('click', () => {
-                if (!currentCopilotRaw) return;
-                navigator.clipboard.writeText(currentCopilotRaw).then(() => {
-                    copyBtnText.textContent = '¡Copiado!';
-                    copyBtn.classList.add('text-success');
-                    setTimeout(() => {
-                        copyBtnText.textContent = 'Copiar';
-                        copyBtn.classList.remove('text-success');
-                    }, 2000);
-                });
-            });
-        }
-
-        // Botón insertar en observaciones
-        if (insertCommentBtn) {
-            insertCommentBtn.addEventListener('click', () => {
-                if (!currentCopilotRaw) return;
-                const commentArea = document.querySelector('textarea[name="content"]');
-                if (commentArea) {
-                    const prefix = commentArea.value.trim() ? commentArea.value.trim() + "\n\n" : "";
-                    commentArea.value = prefix + "[Recomendación CoPilot LABVA AI]:\n" + currentCopilotRaw;
-                    commentArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    commentArea.focus();
-                    commentArea.style.borderColor = '#10B981';
-                    setTimeout(() => { commentArea.style.borderColor = ''; }, 1500);
-                }
-            });
-        }
-
-        // Renderizador simple y seguro de Markdown
-        function renderMarkdown(md) {
-            if (!md) return '';
-            let s = md.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            // Bloques de código
-            s = s.replace(/```([a-z0-9_-]*)\n([\s\S]*?)```/gi, (m, lang, code) => `<pre><code>${code}</code></pre>`);
-            // Código en línea
-            s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
-            // Títulos
-            s = s.replace(/^### (.*$)/gim, '<h6 class="fw-bold mt-3 mb-1" style="color: #1F2937;">$1</h6>');
-            s = s.replace(/^## (.*$)/gim, '<h5 class="fw-bold mt-3 mb-2" style="color: #1F2937;">$1</h5>');
-            s = s.replace(/^# (.*$)/gim, '<h4 class="fw-bold mt-3 mb-2" style="color: #1F2937;">$1</h4>');
-            // Negritas
-            s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-            // Cursivas
-            s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-            // Viñetas
-            s = s.replace(/^[•\-] (.*$)/gim, '<li class="mb-1">$1</li>');
-            s = s.replace(/((?:<li class="mb-1">.*<\/li>\s*)+)/g, '<ul class="ps-3 mb-2">$1</ul>');
-            // Saltos de línea
-            s = s.replace(/\n\n/g, '<p class="mb-2"></p>');
-            s = s.replace(/\n/g, '<br>');
-            return s;
-        }
-    }
-})();
 </script>
 

@@ -314,22 +314,7 @@ class AdminController extends BaseController
             redirect('/admin/assignments');
         }
 
-        // Verificar que el desarrollador de destino no tenga otro proyecto activo
         $db = Database::getInstance();
-        $existing = $db->fetch(
-            "SELECT id, code, name FROM projects 
-             WHERE developer_id = ? 
-               AND id != ? 
-               AND status NOT IN ('completed', 'archived', 'rejected') 
-               AND deleted_at IS NULL LIMIT 1",
-            [$newDeveloperId, $project->id]
-        );
-
-        if ($existing) {
-            Session::flash('error', "El desarrollador {$newDev->name} ya tiene un proyecto activo asignado ({$existing['code']}).");
-            redirect('/admin/assignments');
-        }
-
         $oldDevId = $project->developer_id;
         $oldDev = $oldDevId ? User::find((int)$oldDevId) : null;
 

@@ -65,9 +65,9 @@ declare(strict_types=1);
             </span>
             <select class="form-select form-select-custom border-start-0" id="sede" name="sede" required style="border-radius: 0 8px 8px 0;">
                 <option value="" disabled <?= old('sede') === '' ? 'selected' : '' ?>>Seleccione su hub operativo</option>
-                <option value="Cercado" <?= old('sede') === 'Cercado' ? 'selected' : '' ?>>Hub Cercado (Sede Central)</option>
-                <option value="Lima Norte" <?= old('sede') === 'Lima Norte' ? 'selected' : '' ?>>Hub Lima Norte (Independencia)</option>
-                <option value="Villa" <?= old('sede') === 'Villa' ? 'selected' : '' ?>>Hub Sur (Villa El Salvador)</option>
+                <?php foreach (sedes() as $sedeOption): ?>
+                    <option value="<?= e($sedeOption) ?>" <?= old('sede') === $sedeOption ? 'selected' : '' ?>><?= e($sedeOption) ?></option>
+                <?php endforeach; ?>
             </select>
         </div>
     </div>

@@ -159,6 +159,11 @@ $router->post('/profile/update', [\App\Controllers\ProfileController::class, 'up
 $router->post('/profile/password', [\App\Controllers\ProfileController::class, 'updatePassword'], ['auth']);
 $router->post('/profile/avatar', [\App\Controllers\ProfileController::class, 'updateAvatar'], ['auth']);
 $router->post('/profile/avatar/remove', [\App\Controllers\ProfileController::class, 'removeAvatar'], ['auth']);
+$router->get('/admin/wallpapers', [\App\Controllers\AdminWallpaperController::class, 'index'], ['auth', 'admin']);
+$router->post('/admin/wallpapers', [\App\Controllers\AdminWallpaperController::class, 'store'], ['auth', 'admin']);
+$router->post('/profile/wallpaper', [\App\Controllers\AdminWallpaperController::class, 'store'], ['auth', 'admin']);
+$router->post('/profile/wallpaper/delete', [\App\Controllers\AdminWallpaperController::class, 'delete'], ['auth', 'admin']);
+$router->post('/profile/wallpaper/reset', [\App\Controllers\AdminWallpaperController::class, 'reset'], ['auth', 'admin']);
 
 // -----------------------------------------------------------------------------
 // Espacio del Desarrollador: /my-project
@@ -177,10 +182,24 @@ $router->get('/projects', [\App\Controllers\ProjectController::class, 'index'], 
 $router->get('/projects/create', [\App\Controllers\ProjectController::class, 'create'], ['auth', 'admin']);
 $router->post('/projects', [\App\Controllers\ProjectController::class, 'store'], ['auth', 'admin']);
 $router->get('/projects/{id}', [\App\Controllers\ProjectController::class, 'show'], ['auth']);
+$router->get('/projects/{id}/board', [\App\Controllers\ProjectBoardController::class, 'index'], ['auth']);
+$router->post('/projects/{id}/issues', [\App\Controllers\ProjectBoardController::class, 'createIssue'], ['auth']);
+$router->post('/projects/{id}/issues/{issueId}/move', [\App\Controllers\ProjectBoardController::class, 'moveIssue'], ['auth']);
+$router->patch('/api/projects/{id}/issues/{issueId}/position', [\App\Controllers\ProjectBoardController::class, 'moveIssue'], ['auth']);
+$router->patch('/api/projects/{id}/issues/{issueId}/assignee', [\App\Controllers\ProjectBoardController::class, 'assignIssue'], ['auth']);
+$router->post('/api/projects/{id}/issues/{issueId}/comments', [\App\Controllers\ProjectBoardController::class, 'addComment'], ['auth']);
+$router->post('/projects/{id}/issues/{issueId}/sprint', [\App\Controllers\ProjectBoardController::class, 'assignIssueSprint'], ['auth']);
+$router->post('/projects/{id}/sprints', [\App\Controllers\ProjectBoardController::class, 'createSprint'], ['auth']);
+$router->post('/projects/{id}/sprints/{sprintId}/status', [\App\Controllers\ProjectBoardController::class, 'setSprintStatus'], ['auth']);
+$router->post('/projects/{id}/members', [\App\Controllers\ProjectBoardController::class, 'addMember'], ['auth']);
+$router->post('/projects/{id}/members/{userId}/remove', [\App\Controllers\ProjectBoardController::class, 'removeMember'], ['auth']);
+$router->post('/projects/{id}/board/columns', [\App\Controllers\ProjectBoardController::class, 'createColumn'], ['auth']);
+$router->post('/projects/{id}/board/columns/{columnId}', [\App\Controllers\ProjectBoardController::class, 'renameColumn'], ['auth']);
 $router->get('/projects/{id}/edit', [\App\Controllers\ProjectController::class, 'edit'], ['auth', 'admin']);
 $router->post('/projects/{id}/update', [\App\Controllers\ProjectController::class, 'update'], ['auth', 'admin']);
 $router->post('/projects/{id}/submit', [\App\Controllers\ProjectController::class, 'submit'], ['auth']);
 $router->get('/projects/{id}/wizard', [\App\Controllers\ProjectController::class, 'wizard'], ['auth']);
+$router->post('/projects/{id}/wizard', [\App\Controllers\ProjectController::class, 'saveWizard'], ['auth']);
 $router->post('/projects/{id}/delete', [\App\Controllers\ProjectController::class, 'destroy'], ['auth', 'admin']);
 
 // -----------------------------------------------------------------------------
@@ -196,6 +215,10 @@ $router->post('/admin/projects/{id}/reassign', [\App\Controllers\AdminController
 $router->post('/admin/projects/{id}/unassign', [\App\Controllers\AdminController::class, 'unassign'], ['auth', 'admin']);
 $router->post('/admin/projects/{id}/delete', [\App\Controllers\ProjectController::class, 'destroy'], ['auth', 'admin']);
 $router->get('/admin/evaluations', [\App\Controllers\AdminController::class, 'evaluations'], ['auth', 'admin']);
+$router->get('/admin/sedes', [\App\Controllers\SedeController::class, 'index'], ['auth', 'admin']);
+$router->post('/admin/sedes', [\App\Controllers\SedeController::class, 'store'], ['auth', 'admin']);
+$router->post('/admin/sedes/{id}/update', [\App\Controllers\SedeController::class, 'update'], ['auth', 'admin']);
+$router->post('/admin/sedes/{id}/delete', [\App\Controllers\SedeController::class, 'destroy'], ['auth', 'admin']);
 $router->post('/admin/evaluations/{deliveryId}/grade', [\App\Controllers\AdminController::class, 'gradeDelivery'], ['auth', 'admin']);
 $router->get('/admin/quality-audits/create/{deliveryId}', [\App\Controllers\AdminController::class, 'createQualityAudit'], ['auth', 'admin']);
 $router->post('/admin/quality-audits/{deliveryId}', [\App\Controllers\AdminController::class, 'storeQualityAudit'], ['auth', 'admin']);
@@ -214,7 +237,7 @@ $router->post('/team/{id}/delete', [\App\Controllers\TeamController::class, 'des
 $router->post('/team/{id}/restore', [\App\Controllers\TeamController::class, 'restore'], ['auth', 'admin']);
 $router->get('/gallery', [\App\Controllers\GalleryController::class, 'index']);
 $router->get('/gallery/{slug}', [\App\Controllers\GalleryController::class, 'show']);
-$router->get('/reels', [\App\Controllers\HomeController::class, 'reels']);
+$router->get('/reels', [\App\Controllers\HomeController::class, 'reels'], ['auth']);
 
 // -----------------------------------------------------------------------------
 // Dev Lounge (Comunidad de Desarrolladores e Intercambio de Ideas)
@@ -231,11 +254,7 @@ $router->get('/lounge/preview-link', [\App\Controllers\LoungeController::class, 
 // -----------------------------------------------------------------------------
 $router->get('/api/search', [\App\Controllers\ApiController::class, 'search']);
 $router->get('/api/projects/{id}/preview', [\App\Controllers\ProjectController::class, 'previewApi'], ['auth']);
-$router->post('/api/projects/{id}/copilot', [\App\Controllers\ProjectController::class, 'copilotApi'], ['auth']);
 $router->get('/api/link-preview', [\App\Controllers\LinkPreviewController::class, 'preview'], ['auth']);
-$router->post('/api/bot', [\App\Controllers\ApiController::class, 'bot'], ['auth']);
-$router->post('/api/bot/feedback', [\App\Controllers\ApiController::class, 'botFeedback'], ['auth']);
-$router->get('/api/bot/feedback/summary', [\App\Controllers\ApiController::class, 'botFeedbackSummary'], ['auth', 'admin']);
 
 // -----------------------------------------------------------------------------
 // Devioz Suite: Chat Directo 1 a 1, Interconexión/Llamadas y Notificaciones
@@ -244,6 +263,13 @@ $router->get('/chat', [\App\Controllers\ChatController::class, 'index'], ['auth'
 $router->get('/online', [\App\Controllers\ChatController::class, 'index'], ['auth']);
 $router->get('/api/chat/conversation', [\App\Controllers\ChatController::class, 'conversation'], ['auth']);
 $router->post('/api/chat/send', [\App\Controllers\ChatController::class, 'send'], ['auth', 'no-csrf']);
+$router->post('/api/chat/delete', [\App\Controllers\ChatController::class, 'deleteMessage'], ['auth', 'no-csrf']);
+$router->post('/api/chat/edit', [\App\Controllers\ChatController::class, 'editMessage'], ['auth', 'no-csrf']);
+$router->post('/api/chat/react', [\App\Controllers\ChatController::class, 'reactMessage'], ['auth', 'no-csrf']);
+$router->post('/api/chat/pin', [\App\Controllers\ChatController::class, 'pinMessage'], ['auth', 'no-csrf']);
+$router->post('/api/chat/approval', [\App\Controllers\ChatController::class, 'decideApproval'], ['auth', 'no-csrf']);
+$router->get('/api/chat/channels', [\App\Controllers\ChatController::class, 'listChannels'], ['auth']);
+$router->post('/api/chat/channels', [\App\Controllers\ChatController::class, 'createChannel'], ['auth', 'no-csrf']);
 $router->post('/api/chat/request-call', [\App\Controllers\ChatController::class, 'requestCall'], ['auth', 'no-csrf']);
 $router->get('/api/chat/stream', [\App\Controllers\ChatController::class, 'stream'], ['auth']);
 $router->get('/api/notifications', [\App\Controllers\ChatController::class, 'notifications'], ['auth']);

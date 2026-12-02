@@ -10,6 +10,7 @@ use App\Core\Uploader;
 use App\Models\AuditLog;
 use App\Models\Milestone;
 use App\Models\Project;
+use App\Models\Sede;
 use App\Models\User;
 use App\Policies\ProjectPolicy;
 use App\Services\ProjectStatusTransition;
@@ -35,7 +36,7 @@ class ProjectController extends BaseController
 
         $sql = "SELECT p.*, u.name as dev_name, u.avatar as dev_avatar
                 FROM `projects` p
-                JOIN `users` u ON p.developer_id = u.id
+                LEFT JOIN `users` u ON p.developer_id = u.id
                 WHERE p.deleted_at IS NULL";
         $params = [];
 
@@ -47,7 +48,21 @@ class ProjectController extends BaseController
             $params['q3'] = $searchTerm;
         }
 
-        if ($status !== '') {
+        // Filtros por grupos visibles en las pestañas y en el Dashboard.
+        $statusGroups = [
+            'in_progress' => ['assigned', 'in_progress'],
+            'review'      => ['pending_review', 'in_review'],
+            'approved'    => ['approved', 'completed'],
+        ];
+        if (isset($statusGroups[$status])) {
+            $placeholders = [];
+            foreach ($statusGroups[$status] as $index => $groupStatus) {
+                $key = 'status_' . $index;
+                $placeholders[] = ':' . $key;
+                $params[$key] = $groupStatus;
+            }
+            $sql .= ' AND p.status IN (' . implode(', ', $placeholders) . ')';
+        } elseif ($status !== '' && in_array($status, ['draft', 'rejected', 'archived', 'pending_review', 'in_review', 'assigned', 'in_progress', 'approved', 'completed'], true)) {
             $sql .= " AND p.status = :status";
             $params['status'] = $status;
         }
@@ -113,16 +128,34 @@ class ProjectController extends BaseController
             );
         }
 
+        $collaborators = [];
+        try {
+            $collaborators = Database::getInstance()->fetchAll(
+                'SELECT u.id, u.name, u.email, u.sede, u.avatar, pm.project_role
+                 FROM project_members pm
+                 JOIN users u ON u.id = pm.user_id
+                 WHERE pm.project_id = :project_id
+                   AND u.active = 1
+                   AND u.deleted_at IS NULL
+                 ORDER BY FIELD(pm.project_role, "lead", "admin", "member", "observer"), u.name ASC',
+                ['project_id' => $project->id]
+            );
+        } catch (\Throwable) {
+            $collaborators = [];
+        }
+
         return $this->view('projects/show', [
-            'title'       => "{$project->name} — Devioz 24",
-            'project'     => $project,
-            'milestones'  => $milestones,
-            'deliveries'  => $deliveries,
-            'evaluations' => $evaluations,
-            'checkIns'    => $checkIns,
-            'comments'    => $comments,
-            'files'       => $files,
+            'title'              => "{$project->name} — Devioz 24",
+            'project'            => $project,
+            'milestones'         => $milestones,
+            'deliveries'         => $deliveries,
+            'evaluations'        => $evaluations,
+            'checkIns'           => $checkIns,
+            'comments'           => $comments,
+            'files'              => $files,
             'latestQualityAudit' => $latestQualityAudit,
+            'collaborators'      => $collaborators,
+            'canUseWizard'       => ProjectPolicy::allows($this->user(), 'wizard', $project),
         ]);
     }
 
@@ -135,18 +168,18 @@ class ProjectController extends BaseController
         }
 
         $db = Database::getInstance();
-        // Obtener desarrolladores sin proyecto activo
+        // Obtener desarrolladores activos con el conteo de sus proyectos activos (soporta múltiples proyectos)
         $availableDevelopers = $db->fetchAll(
-            "SELECT * FROM `users`
-             WHERE `role` = 'developer'
-               AND `active` = 1
-               AND `deleted_at` IS NULL
-               AND `id` NOT IN (
-                   SELECT `developer_id` FROM `projects`
-                   WHERE `status` NOT IN ('completed', 'archived', 'rejected')
-                     AND `deleted_at` IS NULL
-               )
-             ORDER BY `name` ASC"
+            "SELECT u.*,
+                    (SELECT COUNT(*) FROM `projects` p
+                     WHERE p.`developer_id` = u.`id`
+                       AND p.`status` NOT IN ('completed', 'archived', 'rejected')
+                       AND p.`deleted_at` IS NULL) AS `active_projects_count`
+             FROM `users` u
+             WHERE u.`role` = 'developer'
+               AND u.`active` = 1
+               AND u.`deleted_at` IS NULL
+             ORDER BY `active_projects_count` ASC, u.`name` ASC"
         );
 
         $nextCode = Project::generateNextCode();
@@ -183,17 +216,22 @@ class ProjectController extends BaseController
             'developer_id' => 'required|numeric',
             'name'         => 'required|min:3|max:255',
             'code'         => 'required|min:3|max:50|unique:projects,code',
-            'sede'         => 'required|in:Cercado,Lima Norte,Villa',
+            'sede'         => 'required',
         ]);
 
         if ($validator->fails()) {
             redirect('/projects/create');
         }
 
-        // Regla estricta: 1 Desarrollador = 1 Proyecto Activo
+        if (!Sede::isActiveName($sede)) {
+            Session::flash('error', 'Selecciona una sede activa.');
+            redirect('/projects/create');
+        }
+
+        // Validar desarrollador activo (permite múltiples proyectos por desarrollador)
         $developer = User::find($developerId);
-        if (!$developer || $developer->activeProject() !== null) {
-            Session::flash('error', 'El desarrollador seleccionado ya cuenta con un proyecto activo.');
+        if (!$developer || $developer->role !== 'developer' || !(bool)$developer->active || $developer->deleted_at !== null) {
+            Session::flash('error', 'El desarrollador seleccionado no es válido o está inactivo.');
             redirect('/projects/create');
         }
 
@@ -321,6 +359,11 @@ class ProjectController extends BaseController
             'tech_stack'     => $techStack,
         ];
 
+        if (!Sede::isActiveName((string)$data['sede'])) {
+            Session::flash('error', 'Selecciona una sede activa.');
+            redirect("/projects/{$project->id}/edit");
+        }
+
         // Si es administrador, permitir cambiar o desasignar el desarrollador
         if ($this->auth->isAdmin() && isset($_POST['developer_id'])) {
             $postedDev = trim((string)$_POST['developer_id']);
@@ -402,14 +445,14 @@ class ProjectController extends BaseController
 
     public function wizard(string $id): string
     {
-        if (!$this->auth->isAdmin()) {
-            echo \App\Core\View::renderError(403, "Solo los administradores pueden usar el asistente de edición.");
+        $project = Project::find((int)$id);
+        if (!$project || $project->deleted_at !== null) {
+            echo \App\Core\View::renderError(404);
             exit;
         }
 
-        $project = Project::find((int)$id);
-        if (!$project) {
-            echo \App\Core\View::renderError(404);
+        if (!ProjectPolicy::allows($this->user(), 'wizard', $project)) {
+            echo \App\Core\View::renderError(403, "No tienes permiso para usar el asistente de configuración en este proyecto.");
             exit;
         }
 
@@ -417,6 +460,65 @@ class ProjectController extends BaseController
             'title'   => "Asistente de Proyecto: {$project->code}",
             'project' => $project,
         ]);
+    }
+
+    public function saveWizard(string $id): void
+    {
+        $project = Project::find((int)$id);
+        if (!$project || $project->deleted_at !== null) {
+            echo \App\Core\View::renderError(404);
+            exit;
+        }
+
+        if (!ProjectPolicy::allows($this->user(), 'wizard', $project)) {
+            echo \App\Core\View::renderError(403, "No tienes permiso para actualizar este proyecto desde el asistente.");
+            exit;
+        }
+
+        $description = trim((string)($_POST['description'] ?? ''));
+        $techStackInput = trim((string)($_POST['tech_stack'] ?? ''));
+        if ($techStackInput !== '') {
+            $techStack = array_values(array_unique(array_filter(array_map('trim', explode(',', $techStackInput)))));
+        } else {
+            $techStack = $project->tech_stack ?: (!empty($description) ? extract_tech_stack($description) : []);
+        }
+
+        $data = [
+            'description'    => $description,
+            'tech_stack'     => $techStack,
+            'repository_url' => trim((string)($_POST['repository_url'] ?? '')),
+            'live_url'       => trim((string)($_POST['live_url'] ?? '')),
+            'video_url'      => trim((string)($_POST['video_url'] ?? '')),
+            'documentation'  => trim((string)($_POST['documentation'] ?? '')),
+        ];
+
+        // Solo el administrador puede cambiar el nombre oficial del proyecto desde el asistente
+        if ($this->auth->isAdmin()) {
+            $postedName = trim((string)($_POST['name'] ?? ''));
+            if ($postedName !== '') {
+                $data['name'] = $postedName;
+            }
+        }
+
+        if (!empty($_FILES['cover_image']['name'])) {
+            try {
+                $uploadResult = Uploader::upload($_FILES['cover_image'], 'covers');
+                $data['cover_image'] = $uploadResult['path'];
+            } catch (\Throwable $e) {
+                Session::flash('error', 'Fallo al subir la portada: ' . $e->getMessage());
+                redirect("/projects/{$project->id}/wizard");
+            }
+        }
+
+        $project->update($data);
+
+        AuditLog::record('project.wizard_updated', 'Project', (int)$project->id, [
+            'code' => $project->code,
+            'role' => $this->user()?->role,
+        ]);
+
+        Session::flash('success', 'Información del proyecto guardada correctamente.');
+        redirect("/projects/{$project->id}");
     }
 
     public function destroy(string $id): void
@@ -506,44 +608,4 @@ class ProjectController extends BaseController
     /**
      * API JSON para el Asistente CoPilot LABVA AI integrado en la Ficha Técnica
      */
-    public function copilotApi(string $id): void
-    {
-        $project = Project::find((int)$id);
-
-        if (!$project || $project->deleted_at !== null) {
-            http_response_code(404);
-            header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['success' => false, 'error' => 'Proyecto no encontrado']);
-            exit;
-        }
-
-        if (!ProjectPolicy::allows($this->user(), 'copilot', $project)) {
-            http_response_code(403);
-            header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['success' => false, 'error' => 'Acceso restringido a este proyecto.']);
-            exit;
-        }
-
-        $input = json_decode(file_get_contents('php://input'), true);
-        if (!is_array($input)) {
-            $input = $_POST;
-        }
-
-        $message = trim((string)($input['message'] ?? ''));
-        $mode = trim((string)($input['mode'] ?? 'chat'));
-
-        $aiService = new \App\Services\LabvaAiService();
-        $response = $aiService->askProjectCopilot($project, $message, $mode);
-
-        header('Content-Type: application/json; charset=utf-8');
-        echo json_encode([
-            'success'  => true,
-            'reply'    => $response['reply'],
-            'mode'     => $mode,
-            'provider' => $response['provider'] ?? 'local',
-            'model'    => $response['model'] ?? 'Devioz Heuristic Engine',
-        ]);
-        exit;
-    }
 }
-

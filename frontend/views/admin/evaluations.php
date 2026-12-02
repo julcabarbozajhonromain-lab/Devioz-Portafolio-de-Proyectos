@@ -5,10 +5,10 @@ $gateLabels = ['passed' => 'Aprobada', 'failed' => 'No supera la compuerta', 'bl
 ?>
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
-        <h1 class="h3 fw-bold mb-1">Calidad y auditorías QA</h1>
-        <p class="text-secondary mb-0">Revisión interna basada en evidencias · ISO/IEC 25010:2023 · OWASP Top 10:2025</p>
+        <h1 class="h3 fw-bold mb-1 page-header-title text-white" style="color: #ffffff !important; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8), 0 2px 10px rgba(0, 0, 0, 0.5) !important;">Calidad y auditorías QA</h1>
+        <p class="page-header-subtitle text-white-50 mb-0" style="color: rgba(255, 255, 255, 0.88) !important; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7) !important;">Revisión interna basada en evidencias · ISO/IEC 25010:2023 · OWASP Top 10:2025</p>
     </div>
-    <span class="badge text-bg-warning"><?= count($pendingDeliveries) ?> entregas pendientes</span>
+    <span class="badge text-bg-warning px-3 py-2 shadow-sm fs-6"><i class="fa-solid fa-clock-rotate-left me-1"></i> <?= count($pendingDeliveries) ?> entregas pendientes</span>
 </div>
 <div class="alert alert-info"><strong>Alcance:</strong> este módulo emite dictámenes internos de calidad. No certifica ISO ni sustituye una auditoría independiente. Un resultado solo se considera aprobado cuando se registran criterios, evidencias y controles requeridos.</div>
 

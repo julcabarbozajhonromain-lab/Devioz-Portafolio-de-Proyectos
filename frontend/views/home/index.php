@@ -979,6 +979,93 @@ if (!function_exists('devioz_parse_video')) {
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
         }
+
+        /* Identidad visual Devioz: producto digital claro, humano y confiable. */
+        :root {
+            --ui-primary: #087f70;
+            --ui-primary-hover: #06695d;
+            --ui-primary-dark: #075449;
+            --ui-primary-subtle: #e7f7f3;
+            --ui-accent: #b8f36b;
+            --ui-accent-hover: #a6e757;
+            --ui-navy: #112b3c;
+            --ui-navy-light: #183c50;
+            --ui-dark: #102b3a;
+            --ui-darker: #0b202d;
+            --ui-gray-bg: #f4f8f8;
+            --ui-gray-border: #dce8e7;
+            --ui-gray-text: #536b76;
+            --ui-charcoal: #1a3542;
+        }
+
+        body { color: #193541; }
+        .ui-topbar { border-color: rgba(18, 52, 66, .08); }
+        .ui-brand { font-size: 1.35rem; letter-spacing: -.06em; }
+        .ui-brand img { border-radius: 11px !important; }
+        .ui-brand-badge { background: transparent; color: #58727c; border-left: 1px solid #dbe6e5; border-radius: 0; padding: .2rem 0 .2rem .7rem; letter-spacing: .02em; text-transform: none; font-size: .72rem; }
+        .ui-nav-link { font-size: .86rem; border-radius: 999px; }
+        .btn-ui-accent { background: #b8f36b; color: #142f3b !important; box-shadow: 0 8px 22px rgba(106, 171, 46, .2); }
+        .btn-ui-accent:hover { background: #a6e757; color: #142f3b !important; }
+        .btn-ui-outline { border-color: #cadbd9; color: #183c50 !important; }
+        .ui-mobile-toggle { display: none; border: 1px solid #dce8e7; color: #173746; background: #fff; width: 42px; height: 42px; border-radius: 13px; align-items: center; justify-content: center; }
+
+        .ui-hero-section {
+            position: relative;
+            overflow: hidden;
+            padding: clamp(4.5rem, 8vw, 7.5rem) 0 clamp(4rem, 6vw, 6rem);
+            background: radial-gradient(ellipse at 78% 35%, rgba(168, 239, 220, .55), transparent 34%), linear-gradient(180deg, #f7fbfa 0%, #fff 88%);
+            border-bottom: 1px solid #e7efee;
+        }
+        .ui-hero-section::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .26; background-image: radial-gradient(#8bb7b2 .7px, transparent .7px); background-size: 20px 20px; mask-image: linear-gradient(90deg, transparent 15%, #000 100%); }
+        .ui-hero-section > .container-xl { position: relative; }
+        .ui-hero-badge { color: #087f70; background: #e8f7f2; border: 1px solid #c8eae0; border-radius: 999px; padding: .6rem .9rem; width: fit-content; font-size: .78rem; letter-spacing: .02em; }
+        .ui-hero-title { color: #102d3b; max-width: 680px; font-size: clamp(2.9rem, 5.3vw, 5.15rem); line-height: 1.02; letter-spacing: -.065em; font-weight: 750; }
+        .ui-hero-title em { color: #087f70; font-style: normal; }
+        .ui-hero-subtitle { color: #58717b; max-width: 590px; font-size: clamp(1rem, 1.4vw, 1.16rem); line-height: 1.75; }
+        .ui-hero-services { gap: .5rem; }
+        .ui-hero-services span { color: #31535e; background: rgba(255,255,255,.84); border-color: #dce9e6; font-size: .77rem; }
+        .ui-hero-visual { position: relative; isolation: isolate; }
+        .ui-hero-visual::before { content: ''; position: absolute; z-index: -1; inset: 12% 3% 5%; background: #83dfc3; border-radius: 42% 58% 54% 46%; filter: blur(55px); opacity: .28; }
+        .ui-hero-visual img { border-radius: 28px; filter: drop-shadow(0 28px 55px rgba(15, 49, 61, .18)); }
+        .ui-hero-proof { display: flex; gap: .85rem; align-items: center; color: #53707a; font-size: .82rem; }
+        .ui-hero-proof i { color: #087f70; }
+        .ui-metrics-ribbon { color: #eaf7f5; background: #123647; border: 0; padding: 1.2rem 0; }
+        .ui-metric-num { color: #c6f279; font-size: .94rem; font-weight: 700; }
+        .ui-metric-label { color: #c7d8d9; font-size: .78rem; }
+        .ui-section-tag { color: #087f70 !important; background: #e7f7f3 !important; letter-spacing: .09em; }
+        .ui-section-title { color: #123242; letter-spacing: -.045em; font-size: clamp(1.85rem, 3.4vw, 2.75rem); }
+        .ui-section-desc { color: #657b83; font-size: 1rem; }
+        .ui-service-card, .ui-pillar-card { border-color: #e1eae9; border-radius: 20px; box-shadow: 0 5px 18px rgba(23, 61, 71, .035); }
+        .ui-service-card:hover, .ui-pillar-card:hover, .ui-project-card:hover { box-shadow: 0 20px 45px rgba(23, 61, 71, .12); }
+        .ui-reels-section { background: #102d3d; }
+        .ui-project-card { border-color: #e2eae9; border-radius: 20px; overflow: hidden; box-shadow: 0 6px 22px rgba(23, 61, 71, .06); }
+        .ui-project-cover { background: #eaf2f1; }
+        .ui-footer { background: #0b202d; }
+        .ui-modal-overlay { backdrop-filter: blur(8px); }
+        .ui-nav-link:focus-visible, .btn-ui-accent:focus-visible, .btn-ui-outline:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #8dcf62; outline-offset: 3px; }
+        [data-reveal] { transition: opacity .55s ease, transform .55s cubic-bezier(.2,.7,.2,1); }
+        body.ui-motion-ready [data-reveal]:not(.is-visible) { opacity: 0; transform: translateY(18px); }
+        body.ui-motion-ready [data-reveal].is-visible { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 991.98px) {
+            .ui-mobile-toggle { display: inline-flex; }
+            .ui-topbar .container-xl { position: relative; flex-wrap: wrap; }
+            .ui-topbar nav.ui-mobile-nav { display: none !important; order: 3; width: 100%; padding: .8rem 0 .25rem; flex-direction: column; align-items: stretch !important; gap: .25rem !important; }
+            .ui-topbar nav.ui-mobile-nav.is-open { display: flex !important; }
+            .ui-topbar nav.ui-mobile-nav .ui-nav-link { padding: .7rem .9rem; }
+            .ui-hero-section { text-align: left; }
+            .ui-hero-services { justify-content: flex-start; }
+        }
+        @media (max-width: 575.98px) {
+            .ui-brand-badge { display: none; }
+            .ui-brand { font-size: 1.2rem; }
+            .ui-topbar .container-xl { padding-left: 1rem; padding-right: 1rem; }
+            .ui-hero-section { padding: 3.5rem 0 3rem; }
+            .ui-hero-title { font-size: clamp(2.5rem, 12vw, 3.4rem); }
+            .ui-hero-services span { font-size: .72rem; }
+            .ui-hero-visual { margin-top: .7rem; }
+            .ui-section-title { font-size: 1.9rem; }
+        }
     </style>
 </head>
 <body>
@@ -999,7 +1086,8 @@ if (!function_exists('devioz_parse_video')) {
             </div>
 
             <!-- Menú de Navegación Suave (In-Page Anchors — Cero saltos internos) -->
-            <nav class="d-none d-lg-flex align-items-center gap-1">
+            <button type="button" class="ui-mobile-toggle" id="mobileNavToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="landingNavigation"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+            <nav class="d-none d-lg-flex align-items-center gap-1 ui-mobile-nav" id="landingNavigation" aria-label="Navegación principal">
                 <a href="#servicios" class="ui-nav-link">Capacidades</a><a href="#metodologia" class="ui-nav-link">C&oacute;mo trabajamos</a><a href="#calidad" class="ui-nav-link">Calidad</a><a href="#reels" class="ui-nav-link">Demos</a><a href="#portafolio" class="ui-nav-link">Proyectos</a><a href="#contacto" class="ui-nav-link">Contacto</a>
             </nav>
 
@@ -1012,7 +1100,7 @@ if (!function_exists('devioz_parse_video')) {
                 </div>
 
                 <!-- Botón de Acceso Exclusivo al Portal de Clientes/Consultores -->
-                <button type="button" class="btn-portal-client" id="btnOpenAuthModal" title="Acceso al Portal de Clientes y Consultores">
+                <button type="button" class="btn-portal-client" id="btnOpenAuthModal" title="Acceso al equipo Devioz">
                     <i class="fa-regular fa-circle-user" style="font-size: 1.05rem; color: var(--ui-primary);"></i>
                     <span class="d-none d-sm-inline">Acceso al equipo</span>
                 </button>
@@ -1033,13 +1121,13 @@ if (!function_exists('devioz_parse_video')) {
         <div class="container-xl"><div class="row align-items-center g-4 g-lg-5">
             <div class="col-lg-6">
                 <div class="ui-hero-badge"><i class="fa-solid fa-sparkles text-success"></i><span>Ingenier&iacute;a de software &middot; IA aplicada &middot; Cloud y seguridad</span></div>
-                <h1 class="ui-hero-title">Tecnolog&iacute;a que resuelve problemas reales.</h1>
+                <h1 class="ui-hero-title">Tecnolog&iacute;a que <em>mueve</em> tu negocio.</h1>
                 <p class="ui-hero-subtitle">Dise&ntilde;amos software a medida y soluciones de inteligencia artificial para ayudar a las organizaciones a trabajar mejor. Unimos ingenier&iacute;a, nube y seguridad desde el diagn&oacute;stico hasta la evoluci&oacute;n.</p>
                 <div class="ui-hero-services" aria-label="Capacidades Devioz">
                     <span><i class="fa-solid fa-code"></i> Software a medida</span><span><i class="fa-solid fa-wand-magic-sparkles"></i> IA y automatizaci&oacute;n</span><span><i class="fa-solid fa-cloud"></i> Cloud, DevOps y seguridad</span>
                 </div>
                 <div class="d-flex flex-wrap align-items-center gap-3 pt-2"><a href="#contacto" class="btn-ui-accent py-3 px-4"><span>Conversemos sobre tu proyecto</span><i class="fa-solid fa-arrow-right"></i></a><a href="#portafolio" class="btn-ui-outline py-2.5 px-3"><span>Explorar proyectos</span></a></div>
-                <p class="ui-hero-note mt-4 mb-0"><i class="fa-solid fa-user-check text-success me-1"></i> Personas expertas, IA con supervisi&oacute;n y entregas con evidencia.</p>
+                <p class="ui-hero-proof mt-4 mb-0"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>Un equipo cercano. Avances visibles. Decisiones con criterio.</span></p>
             </div>
             <div class="col-lg-6"><div class="ui-hero-visual"><img src="<?= asset('images/landing-engineering.svg') ?>" alt="Ilustraci&oacute;n del proceso Devioz: producto, IA aplicada y verificaci&oacute;n de calidad" width="960" height="720" fetchpriority="high"></div></div>
         </div></div>
@@ -1175,7 +1263,7 @@ if (!function_exists('devioz_parse_video')) {
     </section>
 
     <!-- ===================================================================== -->
-    <!-- 8. ACTO 6: CASOS DE ÉXITO & PORTAFOLIO CERTIFICADO                   -->
+    <!-- 8. PORTAFOLIO PÚBLICO DE PROYECTOS                                   -->
     <!-- ===================================================================== -->
     <section class="py-5 bg-white" id="portafolio">
         <div class="container-xl py-4">
@@ -1183,7 +1271,7 @@ if (!function_exists('devioz_parse_video')) {
                 <span class="ui-section-tag bg-primary-subtle text-primary">Proyectos publicados</span>
                 <h2 class="ui-section-title">Proyectos seleccionados</h2>
                 <p class="ui-section-desc">
-                    Explora una selección de nuestras soluciones en producción. Cada proyecto cuenta con su respectiva ficha técnica, arquitectura auditada y conformidad ISO.
+                    Conoce proyectos compartidos por el equipo, las tecnologías utilizadas y el problema que cada solución busca resolver.
                 </p>
             </div>
 
@@ -1427,72 +1515,214 @@ if (!function_exists('devioz_parse_video')) {
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 14. MODAL AUTÓNOMO: ACCESO AL PORTAL DE CLIENTES Y CONSULTORES        -->
+    <!-- 14. MODAL AUTÓNOMO: ACCESO Y REGISTRO DEL EQUIPO DEVIOZ               -->
     <!-- ===================================================================== -->
-    <div class="ui-modal-overlay" id="portalAuthModal" role="dialog" aria-modal="true" aria-labelledby="modalAuthTitle">
-        <div class="ui-modal-card" style="background: #fff; border-radius: 18px; width: 100%; max-width: 440px; box-shadow: 0 25px 60px rgba(0,0,0,0.3); overflow: hidden; position: relative;">
+    <style>
+        #portalAuthModal .ui-auth-modal-card {
+            background: #ffffff;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 450px;
+            max-height: 92vh;
+            overflow-y: auto;
+            box-shadow: 0 28px 65px rgba(7, 23, 46, 0.34);
+            position: relative;
+        }
+        #portalAuthModal .ui-auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.35rem;
+            padding: 0.3rem;
+            border-radius: 12px;
+            background: #F1F5F9;
+            margin-bottom: 1.15rem;
+        }
+        #portalAuthModal .ui-auth-tab {
+            border: 0;
+            border-radius: 9px;
+            padding: 0.52rem 0.75rem;
+            background: transparent;
+            color: #475569;
+            font-size: 0.84rem;
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+        #portalAuthModal .ui-auth-tab.is-active {
+            background: #ffffff;
+            color: #0F172A;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+        }
+        #portalAuthModal .ui-auth-input-group {
+            border: 1px solid #CBD5E1;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #ffffff;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        #portalAuthModal .ui-auth-input-group:focus-within {
+            border-color: #10B981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+        }
+        #portalAuthModal .ui-auth-input-group .input-group-text {
+            background: #F8FAFC;
+            border: 0;
+            color: #64748B;
+            padding-inline: 0.85rem;
+        }
+        #portalAuthModal .ui-auth-input-group .form-control,
+        #portalAuthModal .ui-auth-input-group .form-select {
+            border: 0;
+            box-shadow: none !important;
+            padding-top: 0.58rem;
+            padding-bottom: 0.58rem;
+            font-size: 0.9rem;
+            color: #0F172A;
+        }
+        #portalAuthModal .ui-auth-eye-btn {
+            border: 0;
+            background: transparent;
+            color: #64748B;
+            padding-inline: 0.8rem;
+            cursor: pointer;
+        }
+        #portalAuthModal .ui-auth-eye-btn:hover {
+            color: #0F172A;
+        }
+        #portalAuthModal .ui-auth-divider {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin: 1.1rem 0 0.85rem;
+            color: #94A3B8;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+        #portalAuthModal .ui-auth-divider::before,
+        #portalAuthModal .ui-auth-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #E2E8F0;
+        }
+        #portalAuthModal .ui-auth-submit {
+            background: linear-gradient(135deg, #0D9488, #10B981);
+            border: 0;
+            color: #ffffff;
+            padding: 0.7rem 1rem;
+            font-weight: 700;
+            border-radius: 10px;
+            box-shadow: 0 8px 18px rgba(13, 148, 136, 0.24);
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        #portalAuthModal .ui-auth-submit:hover {
+            filter: brightness(1.04);
+            transform: translateY(-1px);
+            color: #ffffff;
+        }
+        #portalAuthModal .ui-auth-oauth-btn {
+            border: 1px solid #CBD5E1;
+            border-radius: 10px;
+            color: #1E293B;
+            background: #ffffff;
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 0.54rem 0.75rem;
+        }
+        #portalAuthModal .ui-auth-oauth-btn:hover {
+            background: #F8FAFC;
+            border-color: #94A3B8;
+            color: #0F172A;
+        }
+        #portalAuthModal .ui-auth-link {
+            color: #0D9488;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        #portalAuthModal .ui-auth-link:hover {
+            color: #0F766E;
+            text-decoration: underline;
+        }
+    </style>
 
-            <div class="ui-modal-header p-3 px-4 bg-light border-bottom d-flex align-items-center justify-content-between">
+    <div class="ui-modal-overlay" id="portalAuthModal" role="dialog" aria-modal="true" aria-labelledby="modalAuthTitle">
+        <div class="ui-modal-card ui-auth-modal-card">
+
+            <div class="ui-modal-header p-3 px-4 border-bottom d-flex align-items-center justify-content-between" style="background: #F8FAFC;">
                 <div class="d-flex align-items-center gap-2">
-                    <img src="<?= asset('images/devioz-icon.png') ?>" alt="Devioz 24" width="24" height="24" class="rounded">
-                    <h6 class="fw-bold mb-0 text-navy" id="modalAuthTitle">Acceso al equipo Devioz</h6>
+                    <img src="<?= asset('images/devioz-icon.png') ?>" alt="Devioz 24" width="26" height="26" class="rounded">
+                    <div>
+                        <h6 class="fw-bold mb-0 text-navy" id="modalAuthTitle">Acceso al equipo Devioz</h6>
+                        <span class="text-muted" style="font-size: 0.72rem;" id="modalAuthSubtitle">Plataforma de proyectos y talento TI</span>
+                    </div>
                 </div>
-                <button type="button" class="btn btn-sm btn-outline-secondary rounded-circle" id="btnCloseAuthModal" style="width: 30px; height: 30px;" aria-label="Cerrar ventana">
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-circle d-inline-flex align-items-center justify-content-center" id="btnCloseAuthModal" style="width: 32px; height: 32px;" aria-label="Cerrar ventana">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
             <div class="p-4">
-                <div class="alert alert-info py-2 px-3 small mb-3 border-0" style="background: #ECFDF5; color: #047857;">
-                    <i class="fa-solid fa-lock me-1"></i> Espacio reservado para empresas con proyectos activos y consultores autorizados.
+                <!-- Selector de modo: Iniciar sesión / Registrarse -->
+                <div class="ui-auth-tabs" role="tablist" aria-label="Modo de acceso">
+                    <button type="button" class="ui-auth-tab is-active" id="authTabLogin" data-auth-tab="login" role="tab" aria-selected="true">
+                        <i class="fa-solid fa-right-to-bracket me-1"></i> Iniciar sesión
+                    </button>
+                    <button type="button" class="ui-auth-tab" id="authTabRegister" data-auth-tab="register" role="tab" aria-selected="false">
+                        <i class="fa-solid fa-user-plus me-1"></i> Registrarse
+                    </button>
                 </div>
 
-                <form action="<?= url('/login') ?>" method="POST" id="portalLoginForm">
-                    <?= csrf_field() ?>
+                <!-- PANEL 1: INICIAR SESIÓN -->
+                <div id="authPaneLogin">
+                    <div class="py-2 px-3 small mb-3 rounded-3 d-flex align-items-start gap-2" style="background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0;">
+                        <i class="fa-solid fa-shield-halved mt-1"></i>
+                        <span>Espacio para desarrolladores, consultores autorizados y equipos con proyectos activos.</span>
+                    </div>
 
-                    <div class="mb-3">
-                        <label for="authModalEmail" class="form-label small fw-bold text-secondary">Correo Profesional / Corporativo</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-end-0"><i class="fa-regular fa-envelope text-muted"></i></span>
-                            <input type="email" class="form-control border-start-0" id="authModalEmail" name="email" placeholder="usuario@empresa.com" required>
+                    <form action="<?= url('/login') ?>" method="POST" id="portalLoginForm">
+                        <?= csrf_field() ?>
+
+                        <div class="mb-3">
+                            <label for="authModalEmail" class="form-label small fw-bold text-secondary mb-1">Correo electrónico</label>
+                            <div class="input-group ui-auth-input-group">
+                                <span class="input-group-text"><i class="fa-regular fa-envelope"></i></span>
+                                <input type="email" class="form-control" id="authModalEmail" name="email" placeholder="usuario@devioz.io" autocomplete="email" required>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="mb-3">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <label for="authModalPassword" class="form-label small fw-bold text-secondary mb-0">Contraseña</label>
-                            <a href="<?= url('/login') ?>" class="small text-decoration-none text-muted">¿Olvidó su clave?</a>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label for="authModalPassword" class="form-label small fw-bold text-secondary mb-0">Contraseña</label>
+                                <a href="<?= url('/login') ?>" class="small text-decoration-none text-muted">¿Olvidó su clave?</a>
+                            </div>
+                            <div class="input-group ui-auth-input-group">
+                                <span class="input-group-text"><i class="fa-solid fa-key"></i></span>
+                                <input type="password" class="form-control" id="authModalPassword" name="password" placeholder="••••••••" autocomplete="current-password" required>
+                                <button type="button" class="ui-auth-eye-btn js-modal-toggle-pass" data-target="authModalPassword" aria-label="Mostrar u ocultar contraseña">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+                            </div>
                         </div>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-key text-muted"></i></span>
-                            <input type="password" class="form-control border-start-0" id="authModalPassword" name="password" placeholder="••••••••" required>
+
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" name="remember" id="authModalRemember" checked>
+                            <label class="form-check-label small text-muted" for="authModalRemember">
+                                Mantener sesión activa en este equipo
+                            </label>
                         </div>
-                    </div>
 
-                    <div class="form-check mb-3">
-                        <input class="form-check-input" type="checkbox" name="remember" id="authModalRemember" checked>
-                        <label class="form-check-label small text-muted" for="authModalRemember">
-                            Mantener sesión activa en este equipo
-                        </label>
-                    </div>
+                        <button type="submit" class="btn ui-auth-submit w-100">
+                            <span>Ingresar</span>
+                            <i class="fa-solid fa-arrow-right ms-1"></i>
+                        </button>
+                    </form>
 
-                    <button type="submit" class="btn btn-primary w-100 py-2.5 fw-bold rounded-3 shadow-sm mb-3" style="background: var(--ui-primary); border-color: var(--ui-primary);">
-                        <span>Ingresar</span>
-                        <i class="fa-solid fa-right-to-bracket ms-1"></i>
-                    </button>
-                </form>
-
-                <!-- Métodos Alternativos OAuth -->
-                <div class="pt-3 border-top">
-                    <div class="position-relative my-2 text-center">
-                        <hr class="text-muted opacity-25 m-0">
-                        <span class="position-absolute top-50 start-50 translate-middle bg-white px-2 text-muted small fw-semibold" style="font-size: 0.72rem; text-transform: uppercase;">
-                            O ingresar con
-                        </span>
-                    </div>
-                    <div class="row g-2 mt-2">
+                    <!-- Métodos Alternativos OAuth -->
+                    <div class="ui-auth-divider">O continuar con</div>
+                    <div class="row g-2">
                         <div class="col-6">
-                            <a href="<?= url('/auth/google') ?>" class="btn btn-sm btn-outline-secondary w-100 py-2 fw-semibold d-flex align-items-center justify-content-center" title="Iniciar sesión con Google Workspace">
+                            <a href="<?= url('/auth/google') ?>" class="btn ui-auth-oauth-btn w-100 d-flex align-items-center justify-content-center" title="Iniciar sesión con Google Workspace">
                                 <svg width="16" height="16" viewBox="0 0 24 24" class="me-2" aria-hidden="true">
                                     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
                                     <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -1503,7 +1733,7 @@ if (!function_exists('devioz_parse_video')) {
                             </a>
                         </div>
                         <div class="col-6">
-                            <a href="<?= url('/auth/github') ?>" class="btn btn-sm btn-outline-secondary w-100 py-2 fw-semibold d-flex align-items-center justify-content-center" title="Iniciar sesión con GitHub Enterprise">
+                            <a href="<?= url('/auth/github') ?>" class="btn ui-auth-oauth-btn w-100 d-flex align-items-center justify-content-center" title="Iniciar sesión con GitHub">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="me-2 text-dark" aria-hidden="true">
                                     <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
                                 </svg>
@@ -1511,11 +1741,82 @@ if (!function_exists('devioz_parse_video')) {
                             </a>
                         </div>
                     </div>
+
+                    <div class="text-center mt-3 pt-2 border-top" style="border-color: #F1F5F9 !important;">
+                        <span class="small text-muted">¿Aún no tienes una cuenta?</span>
+                        <button type="button" class="btn btn-link p-0 small ui-auth-link ms-1 align-baseline js-switch-auth-tab" data-target-tab="register">Regístrate gratis</button>
+                        <div class="mt-1">
+                            <span class="text-muted" style="font-size: 0.75rem;">¿Cuenta empresarial?</span>
+                            <a href="#contacto" class="text-decoration-none ms-1 fw-semibold" style="font-size: 0.75rem; color: #475569;" onclick="closeAuthModal();">Contáctanos</a>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="text-center mt-3 pt-2">
-                    <span class="small text-muted">¿Deseas solicitar una cuenta corporativa?</span>
-                    <a href="#contacto" class="small fw-bold text-primary text-decoration-none ms-1" onclick="closeAuthModal();">Contáctanos</a>
+                <!-- PANEL 2: REGISTRARSE -->
+                <div id="authPaneRegister" class="d-none">
+                    <form action="<?= url('/register') ?>" method="POST" id="portalRegisterForm">
+                        <?= csrf_field() ?>
+
+                        <div class="mb-3">
+                            <label for="authRegName" class="form-label small fw-bold text-secondary mb-1">Nombre completo</label>
+                            <div class="input-group ui-auth-input-group">
+                                <span class="input-group-text"><i class="fa-regular fa-user"></i></span>
+                                <input type="text" class="form-control" id="authRegName" name="name" placeholder="Ej: Juan Pérez Morales" autocomplete="name" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="authRegEmail" class="form-label small fw-bold text-secondary mb-1">Correo corporativo / académico</label>
+                            <div class="input-group ui-auth-input-group">
+                                <span class="input-group-text"><i class="fa-regular fa-envelope"></i></span>
+                                <input type="email" class="form-control" id="authRegEmail" name="email" placeholder="nombre.apellido@devioz.io" autocomplete="email" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="authRegSede" class="form-label small fw-bold text-secondary mb-1">Hub operativo / Sede</label>
+                            <div class="input-group ui-auth-input-group">
+                                <span class="input-group-text"><i class="fa-solid fa-building-columns"></i></span>
+                                <select class="form-select" id="authRegSede" name="sede" required>
+                                    <option value="" disabled selected>Seleccione su hub operativo</option>
+                                    <?php foreach (sedes() as $sedeOption): ?>
+                                        <option value="<?= e($sedeOption) ?>"><?= e($sedeOption) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-sm-6">
+                                <label for="authRegPassword" class="form-label small fw-bold text-secondary mb-1">Contraseña</label>
+                                <div class="input-group ui-auth-input-group">
+                                    <input type="password" class="form-control" id="authRegPassword" name="password" placeholder="Mín. 8 caracteres" autocomplete="new-password" minlength="8" required>
+                                    <button type="button" class="ui-auth-eye-btn js-modal-toggle-pass" data-target="authRegPassword" aria-label="Mostrar u ocultar contraseña">
+                                        <i class="fa-regular fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="authRegPasswordConfirm" class="form-label small fw-bold text-secondary mb-1">Confirmar</label>
+                                <div class="input-group ui-auth-input-group">
+                                    <input type="password" class="form-control" id="authRegPasswordConfirm" name="password_confirmation" placeholder="Repetir clave" autocomplete="new-password" minlength="8" required>
+                                    <button type="button" class="ui-auth-eye-btn js-modal-toggle-pass" data-target="authRegPasswordConfirm" aria-label="Mostrar u ocultar confirmación">
+                                        <i class="fa-regular fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn ui-auth-submit w-100">
+                            <span>Crear cuenta gratis</span>
+                            <i class="fa-solid fa-user-plus ms-1"></i>
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-3 pt-2 border-top" style="border-color: #F1F5F9 !important;">
+                        <span class="small text-muted">¿Ya tienes una cuenta?</span>
+                        <button type="button" class="btn btn-link p-0 small ui-auth-link ms-1 align-baseline js-switch-auth-tab" data-target-tab="login">Iniciar sesión</button>
+                    </div>
                 </div>
             </div>
 
@@ -1530,6 +1831,44 @@ if (!function_exists('devioz_parse_video')) {
             'use strict';
 
             // 1. Efecto Scroll en Barra Superior
+            const mobileNav = document.getElementById('landingNavigation');
+            const mobileNavToggle = document.getElementById('mobileNavToggle');
+            const closeMobileNav = () => {
+                if (!mobileNav || !mobileNavToggle) return;
+                mobileNav.classList.remove('is-open');
+                mobileNavToggle.setAttribute('aria-expanded', 'false');
+                mobileNavToggle.setAttribute('aria-label', 'Abrir menú');
+                mobileNavToggle.innerHTML = '<i class="fa-solid fa-bars" aria-hidden="true"></i>';
+            };
+            if (mobileNav && mobileNavToggle) {
+                mobileNavToggle.addEventListener('click', () => {
+                    const isOpen = mobileNav.classList.toggle('is-open');
+                    mobileNavToggle.setAttribute('aria-expanded', String(isOpen));
+                    mobileNavToggle.setAttribute('aria-label', isOpen ? 'Cerrar menú' : 'Abrir menú');
+                    mobileNavToggle.innerHTML = '<i class="fa-solid fa-' + (isOpen ? 'xmark' : 'bars') + '" aria-hidden="true"></i>';
+                });
+                mobileNav.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMobileNav));
+                window.addEventListener('resize', () => { if (window.innerWidth > 991) closeMobileNav(); });
+            }
+
+            const revealItems = document.querySelectorAll('.ui-service-card, .ui-pillar-card, .ui-project-card, .ui-reel-card');
+            if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.body.classList.add('ui-motion-ready');
+                const revealObserver = new IntersectionObserver((entries, observer) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.12, rootMargin: '0px 0px -24px 0px' });
+                revealItems.forEach((item, index) => {
+                    item.setAttribute('data-reveal', '');
+                    item.style.transitionDelay = (index % 3) * 65 + 'ms';
+                    revealObserver.observe(item);
+                });
+            }
+
             const header = document.getElementById('mainHeader');
             if (header) {
                 window.addEventListener('scroll', () => {
@@ -1666,13 +2005,62 @@ if (!function_exists('devioz_parse_video')) {
 
             if (btnCloseDossier) btnCloseDossier.addEventListener('click', closeDossier);
 
-            // 4. Control de Modal de Autenticación de Clientes/Consultores
+            // 4. Control de Modal de Autenticación y Registro
             const authModal = document.getElementById('portalAuthModal');
             const openAuthBtns = [
                 document.getElementById('btnOpenAuthModal'),
                 document.getElementById('btnFooterOpenAuthModal')
             ];
             const closeAuthBtn = document.getElementById('btnCloseAuthModal');
+            const authTitle = document.getElementById('modalAuthTitle');
+            const authSubtitle = document.getElementById('modalAuthSubtitle');
+            const tabLogin = document.getElementById('authTabLogin');
+            const tabRegister = document.getElementById('authTabRegister');
+            const paneLogin = document.getElementById('authPaneLogin');
+            const paneRegister = document.getElementById('authPaneRegister');
+
+            function setAuthMode(mode) {
+                const isRegister = mode === 'register';
+                if (tabLogin) {
+                    tabLogin.classList.toggle('is-active', !isRegister);
+                    tabLogin.setAttribute('aria-selected', String(!isRegister));
+                }
+                if (tabRegister) {
+                    tabRegister.classList.toggle('is-active', isRegister);
+                    tabRegister.setAttribute('aria-selected', String(isRegister));
+                }
+                if (paneLogin) paneLogin.classList.toggle('d-none', isRegister);
+                if (paneRegister) paneRegister.classList.toggle('d-none', !isRegister);
+                if (authTitle) authTitle.textContent = isRegister ? 'Crear cuenta en Devioz 24' : 'Acceso al equipo Devioz';
+                if (authSubtitle) authSubtitle.textContent = isRegister ? 'Únete a la plataforma de proyectos y talento TI' : 'Plataforma de proyectos y talento TI';
+
+                const focusTarget = document.getElementById(isRegister ? 'authRegName' : 'authModalEmail');
+                if (focusTarget) setTimeout(() => focusTarget.focus(), 100);
+            }
+
+            [tabLogin, tabRegister].forEach(btn => {
+                if (!btn) return;
+                btn.addEventListener('click', () => setAuthMode(btn.getAttribute('data-auth-tab') || 'login'));
+            });
+
+            document.querySelectorAll('.js-switch-auth-tab').forEach(btn => {
+                btn.addEventListener('click', () => setAuthMode(btn.getAttribute('data-target-tab') || 'login'));
+            });
+
+            document.querySelectorAll('.js-modal-toggle-pass').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const targetId = btn.getAttribute('data-target');
+                    const input = targetId ? document.getElementById(targetId) : null;
+                    if (!input) return;
+                    const showing = input.type === 'text';
+                    input.type = showing ? 'password' : 'text';
+                    const icon = btn.querySelector('i');
+                    if (icon) {
+                        icon.classList.toggle('fa-eye', showing);
+                        icon.classList.toggle('fa-eye-slash', !showing);
+                    }
+                });
+            });
 
             window.closeAuthModal = function() {
                 if (authModal) {
@@ -1681,17 +2069,16 @@ if (!function_exists('devioz_parse_video')) {
                 }
             };
 
-            function openAuth() {
+            function openAuth(mode = 'login') {
                 if (authModal) {
                     authModal.classList.add('active');
                     document.body.style.overflow = 'hidden';
-                    const emailInput = document.getElementById('authModalEmail');
-                    if (emailInput) setTimeout(() => emailInput.focus(), 150);
+                    setAuthMode(mode);
                 }
             }
 
             openAuthBtns.forEach(btn => {
-                if (btn) btn.addEventListener('click', openAuth);
+                if (btn) btn.addEventListener('click', () => openAuth('login'));
             });
 
             if (closeAuthBtn) closeAuthBtn.addEventListener('click', window.closeAuthModal);

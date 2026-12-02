@@ -97,21 +97,127 @@ class LoungePost extends Model
     }
 
     /**
+     * Taxonomía centralizada de categorías de consultoría (colores, etiquetas e íconos consistentes)
+     */
+    public static function categoryCatalog(): array
+    {
+        return [
+            'software_dev' => [
+                'label'  => 'Ingeniería de software',
+                'icon'   => 'fa-code',
+                'color'  => '#059669',
+                'bg'     => 'rgba(16, 185, 129, 0.12)',
+                'border' => 'rgba(16, 185, 129, 0.30)',
+            ],
+            'cloud_devops' => [
+                'label'  => 'Cloud y plataformas',
+                'icon'   => 'fa-cloud',
+                'color'  => '#0284c7',
+                'bg'     => 'rgba(14, 165, 233, 0.12)',
+                'border' => 'rgba(14, 165, 233, 0.30)',
+            ],
+            'data_analytics' => [
+                'label'  => 'Datos e IA',
+                'icon'   => 'fa-brain',
+                'color'  => '#7c3aed',
+                'bg'     => 'rgba(168, 85, 247, 0.12)',
+                'border' => 'rgba(168, 85, 247, 0.30)',
+            ],
+            'servers_infra' => [
+                'label'  => 'Infraestructura y seguridad',
+                'icon'   => 'fa-shield-halved',
+                'color'  => '#d97706',
+                'bg'     => 'rgba(245, 158, 11, 0.13)',
+                'border' => 'rgba(245, 158, 11, 0.32)',
+            ],
+            'idea' => [
+                'label'  => 'Arquitectura y producto',
+                'icon'   => 'fa-cubes',
+                'color'  => '#4f46e5',
+                'bg'     => 'rgba(99, 102, 241, 0.12)',
+                'border' => 'rgba(99, 102, 241, 0.30)',
+            ],
+            'tip' => [
+                'label'  => 'Buenas prácticas',
+                'icon'   => 'fa-circle-check',
+                'color'  => '#0d9488',
+                'bg'     => 'rgba(20, 184, 166, 0.12)',
+                'border' => 'rgba(20, 184, 166, 0.30)',
+            ],
+            'win' => [
+                'label'  => 'Hitos y aprendizajes',
+                'icon'   => 'fa-trophy',
+                'color'  => '#ca8a04',
+                'bg'     => 'rgba(234, 179, 8, 0.14)',
+                'border' => 'rgba(234, 179, 8, 0.34)',
+            ],
+            'blocker' => [
+                'label'  => 'Preguntas técnicas',
+                'icon'   => 'fa-circle-question',
+                'color'  => '#dc2626',
+                'bg'     => 'rgba(239, 68, 68, 0.12)',
+                'border' => 'rgba(239, 68, 68, 0.30)',
+            ],
+        ];
+    }
+
+    /**
+     * Retorna la metadata visual (label, icon, color, bg, border) de la categoría del post
+     */
+    public function categoryMeta(): array
+    {
+        $catalog = self::categoryCatalog();
+        return $catalog[$this->category] ?? [
+            'label'  => 'Consultoría Devioz',
+            'icon'   => 'fa-layer-group',
+            'color'  => '#475569',
+            'bg'     => 'rgba(100, 116, 139, 0.12)',
+            'border' => 'rgba(100, 116, 139, 0.28)',
+        ];
+    }
+
+    /**
      * Badge visual según categoría técnica de consultoría
      */
     public function categoryBadge(): string
     {
-        return match ($this->category) {
-            'cloud_devops'   => '<span class="badge" style="background: rgba(14, 165, 233, 0.15); color: #38bdf8; border: 1px solid rgba(14, 165, 233, 0.35);">Cloud & DevOps</span>',
-            'data_analytics' => '<span class="badge" style="background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35);">Data & Analytics</span>',
-            'servers_infra'  => '<span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35);">Servidores & Infra</span>',
-            'software_dev'   => '<span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35);">Desarrollo & Software</span>',
-            'tip'            => '<span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35);">Tip Técnico</span>',
-            'idea'           => '<span class="badge" style="background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35);">Idea / Arquitectura</span>',
-            'blocker'        => '<span class="badge whitespace-nowrap" style="background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); white-space: nowrap;">Consultas & Escalabilidad</span>',
-            'win'            => '<span class="badge whitespace-nowrap" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); white-space: nowrap;">Logro / Avance</span>',
-            default          => '<span class="badge bg-secondary whitespace-nowrap" style="white-space: nowrap;">Consultoría Devioz</span>',
-        };
+        $meta = $this->categoryMeta();
+        $catKey = htmlspecialchars((string)($this->category ?? 'default'), ENT_QUOTES, 'UTF-8');
+        $label = htmlspecialchars($meta['label'], ENT_QUOTES, 'UTF-8');
+        return sprintf(
+            '<span class="badge techfeed-cat-badge techfeed-cat-%s" style="--cat-color: %s; --cat-bg: %s; --cat-border: %s;">%s</span>',
+            $catKey,
+            $meta['color'],
+            $meta['bg'],
+            $meta['border'],
+            $label
+        );
+    }
+
+    /**
+     * Determina si la imagen del enlace es real y no un fallback genérico heredado
+     */
+    public function hasRealLinkImage(): bool
+    {
+        $img = trim((string)($this->link_image ?? ''));
+        if ($img === '' || !filter_var($img, FILTER_VALIDATE_URL)) {
+            return false;
+        }
+        $scheme = strtolower((string)parse_url($img, PHP_URL_SCHEME));
+        if (!in_array($scheme, ['http', 'https'], true)) {
+            return false;
+        }
+        // Evitar imágenes genéricas heredadas de versiones anteriores
+        $legacyFallbacks = [
+            'photo-1526374965328-7f61d4dc18c5',
+            'photo-1518770660439-4636190af475',
+        ];
+        foreach ($legacyFallbacks as $needle) {
+            if (str_contains($img, $needle)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

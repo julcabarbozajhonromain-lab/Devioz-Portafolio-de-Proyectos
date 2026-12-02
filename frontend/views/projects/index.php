@@ -79,7 +79,7 @@ foreach ($projects as $p) {
             <span>En Desarrollo</span>
             <span class="ui-counter"><?= $statusCounts['in_progress'] ?></span>
         </a>
-        <a href="<?= url('/projects?status=in_review' . ($sede ? "&sede={$sede}" : '')) ?>" class="devioz-subnav-tab <?= in_array($status, ['in_review', 'pending_review'], true) ? 'active' : '' ?>">
+        <a href="<?= url('/projects?status=review' . ($sede ? "&sede={$sede}" : '')) ?>" class="devioz-subnav-tab <?= in_array($status, ['review', 'in_review', 'pending_review'], true) ? 'active' : '' ?>">
             <span>Auditoría QA</span>
             <span class="ui-counter bg-warning text-dark"><?= $statusCounts['review'] ?></span>
         </a>
@@ -123,9 +123,9 @@ foreach ($projects as $p) {
         <div class="col-md-3 col-lg-3">
             <select name="sede" id="projectSedeSelect" class="form-select form-select-custom w-100" onchange="document.getElementById('projectFilterForm').submit()">
                 <option value="">Todas las Sedes Operativas</option>
-                <option value="Cercado" <?= $sede === 'Cercado' ? 'selected' : '' ?>>Cercado Central</option>
-                <option value="Lima Norte" <?= $sede === 'Lima Norte' ? 'selected' : '' ?>>Lima Norte</option>
-                <option value="Villa" <?= $sede === 'Villa' ? 'selected' : '' ?>>Villa Sur</option>
+                <?php foreach (sedes() as $sedeOption): ?>
+                    <option value="<?= e($sedeOption) ?>" <?= $sede === $sedeOption ? 'selected' : '' ?>><?= e($sedeOption) ?></option>
+                <?php endforeach; ?>
             </select>
         </div>
         <div class="col-md-2 col-lg-1 text-end">

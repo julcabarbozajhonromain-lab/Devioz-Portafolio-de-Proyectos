@@ -23,6 +23,17 @@ SET FOREIGN_KEY_CHECKS = 0;
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 SET time_zone = "-05:00"; -- America/Lima
 
+-- Catálogo administrable de sedes
+DROP TABLE IF EXISTS `sedes`;
+CREATE TABLE `sedes` (
+    `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `name` VARCHAR(100) NOT NULL,
+    `active` BOOLEAN NOT NULL DEFAULT TRUE,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY `sedes_name_unique` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 
 
 
@@ -40,7 +51,7 @@ CREATE TABLE `users` (
     `role` ENUM('admin', 'developer', 'lider') NOT NULL DEFAULT 'developer',
     `active` BOOLEAN NOT NULL DEFAULT TRUE,
     `avatar` VARCHAR(255) NULL DEFAULT NULL,
-    `sede` ENUM('Cercado', 'Lima Norte', 'Villa') NULL DEFAULT NULL,
+    `sede` VARCHAR(100) NULL DEFAULT NULL,
     `headline` VARCHAR(255) NULL DEFAULT NULL,
     `bio` TEXT NULL DEFAULT NULL,
     `last_login_at` TIMESTAMP NULL DEFAULT NULL,
@@ -72,7 +83,7 @@ CREATE TABLE `projects` (
         'assigned', 'draft', 'in_progress', 'pending_review',
         'in_review', 'approved', 'rejected', 'completed', 'archived'
     ) NOT NULL DEFAULT 'assigned',
-    `sede` ENUM('Cercado', 'Lima Norte', 'Villa') NULL DEFAULT NULL,
+    `sede` VARCHAR(100) NULL DEFAULT NULL,
     `tech_stack` JSON NULL DEFAULT NULL,
     `repository_url` VARCHAR(255) NULL DEFAULT NULL,
     `live_url` VARCHAR(255) NULL DEFAULT NULL,
@@ -401,6 +412,8 @@ SET FOREIGN_KEY_CHECKS = 1;
 
 SET FOREIGN_KEY_CHECKS = 0;
 
+INSERT INTO `sedes` (`name`, `active`) VALUES ('Cercado', 1), ('Villa María', 1);
+
 TRUNCATE TABLE `audit_logs`;
 TRUNCATE TABLE `messages`;
 TRUNCATE TABLE `comments`;
@@ -418,8 +431,8 @@ TRUNCATE TABLE `users`;
 INSERT INTO `users` (`id`, `name`, `email`, `email_verified_at`, `password`, `role`, `active`, `sede`, `headline`, `bio`, `avatar`, `created_at`, `updated_at`) VALUES
 (1, 'Elena Rostova', 'elena.rostova@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'admin', 1, NULL, 'Docente Principal y Coordinadora de Prácticas', 'Supervisión técnica de proyectos, revisión de entregables y aseguramiento de calidad de software.', 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
 (2, 'Admin Backup', 'admin@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'admin', 1, NULL, 'Administrador del Sistema Académico', 'Soporte de infraestructura, gestión de accesos y auditoría de la plataforma.', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
-(3, 'Marcial Salvatierra de la Cruz', 'marcial.salvatierra@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Villa', 'Backend Developer Jr | PHP & MySQL', 'Estudiante de desarrollo de software enfocado en arquitecturas orientadas a servicios y APIs REST.', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
-(4, 'Marjori Zeta Alvarado', 'marjori.zeta@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Villa', 'Frontend Developer Jr | UI/UX', 'Pasión por el diseño de interfaces limpias, accesibilidad web y Bootstrap.', 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
+(3, 'Marcial Salvatierra de la Cruz', 'marcial.salvatierra@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Villa María', 'Backend Developer Jr | PHP & MySQL', 'Estudiante de desarrollo de software enfocado en arquitecturas orientadas a servicios y APIs REST.', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
+(4, 'Marjori Zeta Alvarado', 'marjori.zeta@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Villa María', 'Frontend Developer Jr | UI/UX', 'Pasión por el diseño de interfaces limpias, accesibilidad web y Bootstrap.', 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
 (5, 'Mariana Laurente', 'mariana.laurente@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Cercado', 'Developer Jr | Base de Datos', 'Especializada en optimización de consultas SQL y modelado relacional.', 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
 (6, 'Alejandra Trujillo', 'alejandra.trujillo@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Cercado', 'Data Analyst & Web Developer', 'Desarrollo de cuadros de mando, integración con Chart.js y reportes ejecutivos.', 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
 (7, 'Analhy Maquera Choque', 'analhy.maquera@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Cercado', 'QA Tester & Junior Developer', 'Interés en pruebas unitarias, aseguramiento de calidad y metodologías ágiles.', 'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
@@ -439,19 +452,19 @@ INSERT INTO `users` (`id`, `name`, `email`, `email_verified_at`, `password`, `ro
 (21, 'Jhosep Huamani Garcia', 'jhosep.huamani@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Cercado', 'Junior Software Developer', 'Programación estructurada y orientada a objetos en PHP.', 'https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
 (22, 'Duberli Sahuanga Maticorena', 'duberli.sahuanga@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Cercado', 'Web Developer', 'Integraciones web y soporte técnico de software.', 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
 (23, 'Gabriela Jazmín Rojas Moreno', 'gabriela.jazmin@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Cercado', 'Frontend & UI Designer Jr', 'Diseño de experiencias centradas en el usuario y prototipado.', 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
-(24, 'Leonel Gutierrez', 'leonel.gutierrez@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Lima Norte', 'Developer Jr | Microservices', 'Enfoque en integración de sistemas y persistencia relacional.', 'https://images.unsplash.com/photo-1520409364224-63400afe26e5?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
-(25, 'Diego Espinoza', 'diego.espinoza@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Lima Norte', 'Backend Developer', 'Desarrollo backend robusto con MySQL y estándares PSR.', 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
-(26, 'Richar Lopez', 'richar.lopez@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Lima Norte', 'Mobile & Web Developer', 'Creación de interfaces web fluidas y aplicaciones multiplataforma.', 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
-(27, 'Gerson Flores', 'gerson.flores@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Lima Norte', 'Junior Software Developer', 'Programación orientada a objetos y arquitectura MVC.', 'https://images.unsplash.com/photo-1463453091185-61582044d556?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
-(28, 'Bryan Rubio', 'bryan.rubio@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Lima Norte', 'Developer Jr', 'Desarrollo de módulos de inventario y facturación.', 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
-(29, 'Jose Andres Rojas', 'jose.andres@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Lima Norte', 'Web Application Builder', 'Lógica de negocio sólida y manejo eficiente de sesiones.', 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
-(30, 'Diego Cisneros', 'diego.cisneros@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Lima Norte', 'Junior Developer | Web & Data', 'Manejo de datasets y persistencia estructurada.', 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
-(31, 'Jose Guillermo Damian Vilca', 'jose.guillermo@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Lima Norte', 'Junior Backend Engineer', 'Desarrollo de librerías utilitarias y componentes desacoplados.', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
-(32, 'Aldo Torres', 'aldo.torres@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Lima Norte', 'Full Stack Trainee', 'Desarrollo web con foco en usabilidad y performance.', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
-(33, 'Jhoe Cornelio', 'jhoe.cornelio@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Lima Norte', 'Software Developer Jr', 'Implementación de reportes y exportación en formatos planos/PDF.', 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
-(34, 'Danniel Leandro', 'danniel.leandro@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Lima Norte', 'Junior Web Developer', 'Buenas prácticas de programación y documentación técnica.', 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
+(24, 'Leonel Gutierrez', 'leonel.gutierrez@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Cercado', 'Developer Jr | Microservices', 'Enfoque en integración de sistemas y persistencia relacional.', 'https://images.unsplash.com/photo-1520409364224-63400afe26e5?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
+(25, 'Diego Espinoza', 'diego.espinoza@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Cercado', 'Backend Developer', 'Desarrollo backend robusto con MySQL y estándares PSR.', 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
+(26, 'Richar Lopez', 'richar.lopez@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Cercado', 'Mobile & Web Developer', 'Creación de interfaces web fluidas y aplicaciones multiplataforma.', 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
+(27, 'Gerson Flores', 'gerson.flores@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Cercado', 'Junior Software Developer', 'Programación orientada a objetos y arquitectura MVC.', 'https://images.unsplash.com/photo-1463453091185-61582044d556?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
+(28, 'Bryan Rubio', 'bryan.rubio@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Cercado', 'Developer Jr', 'Desarrollo de módulos de inventario y facturación.', 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
+(29, 'Jose Andres Rojas', 'jose.andres@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Cercado', 'Web Application Builder', 'Lógica de negocio sólida y manejo eficiente de sesiones.', 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
+(30, 'Diego Cisneros', 'diego.cisneros@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Cercado', 'Junior Developer | Web & Data', 'Manejo de datasets y persistencia estructurada.', 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
+(31, 'Jose Guillermo Damian Vilca', 'jose.guillermo@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Cercado', 'Junior Backend Engineer', 'Desarrollo de librerías utilitarias y componentes desacoplados.', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
+(32, 'Aldo Torres', 'aldo.torres@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Cercado', 'Full Stack Trainee', 'Desarrollo web con foco en usabilidad y performance.', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
+(33, 'Jhoe Cornelio', 'jhoe.cornelio@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Cercado', 'Software Developer Jr', 'Implementación de reportes y exportación en formatos planos/PDF.', 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
+(34, 'Danniel Leandro', 'danniel.leandro@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Cercado', 'Junior Web Developer', 'Buenas prácticas de programación y documentación técnica.', 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
 (35, 'Cristhian Jheremy Flores Melgarejo', 'cristhian.jheremy@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Cercado', 'Junior Full Stack Developer', 'Desarrollo web moderno con PHP puro y JavaScript nativo.', 'https://images.unsplash.com/photo-1513956589380-bad6acb9b9d4?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW()),
-(36, 'Lucio', 'lucio@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Villa', 'Full Stack Explorer', 'Construyendo soluciones eficientes y seguras.', 'https://images.unsplash.com/photo-1528892952291-009c663ce843?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW());
+(36, 'Lucio', 'lucio@devioz.io', NOW(), '$2y$10$AP3GTpq0a0gZiSOv2rYQcOmWbVDP2Vg6aHfPWb.RIxbYCfxB5rgWa', 'developer', 1, 'Villa María', 'Full Stack Explorer', 'Construyendo soluciones eficientes y seguras.', 'https://images.unsplash.com/photo-1528892952291-009c663ce843?w=256&h=256&auto=format&fit=crop&crop=faces&q=80', NOW(), NOW());
 
 -- ------------------------------------------------------------------------------
 -- 2. Proyectos Iniciales de Ejemplo (Casos del flujo del sistema)
@@ -504,7 +517,7 @@ INSERT INTO `projects` (
     'Servicio RESTful en PHP puro para generación, firma digital de XML UBL 2.1 y comunicación con la entidad tributaria.',
     '# API de Facturación Electrónica\n\nServicio de emisión y firma de comprobantes de pago electrónicos conforme a especificaciones UBL 2.1.',
     'in_progress',
-    'Villa',
+    'Villa María',
     '["PHP 8.2", "MySQL", "OpenSSL", "XML DOM", "cURL"]',
     'https://github.com/devioz-corp/dev-2026-002-api-facturacion',
     'https://facturacion-demo.devioz.io',
@@ -600,7 +613,7 @@ INSERT INTO `projects` (
     'Progressive Web App (PWA) optimizada para toma de pedidos en ruta con soporte offline mediante Service Workers y LocalStorage.',
     '# PWA de Ventas y Distribución\n\nDiseñada mobile-first con sincronización automática al recuperar conexión a Internet.',
     'completed',
-    'Lima Norte',
+    'Cercado',
     '["PHP 8.2", "MySQL", "PWA", "Service Workers", "Bootstrap 5"]',
     'https://github.com/devioz-corp/dev-2026-005-pwa-ventas',
     'https://ventas.devioz.io',
@@ -876,3 +889,131 @@ INSERT INTO `audit_logs` (`id`, `user_id`, `action`, `model_type`, `model_id`, `
 SET FOREIGN_KEY_CHECKS = 1;
 
 SET FOREIGN_KEY_CHECKS = 1;
+
+CREATE TABLE IF NOT EXISTS `system_settings` (
+    `setting_key` VARCHAR(100) NOT NULL PRIMARY KEY,
+    `value` TEXT NULL,
+    `updated_by` BIGINT UNSIGNED NULL,
+    `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT `fk_system_settings_updated_by` FOREIGN KEY (`updated_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS `project_members` (
+    `project_id` BIGINT UNSIGNED NOT NULL,
+    `user_id` BIGINT UNSIGNED NOT NULL,
+    `project_role` ENUM('lead', 'admin', 'member', 'observer') NOT NULL DEFAULT 'member',
+    `joined_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`project_id`, `user_id`),
+    CONSTRAINT `fk_project_members_project` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_project_members_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `boards` (
+    `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `project_id` BIGINT UNSIGNED NOT NULL,
+    `name` VARCHAR(150) NOT NULL,
+    `created_by` BIGINT UNSIGNED NULL,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX `idx_boards_project` (`project_id`),
+    CONSTRAINT `fk_boards_project` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_boards_creator` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `board_columns` (
+    `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `board_id` BIGINT UNSIGNED NOT NULL,
+    `column_key` VARCHAR(40) NOT NULL,
+    `name` VARCHAR(100) NOT NULL,
+    `position` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    `category` ENUM('backlog', 'active', 'done') NOT NULL DEFAULT 'active',
+    `wip_limit` SMALLINT UNSIGNED NULL,
+    UNIQUE KEY `uq_board_column_key` (`board_id`, `column_key`),
+    UNIQUE KEY `uq_board_column_position` (`board_id`, `position`),
+    CONSTRAINT `fk_board_columns_board` FOREIGN KEY (`board_id`) REFERENCES `boards` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `sprints` (
+    `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `board_id` BIGINT UNSIGNED NOT NULL,
+    `name` VARCHAR(120) NOT NULL,
+    `goal` TEXT NULL,
+    `status` ENUM('planned', 'active', 'completed') NOT NULL DEFAULT 'planned',
+    `starts_at` DATE NULL,
+    `ends_at` DATE NULL,
+    `created_by` BIGINT UNSIGNED NULL,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX `idx_sprints_board_status` (`board_id`, `status`),
+    CONSTRAINT `fk_sprints_board` FOREIGN KEY (`board_id`) REFERENCES `boards` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_sprints_creator` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `issues` (
+    `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `project_id` BIGINT UNSIGNED NOT NULL,
+    `board_id` BIGINT UNSIGNED NOT NULL,
+    `column_id` BIGINT UNSIGNED NOT NULL,
+    `sprint_id` BIGINT UNSIGNED NULL,
+    `parent_issue_id` BIGINT UNSIGNED NULL,
+    `issue_type` ENUM('epic', 'story', 'task', 'bug') NOT NULL DEFAULT 'task',
+    `title` VARCHAR(255) NOT NULL,
+    `description` TEXT NULL,
+    `priority` ENUM('low', 'medium', 'high', 'urgent') NOT NULL DEFAULT 'medium',
+    `assignee_id` BIGINT UNSIGNED NULL,
+    `reporter_id` BIGINT UNSIGNED NULL,
+    `story_points` DECIMAL(5,1) NULL,
+    `due_date` DATE NULL,
+    `position` INT NOT NULL DEFAULT 0,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX `idx_issues_board_column` (`board_id`, `column_id`, `position`),
+    INDEX `idx_issues_project_assignee` (`project_id`, `assignee_id`),
+    INDEX `idx_issues_sprint` (`sprint_id`),
+    CONSTRAINT `fk_issues_project` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_issues_board` FOREIGN KEY (`board_id`) REFERENCES `boards` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_issues_column` FOREIGN KEY (`column_id`) REFERENCES `board_columns` (`id`) ON DELETE RESTRICT,
+    CONSTRAINT `fk_issues_sprint` FOREIGN KEY (`sprint_id`) REFERENCES `sprints` (`id`) ON DELETE SET NULL,
+    CONSTRAINT `fk_issues_parent` FOREIGN KEY (`parent_issue_id`) REFERENCES `issues` (`id`) ON DELETE SET NULL,
+    CONSTRAINT `fk_issues_assignee` FOREIGN KEY (`assignee_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+    CONSTRAINT `fk_issues_reporter` FOREIGN KEY (`reporter_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `issue_status_history` (
+    `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `issue_id` BIGINT UNSIGNED NOT NULL,
+    `from_column_id` BIGINT UNSIGNED NULL,
+    `to_column_id` BIGINT UNSIGNED NOT NULL,
+    `changed_by` BIGINT UNSIGNED NULL,
+    `changed_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX `idx_issue_history_issue_date` (`issue_id`, `changed_at`),
+    CONSTRAINT `fk_issue_history_issue` FOREIGN KEY (`issue_id`) REFERENCES `issues` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_issue_history_from` FOREIGN KEY (`from_column_id`) REFERENCES `board_columns` (`id`) ON DELETE SET NULL,
+    CONSTRAINT `fk_issue_history_to` FOREIGN KEY (`to_column_id`) REFERENCES `board_columns` (`id`) ON DELETE RESTRICT,
+    CONSTRAINT `fk_issue_history_user` FOREIGN KEY (`changed_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `issue_comments` (
+    `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `issue_id` BIGINT UNSIGNED NOT NULL,
+    `user_id` BIGINT UNSIGNED NULL,
+    `body` TEXT NOT NULL,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX `idx_issue_comments_issue_date` (`issue_id`, `created_at`),
+    CONSTRAINT `fk_issue_comments_issue` FOREIGN KEY (`issue_id`) REFERENCES `issues` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_issue_comments_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `boards` (`project_id`, `name`)
+SELECT p.`id`, CONCAT(p.`code`, ' - Tablero')
+FROM `projects` p
+WHERE p.`deleted_at` IS NULL
+  AND NOT EXISTS (SELECT 1 FROM `boards` b WHERE b.`project_id` = p.`id`);
+
+INSERT IGNORE INTO `board_columns` (`board_id`, `column_key`, `name`, `position`, `category`)
+SELECT b.`id`, defaults_table.`column_key`, defaults_table.`name`, defaults_table.`position`, defaults_table.`category`
+FROM `boards` b
+CROSS JOIN (
+    SELECT 'backlog' AS `column_key`, 'Pendiente' AS `name`, 1 AS `position`, 'backlog' AS `category`
+    UNION ALL SELECT 'in_progress', 'En progreso', 2, 'active'
+    UNION ALL SELECT 'review', 'En revisión', 3, 'active'
+    UNION ALL SELECT 'done', 'Finalizado', 4, 'done'
+) defaults_table;

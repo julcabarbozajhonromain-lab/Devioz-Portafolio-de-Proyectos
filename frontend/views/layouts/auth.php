@@ -12,8 +12,15 @@ use App\Core\View;
     <meta name="app-url" content="<?= rtrim(url('/'), '/') ?>">
     <title><?= e($title ?? 'Iniciar Sesión — Devioz 24') ?></title>
 
-    <!-- Favicon -->
+    <!-- Favicon & PWA Metadata -->
     <link rel="icon" type="image/png" href="<?= asset('images/devioz-icon.png') ?>">
+    <link rel="manifest" href="<?= asset('manifest.webmanifest') ?>">
+    <link rel="apple-touch-icon" sizes="192x192" href="<?= asset('images/icons/icon-192.png') ?>">
+    <meta name="theme-color" content="#0a1d56">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Devioz 24">
 
     <!-- Preload del Fondo Oficial Devioz HD -->
     <link rel="preload" href="<?= asset('images/devioz-bg-hd.webp') ?>" as="image">
@@ -476,7 +483,7 @@ use App\Core\View;
                             </h1>
 
                             <p class="auth-aside-subtitle">
-                                Gestión ágil de proyectos, evaluación de talento TI y aseguramiento métrico de calidad con asistencia de IA LABVA.
+                                Gestión de proyectos, evaluación de talento TI y seguimiento de calidad en una plataforma colaborativa.
                             </p>
 
                             <!-- Píldoras de Valor Institucional -->
@@ -492,7 +499,7 @@ use App\Core\View;
 
                             <div class="auth-feature-pill">
                                 <i class="fa-solid fa-clock text-warning fs-5"></i>
-                                <span>Workday con control biométrico y geocercas en hubs de Devioz.</span>
+                                <span>Reportes de avance vinculados a los proyectos y sus entregas.</span>
                             </div>
 
                         </div>

@@ -20,6 +20,19 @@ declare(strict_types=1);
             <!-- Galería de Temas Visuales en Cuadrícula 4 Columnas -->
             <div class="devioz-theme-grid" id="deviozThemesGrid">
 
+                <?php if (!empty($customWallpapers) && is_array($customWallpapers)): ?>
+                    <?php foreach ($customWallpapers as $wp): ?>
+                        <div class="devioz-theme-card wallpaper-custom-card"
+                             data-theme-key="<?= e($wp['key']) ?>"
+                             data-wallpaper-url="<?= e($wp['url']) ?>"
+                             title="<?= e($wp['name']) ?>"
+                             style="background-image: url('<?= e($wp['url']) ?>');">
+                            <span class="devioz-theme-badge-default"><?= !empty($wp['is_default']) ? 'Fondo del sistema' : e($wp['name']) ?></span>
+                            <span class="devioz-theme-check-icon"><i class="fa-solid fa-check"></i></span>
+                        </div>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+
                 <!-- Fila 1 -->
                 <!-- 1. Amanecer en el Prado (Meadow Tree) -->
                 <div class="devioz-theme-card"
@@ -161,14 +174,7 @@ declare(strict_types=1);
 
             <!-- Pie del Modal Oficial Devioz -->
             <div class="devioz-theme-modal-footer">
-                <!-- Checkbox Predeterminado para todos -->
-                <div class="form-check d-flex align-items-center gap-2 m-0">
-                    <input class="form-check-input" type="checkbox" id="defaultThemeAllUsers" style="cursor: pointer; width: 16px; height: 16px;">
-                    <label class="form-check-label user-select-none d-flex align-items-center gap-1.5" for="defaultThemeAllUsers" style="font-size: 0.82rem; color: #525C69; cursor: pointer;">
-                        <span>Tema predeterminado para todos los usuarios</span>
-                        <i class="fa-solid fa-lock text-info" style="font-size: 0.70rem;" title="Requiere permisos administrativos"></i>
-                    </label>
-                </div>
+                <span class="small text-secondary">Los fondos globales se gestionan desde Administración.</span>
 
                 <!-- Botones de Acción -->
                 <div class="d-flex align-items-center gap-3 ms-auto flex-wrap">

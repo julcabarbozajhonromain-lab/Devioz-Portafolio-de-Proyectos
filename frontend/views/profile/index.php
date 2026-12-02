@@ -239,9 +239,9 @@ $hasCustomAvatar = !empty($user->avatar) && str_starts_with($user->avatar, '/upl
                                     <label for="sede" class="ui-form-label">Sede Académica * <span class="text-danger fw-semibold">(Obligatorio)</span></label>
                                     <select name="sede" id="sede" class="form-select ui-form-input" required>
                                         <option value="" disabled <?= empty($user->sede) ? 'selected' : '' ?>>— Selecciona tu Sede Académica —</option>
-                                        <option value="Cercado" <?= $user->sede === 'Cercado' ? 'selected' : '' ?>>Cercado</option>
-                                        <option value="Lima Norte" <?= $user->sede === 'Lima Norte' ? 'selected' : '' ?>>Lima Norte</option>
-                                        <option value="Villa" <?= $user->sede === 'Villa' ? 'selected' : '' ?>>Villa</option>
+                                        <?php foreach (sedes() as $sedeOption): ?>
+                                            <option value="<?= e($sedeOption) ?>" <?= $user->sede === $sedeOption ? 'selected' : '' ?>><?= e($sedeOption) ?></option>
+                                        <?php endforeach; ?>
                                     </select>
                                     <div class="mt-1" style="font-size: 12px; color: #78909C;">
                                         Indica tu sede para coordinaciones de equipo y supervisión con tu líder de sede asignado.
@@ -472,6 +472,35 @@ $hasCustomAvatar = !empty($user->avatar) && str_starts_with($user->avatar, '/upl
 
                         <!-- Galería de Fondos de Pantalla Rápida -->
                         <div class="devioz-theme-grid mt-2" style="max-height: none; padding: 0.5rem 0 !important;">
+                            <?php if (!empty($customWallpapers)): ?>
+                                <?php foreach ($customWallpapers as $wp): ?>
+                                    <div
+                                        class="devioz-theme-card wallpaper-custom-card"
+                                        data-theme-key="<?= e($wp['key']) ?>"
+                                        data-wallpaper-url="<?= e($wp['url']) ?>"
+                                        title="<?= e($wp['name']) ?>"
+                                        style="background-image: url('<?= e($wp['url']) ?>');"
+                                    >
+                                        <span class="devioz-theme-badge-default"><?= !empty($wp['is_default']) ? 'Fondo del sistema' : e($wp['name']) ?></span>
+                                        <span class="devioz-theme-check-icon"><i class="fa-solid fa-check"></i></span>
+                                        <?php if ($isAdmin): ?>
+                                            <form
+                                                action="<?= url('/profile/wallpaper/delete') ?>"
+                                                method="POST"
+                                                class="wallpaper-delete-form"
+                                                onclick="event.stopPropagation();"
+                                                onsubmit="event.stopPropagation(); return confirm('¿Eliminar este fondo personalizado de la galería?');"
+                                            >
+                                                <?= csrf_field() ?>
+                                                <input type="hidden" name="wallpaper_id" value="<?= e($wp['id']) ?>">
+                                                <button type="submit" class="wallpaper-delete-btn" title="Eliminar este fondo" aria-label="Eliminar fondo <?= e($wp['name']) ?>">
+                                                    <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                                                </button>
+                                            </form>
+                                        <?php endif; ?>
+                                    </div>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
                             <!-- 1. Amanecer en el Prado -->
                             <div class="devioz-theme-card" data-theme-key="meadow" title="Amanecer en el Prado" style="background-image: url('<?= asset('images/wallpapers/meadow.webp') ?>');">
                                 <span class="devioz-theme-check-icon"><i class="fa-solid fa-check"></i></span>
@@ -515,17 +544,38 @@ $hasCustomAvatar = !empty($user->avatar) && str_starts_with($user->avatar, '/upl
                             <div class="devioz-theme-card" data-theme-key="earth" title="Tierra desde el Espacio" style="background-image: url('<?= asset('images/wallpapers/earth.webp') ?>');">
                                 <span class="devioz-theme-check-icon"><i class="fa-solid fa-check"></i></span>
                             </div>
+
+                            <?php if ($isAdmin): ?>
+                                <form id="globalWallpaperUploadForm" class="wallpaper-upload-tile" action="<?= url('/profile/wallpaper') ?>" method="POST" enctype="multipart/form-data">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="MAX_FILE_SIZE" value="<?= (int)$maxWallpaperUploadBytes ?>">
+                                    <input class="visually-hidden" id="globalWallpaperInput" name="wallpaper" type="file" accept="image/jpeg,image/png,image/webp" required>
+                                    <label class="devioz-theme-card wallpaper-add-card" for="globalWallpaperInput" title="Añadir imagen personalizada">
+                                        <span class="wallpaper-add-icon"><i class="fa-solid fa-plus"></i></span>
+                                        <span class="wallpaper-add-label">Añadir imagen</span>
+                                    </label>
+                                </form>
+                            <?php endif; ?>
                         </div>
 
                         <div class="mt-3 p-3 rounded-3 d-flex align-items-center justify-content-between flex-wrap gap-2" style="background: #F4F7F9; border: 1px solid #E0E8ED;">
                             <div class="d-flex align-items-center gap-2">
                                 <i class="fa-solid fa-circle-info text-info fs-5"></i>
-                                <span class="small text-secondary" style="font-size: 13px;">Haz clic en cualquier miniatura para aplicar el tema en vivo. También puedes subir tu propio fondo personalizado desde la galería.</span>
+                                <span class="small text-secondary" style="font-size: 13px;">Elige un fondo para aplicarlo en este navegador. Tamaño máximo de imagen: <?= e(human_size((int)$maxWallpaperUploadBytes)) ?>.</span>
                             </div>
-                            <button type="button" class="btn btn-devioz-save btn-sm px-4" data-theme-modal-trigger>
-                                <i class="fa-solid fa-images me-1"></i> Ver Todos (16 Fondos)
-                            </button>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-outline-secondary btn-sm" id="resetVisualThemeBtn"><i class="fa-solid fa-rotate-left me-1"></i>Restablecer tema predeterminado</button>
+                                <?php if ($isAdmin && !empty($globalWallpaperPath)): ?>
+                                    <form action="<?= url('/profile/wallpaper/reset') ?>" method="POST" onsubmit="return confirm('¿Quitar el fondo personalizado y volver a los fondos predeterminados?')">
+                                        <?= csrf_field() ?><button type="submit" class="btn btn-outline-danger btn-sm"><i class="fa-solid fa-trash-can me-1"></i>Quitar fondo del sistema</button>
+                                    </form>
+                                <?php endif; ?>
+                                <button type="button" class="btn btn-devioz-save btn-sm px-4" data-theme-modal-trigger><i class="fa-solid fa-images me-1"></i>Ver todos los fondos</button>
+                            </div>
                         </div>
+                        <?php if ($isAdmin && empty($wallpaperSettingsAvailable)): ?>
+                            <div class="alert alert-warning mt-3 mb-0">Para guardar fondos personalizados, aplica la migración <code>2026_11_26_system_settings_wallpaper.sql</code>.</div>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>

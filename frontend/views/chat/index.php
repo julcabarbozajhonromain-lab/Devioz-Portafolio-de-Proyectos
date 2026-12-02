@@ -14,27 +14,18 @@ declare(strict_types=1);
 $isEmptyState = ($selectedChannel === '' && $selectedContactId === 0);
 $directCount = count($contacts);
 ?>
-<style>
-    /* En el Messenger unificado ocultamos los accesos flotantes duplicados */
-    #deviozFloatingDock, #botAvatarSofiaBtn, #botPillSofiaBtn, #deviozBotWindow { display: none !important; }
-</style>
-
 <div class="devioz-messenger-wrapper" data-initial-channel="<?= e($selectedChannel) ?>" data-initial-contact="<?= (int)$selectedContactId ?>">
     <!-- Contenedor Principal (Estilo Devioz Messenger: Rail + Lista + Conversación) -->
     <div class="devioz-messenger-container has-rail">
 
         <!-- ===================================================================== -->
-        <!-- RAIL VERTICAL DE CATEGORÍAS (Devioz: All · Tasks · CoPilot · Canales) -->
+        <!-- RAIL VERTICAL DE CATEGORÍAS -->
         <!-- ===================================================================== -->
         <nav class="ui-msg-rail" aria-label="Categorías del Messenger">
             <button type="button" class="ui-rail-btn active" data-rail-filter="all" title="Todos los chats">
                 <span class="ui-rail-icon"><i class="fa-solid fa-house"></i></span>
                 <span class="ui-rail-label">Todos</span>
                 <span class="ui-rail-badge d-none" id="uiRailUnreadBadge">0</span>
-            </button>
-            <button type="button" class="ui-rail-btn" data-rail-filter="copilot" title="CoPilot LABVA AI">
-                <span class="ui-rail-icon ui-rail-icon-copilot"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
-                <span class="ui-rail-label">CoPilot</span>
             </button>
             <button type="button" class="ui-rail-btn" data-rail-filter="channels" title="Canales">
                 <span class="ui-rail-icon"><i class="fa-solid fa-bullhorn"></i></span>
@@ -77,31 +68,6 @@ $directCount = count($contacts);
 
             <!-- Listado de Conversaciones & Canales -->
             <div class="devioz-chat-list" id="deviozChatList">
-
-                <!-- 1. Canal CoPilot LABVA AI / Soporte -->
-                <div class="devioz-chat-item <?= $selectedChannel === 'copilot' ? 'active' : '' ?>"
-                     data-rail-group="copilot"
-                     data-channel-type="copilot"
-                     data-channel-id="copilot"
-                     data-channel-title="Soporte Devioz &bull; CoPilot LABVA"
-                     data-channel-subtitle="Estamos listos para responder sus preguntas técnicas.">
-                    <div class="devioz-chat-avatar position-relative">
-                        <img src="<?= asset('images/sofia-avatar.webp') ?>" alt="CoPilot" class="rounded-circle" onerror="this.src='https://ui-avatars.com/api/?name=CoPilot&background=A855F7&color=fff';">
-                        <span class="copilot-sparkle-dot"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
-                    </div>
-                    <div class="devioz-chat-info">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="chat-title d-flex align-items-center gap-1">
-                                <span class="badge-devioz-bot">24</span>
-                                <strong>Soporte Devioz</strong>
-                            </span>
-                            <span class="chat-time text-muted">Hoy</span>
-                        </div>
-                        <div class="chat-snippet text-truncate">
-                            ¡Hola! Soy su asistente de Devioz 24. Puedo ofrecerle ayuda para...
-                        </div>
-                    </div>
-                </div>
 
                 <!-- 2. Canal Noticias de la Compañía -->
                 <div class="devioz-chat-item <?= $selectedChannel === 'news' ? 'active' : '' ?>"
@@ -169,6 +135,43 @@ $directCount = count($contacts);
                     </div>
                 </div>
 
+                <!-- Separador de Canales de Equipo (Estilo Microsoft Teams) -->
+                <div class="devioz-chat-category-header" data-rail-group-header="channels">
+                    <span>CANALES DE EQUIPO</span>
+                    <button type="button" class="btn btn-xs btn-teams-add-channel" id="openCreateChannelBtn" title="Crear nuevo canal público o privado">
+                        <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Canal
+                    </button>
+                </div>
+                <div id="deviozCustomChannelsList">
+                    <?php if (!empty($customChannels)): ?>
+                        <?php foreach ($customChannels as $ch): ?>
+                            <div class="devioz-chat-item"
+                                 data-rail-group="channels"
+                                 data-channel-type="custom_channel"
+                                 data-custom-channel-id="<?= (int)$ch['id'] ?>"
+                                 data-channel-title="<?= e($ch['name']) ?>"
+                                 data-channel-subtitle="<?= ($ch['visibility'] === 'private' ? 'Canal privado' : 'Canal estándar') . (!empty($ch['description']) ? ' • ' . e($ch['description']) : '') ?>">
+                                <div class="devioz-chat-avatar">
+                                    <div class="channel-icon-box <?= $ch['visibility'] === 'private' ? 'bg-amber-box' : 'bg-indigo-box' ?>">
+                                        <i class="fa-solid <?= $ch['visibility'] === 'private' ? 'fa-lock' : 'fa-hashtag' ?>"></i>
+                                    </div>
+                                </div>
+                                <div class="devioz-chat-info">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="chat-title text-truncate"><strong><?= e($ch['name']) ?></strong></span>
+                                        <span class="badge bg-light text-secondary border" style="font-size: 0.6rem;">
+                                            <?= $ch['visibility'] === 'private' ? 'Privado' : 'Público' ?>
+                                        </span>
+                                    </div>
+                                    <div class="chat-snippet text-truncate">
+                                        <?= e($ch['description'] ?: 'Canal colaborativo de equipo') ?>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </div>
+
                 <!-- Separador de Equipo Técnico -->
                 <div class="devioz-chat-category-header">
                     <span>EQUIPO TÉCNICO & DIRECTO</span>
@@ -217,16 +220,12 @@ $directCount = count($contacts);
                     <div class="ui-empty-card ui-empty-card-front">
                         <span></span><span></span><span></span>
                     </div>
-                    <div class="ui-empty-bubble ui-empty-bubble-copilot"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
                     <div class="ui-empty-bubble ui-empty-bubble-chat"><i class="fa-solid fa-comments"></i></div>
                     <div class="ui-empty-bubble ui-empty-bubble-video"><i class="fa-solid fa-video"></i></div>
                 </div>
                 <h5 class="ui-empty-title">Seleccione un chat para empezar a comunicarse</h5>
                 <div class="ui-empty-or">o</div>
                 <div class="d-flex flex-wrap justify-content-center gap-2">
-                    <button type="button" class="ui-empty-btn" data-open-channel="copilot">
-                        <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Preguntar a CoPilot
-                    </button>
                     <button type="button" class="ui-empty-btn" id="uiEmptyNewChatBtn">
                         <i class="fa-regular fa-pen-to-square me-1"></i> Nuevo chat
                     </button>
@@ -235,25 +234,37 @@ $directCount = count($contacts);
 
             <!-- Cabecera de la Conversación Activa -->
             <header class="devioz-chat-header" id="activeChatHeader">
-                <div class="d-flex align-items-center gap-3 min-w-0">
+                <div class="d-flex align-items-center gap-2 gap-md-3 min-w-0">
+                    <button type="button" class="btn-icon-devioz d-md-none flex-shrink-0" id="chatMobileBackBtn" title="Volver a la lista de chats" aria-label="Volver a la lista de chats">
+                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                    </button>
                     <div class="active-chat-avatar" id="activeChatAvatarBox">
-                        <img src="<?= asset('images/sofia-avatar.webp') ?>" alt="Avatar" class="rounded-circle" id="activeChatAvatarImg" onerror="this.src='https://ui-avatars.com/api/?name=CoPilot&background=A855F7&color=fff';">
+                        <img src="<?= asset('images/devioz-icon.png') ?>" alt="Avatar" class="rounded-circle" id="activeChatAvatarImg">
                     </div>
                     <div class="min-w-0">
                         <div class="d-flex align-items-center gap-2">
                             <span class="badge-devioz-bot d-none" id="activeChatBotBadge">24</span>
                             <h6 class="fw-bold mb-0 text-dark text-truncate" id="activeChatTitle" style="font-size: 1rem;">
-                                Soporte Devioz &bull; CoPilot LABVA
+                                Messenger Devioz
                             </h6>
                         </div>
-                        <div class="text-secondary small text-truncate" id="activeChatSubtitle" style="font-size: 0.75rem;">
-                            Estamos listos para responder sus preguntas técnicas.
+                        <div class="text-secondary small text-truncate d-none" id="activeChatSubtitle" style="font-size: 0.75rem;">
                         </div>
                     </div>
                 </div>
 
-                <!-- Acciones Rápidas del Header (Video llamada Meet, Búsqueda, etc.) -->
+                <!-- Acciones Rápidas del Header (Pestañas Teams, Videollamada Meet, Búsqueda) -->
                 <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                    <!-- Sub-pestañas estilo Microsoft Teams: Chat | Archivos -->
+                    <div class="teams-thread-tabs d-none" id="teamsThreadTabs" role="tablist">
+                        <button type="button" class="teams-thread-tab active" data-thread-tab="messages" role="tab" aria-selected="true">
+                            <i class="fa-regular fa-comments me-1" aria-hidden="true"></i>Chat
+                        </button>
+                        <button type="button" class="teams-thread-tab" data-thread-tab="files" role="tab" aria-selected="false">
+                            <i class="fa-regular fa-folder-open me-1" aria-hidden="true"></i>Archivos
+                            <span class="badge bg-secondary-subtle text-dark ms-1" id="teamsFilesCountBadge">0</span>
+                        </button>
+                    </div>
                     <!-- Botón Videollamada HD Devioz Meet -->
                     <button type="button" class="btn btn-sm btn-devioz-videocall d-flex align-items-center gap-2" id="chatHeaderVideocallBtn" title="Iniciar Videollamada HD Devioz Meet">
                         <i class="fa-solid fa-video"></i>
@@ -268,73 +279,28 @@ $directCount = count($contacts);
                 </div>
             </header>
 
+            <!-- Barra de Búsqueda en la Conversación (Estilo Teams) -->
+            <div class="teams-thread-search-bar d-none" id="chatThreadSearchBar">
+                <i class="fa-solid fa-magnifying-glass text-secondary" aria-hidden="true"></i>
+                <input type="text" id="chatThreadSearchInput" class="form-control form-control-sm border-0 bg-transparent shadow-none" placeholder="Buscar mensajes, menciones o archivos en esta conversación…">
+                <span class="small text-secondary font-monospace flex-shrink-0" id="chatThreadSearchCount"></span>
+                <button type="button" class="btn btn-sm btn-ghost text-secondary p-1" id="chatThreadSearchClose" aria-label="Cerrar búsqueda">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <!-- Banner de Mensajes Fijados (Pin estilo Teams) -->
+            <div class="teams-pinned-banner d-none" id="chatPinnedBanner" role="button" tabindex="0" title="Ir al mensaje fijado">
+                <i class="fa-solid fa-thumbtack text-success" aria-hidden="true"></i>
+                <div class="min-w-0 flex-grow-1">
+                    <span class="fw-bold small text-dark me-1" id="chatPinnedLabel">Fijado:</span>
+                    <span class="small text-secondary text-truncate d-inline-block align-bottom" id="chatPinnedPreview" style="max-width: 75%;"></span>
+                </div>
+                <span class="badge bg-success-subtle text-success" id="chatPinnedCountBadge">1</span>
+            </div>
+
             <!-- Área de Mensajes Desplazable -->
             <div class="devioz-chat-stream" id="deviozChatStream">
-
-                <!-- VISTA 1: CoPilot LABVA AI / Soporte Devioz (Por Defecto) -->
-                <div class="chat-view-container <?= ($selectedChannel === 'copilot' && $selectedContactId === 0) ? '' : 'd-none' ?>" id="viewCopilot">
-                    <div class="chat-date-divider">
-                        <span>ayer</span>
-                    </div>
-
-                    <!-- Mensaje de Bienvenida del Asistente -->
-                    <div class="devioz-msg-bubble incoming">
-                        <div class="msg-avatar">
-                            <img src="<?= asset('images/sofia-avatar.webp') ?>" alt="CoPilot" class="rounded-circle" onerror="this.src='https://ui-avatars.com/api/?name=CoPilot&background=A855F7&color=fff';">
-                        </div>
-                        <div class="msg-content">
-                            <div class="msg-author d-flex align-items-center gap-2">
-                                <span class="badge-devioz-bot">24</span>
-                                <strong>Soporte de Devioz &bull; CoPilot</strong>
-                            </div>
-                            <div class="msg-body">
-                                <p class="mb-2">¡Hola! Soy el asistente de <strong>Devioz 24</strong>.</p>
-                                <p class="mb-2">Puedo ofrecerle ayuda técnica para:</p>
-                                <ul class="mb-3 ps-3">
-                                    <li>Auditar estándares de calidad de software <strong>ISO/IEC 25010</strong></li>
-                                    <li>Verificar cumplimiento de seguridad <strong>OWASP Top 10</strong></li>
-                                    <li>Inspeccionar Quality Gate y métricas <strong>SonarQube</strong></li>
-                                    <li>Generar el <strong>Dossier Oficial de Certificación</strong> en PDF</li>
-                                    <li>¡O responder consultas de arquitectura y base de datos cuando lo necesite!</li>
-                                </ul>
-                                <p class="mb-2">Pregunte con confianza, estoy en línea 24/7, u obtenga más información con los accesos directos:</p>
-
-                                <!-- Chips Rápidos de CoPilot -->
-                                <div class="d-flex flex-wrap gap-2 mb-3">
-                                    <button type="button" class="copilot-chip-btn" data-copilot-prompt="Realiza una auditoría de calidad de software bajo la norma ISO/IEC 25010 para este sistema.">
-                                        <i class="fa-solid fa-chart-radar text-info me-1"></i> Análisis ISO 25010
-                                    </button>
-                                    <button type="button" class="copilot-chip-btn" data-copilot-prompt="Evalúa los riesgos de seguridad y controles según OWASP Top 10 en los módulos del proyecto.">
-                                        <i class="fa-solid fa-shield-halved text-warning me-1"></i> Auditoría OWASP
-                                    </button>
-                                    <button type="button" class="copilot-chip-btn" data-copilot-prompt="Genera el reporte de SonarQube con deuda técnica y estado de Quality Gate.">
-                                        <i class="fa-solid fa-code text-success me-1"></i> Quality Gate
-                                    </button>
-                                    <button type="button" class="copilot-chip-btn" data-copilot-prompt="Prepara el resumen ejecutivo del dossier de certificación técnica.">
-                                        <i class="fa-solid fa-file-contract text-primary me-1"></i> Dossier PDF
-                                    </button>
-                                </div>
-
-                                <!-- Tarjeta de Enlace Devioz AI Assistant -->
-                                <div class="devioz-link-attachment-card">
-                                    <div class="attachment-border-line"></div>
-                                    <div class="attachment-body">
-                                        <div class="fw-bold text-dark small mb-1">Asistente de IA en los chats corporativos</div>
-                                        <div class="text-secondary small">
-                                            En los chats de Devioz 24 cuentas con un copiloto de ingeniería de software diseñado para acelerar tus revisiones de código y dictámenes de QA.
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="msg-footer text-end">
-                                <span class="msg-time">16:27</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Mensajes dinámicos generados por el usuario con CoPilot -->
-                    <div id="copilotDynamicMessages"></div>
-                </div>
 
                 <!-- VISTA 2: Notas Personales -->
                 <div class="chat-view-container <?= $selectedChannel === 'notes' ? '' : 'd-none' ?>" id="viewNotes">
@@ -461,7 +427,7 @@ $directCount = count($contacts);
                     </div>
                 </div>
 
-                <!-- VISTA 5: Conversación Directa 1 a 1 con Usuario -->
+                <!-- VISTA 5: Conversación Directa 1 a 1 o Canal de Equipo -->
                 <div class="chat-view-container <?= $selectedContactId > 0 ? '' : 'd-none' ?>" id="viewDirect">
                     <div class="chat-date-divider">
                         <span id="directChatDateLabel">hoy</span>
@@ -471,6 +437,19 @@ $directCount = count($contacts);
                         <div class="text-center py-4 text-muted small" id="directLoadingIndicator">
                             <i class="fa-solid fa-spinner fa-spin me-2"></i> Cargando conversación segura...
                         </div>
+                    </div>
+                </div>
+
+                <!-- VISTA 6: Pestaña de Archivos Compartidos (Estilo Teams) -->
+                <div class="chat-view-container d-none" id="viewSharedFiles">
+                    <div class="p-3">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h6 class="fw-bold text-dark mb-0"><i class="fa-regular fa-folder-open text-success me-2"></i>Archivos compartidos</h6>
+                                <small class="text-secondary">Documentos, imágenes y audios enviados en esta conversación o canal.</small>
+                            </div>
+                        </div>
+                        <div id="sharedFilesList" class="teams-files-grid"></div>
                     </div>
                 </div>
 
@@ -674,40 +653,44 @@ $directCount = count($contacts);
                                 <div class="sticker-card" data-sticker="✨ MAGIA PURA" data-sticker-icon="✨" data-sticker-color="#F59E0B">
                                     <div class="sticker-emoji">✨</div>
                                     <div class="sticker-title">Pura Magia</div>
-                                    <span class="sticker-tag">CoPilot</span>
+                                    <span class="sticker-tag">Creatividad</span>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 4. POPOVER DE PLANTILLAS Y COMANDOS RÁPIDOS -->
-                <div id="deviozTemplatesPopover" class="devioz-templates-popover shadow-lg border d-none">
-                    <div class="templates-header p-2 border-bottom bg-light d-flex justify-content-between align-items-center">
-                        <span class="fw-bold small text-dark"><i class="fa-solid fa-table-cells-large text-primary me-1"></i> Plantillas Rápidas</span>
-                        <button type="button" class="btn-close btn-close-sm" id="closeTemplatesBtn" aria-label="Cerrar"></button>
+                <!-- Banner de Respuesta (Reply) o Edición activa -->
+                <div id="chatReplyBanner" class="teams-context-banner d-none mb-2">
+                    <div class="teams-context-bar"></div>
+                    <div class="min-w-0 flex-grow-1">
+                        <div class="fw-bold small text-success" id="chatReplyAuthor">Respondiendo a</div>
+                        <div class="small text-secondary text-truncate" id="chatReplySnippet"></div>
                     </div>
-                    <div class="templates-body p-2 list-group list-group-flush" style="max-height: 260px; overflow-y: auto;">
-                        <button type="button" class="list-group-item list-group-item-action py-2 px-2 small quick-template-item" data-template="🚀 Hola, acabo de subir una nueva versión del hito. Por favor revisa y emite el dictamen de calidad.">
-                            <div class="fw-semibold text-dark">🚀 Entrega de Hito para QA</div>
-                            <div class="text-secondary" style="font-size: 0.70rem;">Notificar sobre entrega lista para revisión técnica</div>
-                        </button>
-                        <button type="button" class="list-group-item list-group-item-action py-2 px-2 small quick-template-item" data-template="✅ Confirmado, he corregido las observaciones de seguridad OWASP y deuda técnica en el código.">
-                            <div class="fw-semibold text-dark">✅ Corrección de Observaciones</div>
-                            <div class="text-secondary" style="font-size: 0.70rem;">Confirmar solución a deuda o hallazgos QA</div>
-                        </button>
-                        <button type="button" class="list-group-item list-group-item-action py-2 px-2 small quick-template-item" data-template="📞 Hola, ¿podemos coordinar una breve reunión técnica por Devioz Meet para despejar dudas?">
-                            <div class="fw-semibold text-dark">📞 Coordinar Reunión Meet</div>
-                            <div class="text-secondary" style="font-size: 0.70rem;">Solicitar sincronización 1 a 1 por videollamada</div>
-                        </button>
-                        <button type="button" class="list-group-item list-group-item-action py-2 px-2 small quick-template-item" data-template="⚠️ Tengo un bloqueo con el entorno de base de datos / servidor y necesito asistencia técnica.">
-                            <div class="fw-semibold text-dark">⚠️ Reporte de Bloqueo</div>
-                            <div class="text-secondary" style="font-size: 0.70rem;">Solicitar apoyo inmediato por bloqueo técnico</div>
-                        </button>
-                        <button type="button" class="list-group-item list-group-item-action py-2 px-2 small quick-template-item" data-template="👍 Entendido perfectamente. Procedo con la implementación según las pautas acordadas.">
-                            <div class="fw-semibold text-dark">👍 Confirmar Instrucciones</div>
-                            <div class="text-secondary" style="font-size: 0.70rem;">Respuesta rápida de conformidad y avance</div>
-                        </button>
+                    <button type="button" class="btn btn-sm btn-ghost text-secondary p-1" id="chatCancelContextBtn" aria-label="Cancelar">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Banner de Mensaje Programado activo -->
+                <div id="chatScheduleActiveBanner" class="teams-schedule-banner d-none mb-2">
+                    <i class="fa-regular fa-clock text-primary" aria-hidden="true"></i>
+                    <span class="small fw-semibold text-dark" id="chatScheduleLabel">Programado para:</span>
+                    <button type="button" class="btn btn-sm btn-ghost text-danger ms-auto p-0 px-1" id="chatClearScheduleBtn" title="Quitar programación">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Popover de Autocompletado de Menciones @usuario -->
+                <div id="chatMentionPopover" class="teams-mention-popover shadow-lg border d-none"></div>
+
+                <!-- Popover de Programación de Mensaje -->
+                <div id="chatSchedulePopover" class="teams-schedule-popover shadow-lg border d-none">
+                    <div class="fw-bold small text-dark mb-2"><i class="fa-regular fa-clock text-primary me-1"></i> Programar envío</div>
+                    <input type="datetime-local" id="chatScheduleDateTime" class="form-control form-control-sm mb-2">
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-sm btn-light" id="chatScheduleCancelBtn">Cancelar</button>
+                        <button type="button" class="btn btn-sm btn-brand" id="chatScheduleApplyBtn">Aplicar</button>
                     </div>
                 </div>
 
@@ -722,19 +705,22 @@ $directCount = count($contacts);
                     <div class="composer-input-wrapper flex-grow-1">
                         <textarea id="deviozMessageInput"
                                   rows="1"
-                                  placeholder="Escriba un mensaje, nota o mención..."
+                                  placeholder="Escriba un mensaje, @mención, **negrita** o `código`..."
                                   autocomplete="off"></textarea>
                     </div>
 
-                    <!-- Botones de Acción Derecha: Grid, Emojis, Micrófono y Enviar -->
+                    <!-- Botones de Acción Derecha: Aprobación, Programar, Plantillas, Emojis, Micrófono y Enviar -->
                     <div class="composer-actions-right d-flex align-items-center gap-1">
-                        <button type="button" class="composer-icon-btn d-none d-md-flex" title="Plantillas Rápidas y Comandos" id="composerTemplatesBtn">
-                            <i class="fa-solid fa-table-cells-large"></i>
+                        <button type="button" class="composer-icon-btn d-none d-sm-flex" title="Enviar solicitud de Aprobación (Approvals)" id="composerApprovalBtn">
+                            <i class="fa-solid fa-file-signature"></i>
+                        </button>
+                        <button type="button" class="composer-icon-btn d-none d-sm-flex" title="Programar envío del mensaje" id="composerScheduleBtn">
+                            <i class="fa-regular fa-clock"></i>
                         </button>
                         <button type="button" class="composer-icon-btn" title="Insertar Emojis y Stickers" id="composerEmojiBtn">
                             <i class="fa-regular fa-face-smile"></i>
                         </button>
-                        <button type="button" class="composer-icon-btn d-flex" title="Grabar nota de voz (Estilo TikTok / WhatsApp)" id="composerMicBtn">
+                        <button type="button" class="composer-icon-btn d-flex" title="Grabar nota de voz" id="composerMicBtn">
                             <i class="fa-solid fa-microphone"></i>
                         </button>
                         <button type="submit" class="composer-send-btn" id="composerSendBtn" title="Enviar mensaje (Enter)">
@@ -779,4 +765,155 @@ $directCount = count($contacts);
         </div>
     </div>
 </div>
+
+<!-- Modal Crear Canal de Equipo (Estilo Microsoft Teams) -->
+<div class="modal fade" id="createChannelModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow border-0" style="border-radius: 12px; overflow: hidden;">
+            <div class="modal-header bg-light border-bottom py-3">
+                <h6 class="modal-title fw-bold text-dark d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-hashtag text-success"></i>
+                    <span>Crear Canal de Equipo</span>
+                </h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <form id="createChannelForm">
+                <div class="modal-body p-3">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-dark" for="newChannelName">Nombre del canal *</label>
+                        <input type="text" id="newChannelName" class="form-control form-control-sm" placeholder="Ej. Arquitectura Cloud, QA Sprint 4" required maxlength="80">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-dark" for="newChannelDesc">Descripción</label>
+                        <input type="text" id="newChannelDesc" class="form-control form-control-sm" placeholder="Objetivo o alcance del canal (opcional)" maxlength="255">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-dark" for="newChannelVisibility">Privacidad</label>
+                        <select id="newChannelVisibility" class="form-select form-select-sm">
+                            <option value="public">Estándar (visible para todo el equipo)</option>
+                            <option value="private">Privado (solo miembros seleccionados)</option>
+                        </select>
+                    </div>
+                    <div class="mb-2 d-none" id="newChannelMembersBox">
+                        <label class="form-label small fw-bold text-dark">Miembros del canal privado</label>
+                        <div class="border rounded p-2" style="max-height: 160px; overflow-y: auto;">
+                            <?php foreach ($contacts as $c): ?>
+                                <label class="d-flex align-items-center gap-2 py-1 small text-dark" style="cursor: pointer;">
+                                    <input type="checkbox" class="form-check-input mt-0 new-channel-member-cb" value="<?= (int)$c->id ?>">
+                                    <span><?= e($c->name) ?></span>
+                                    <span class="text-secondary ms-auto" style="font-size: 0.68rem;"><?= e($c->sede ?: 'Central') ?></span>
+                                </label>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light py-2">
+                    <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-sm btn-brand px-3" id="createChannelSubmitBtn">Crear Canal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Solicitud de Aprobación Rápida (Approvals estilo Teams) -->
+<div class="modal fade" id="chatApprovalModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow border-0" style="border-radius: 12px; overflow: hidden;">
+            <div class="modal-header bg-light border-bottom py-3">
+                <h6 class="modal-title fw-bold text-dark d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-file-signature text-primary"></i>
+                    <span>Nueva Solicitud de Aprobación</span>
+                </h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <form id="chatApprovalForm">
+                <div class="modal-body p-3">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-dark" for="approvalTitleInput">Título de la solicitud *</label>
+                        <input type="text" id="approvalTitleInput" class="form-control form-control-sm" placeholder="Ej. Despliegue a Producción v2.4" required maxlength="200">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold text-dark" for="approvalDetailsInput">Detalles / Justificación</label>
+                        <textarea id="approvalDetailsInput" rows="3" class="form-control form-control-sm" placeholder="Describe qué requiere aprobación del equipo o supervisor…"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light py-2">
+                    <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-sm btn-brand px-3">Enviar Aprobación</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Integrado de Videollamada Jitsi Meet (Dentro del Sistema) -->
+<div class="modal fade" id="deviozMeetModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl devioz-meet-dialog">
+        <div class="modal-content border-0 shadow-lg overflow-hidden" style="border-radius: 14px;">
+            <div class="modal-header bg-white border-bottom py-2 px-3 d-flex align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-1">
+                        <i class="fa-solid fa-video me-1"></i>Devioz Meet
+                    </span>
+                    <h6 class="modal-title fw-bold text-dark text-truncate mb-0" id="deviozMeetModalTitle" style="font-size: 0.92rem;">
+                        Reunión Técnica en Vivo
+                    </h6>
+                </div>
+                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                    <a href="#" target="_blank" rel="noopener noreferrer" id="deviozMeetExternalLink" class="btn btn-sm btn-light border text-dark d-none d-sm-inline-flex align-items-center gap-1" title="Abrir sala en pestaña externa si el navegador restringe cámara/micrófono">
+                        <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.72rem;"></i>
+                        <span class="small">Pestaña nueva</span>
+                    </a>
+                    <button type="button" class="btn btn-sm btn-danger d-inline-flex align-items-center gap-1 px-3" data-bs-dismiss="modal" id="deviozMeetHangupBtn">
+                        <i class="fa-solid fa-phone-slash"></i>
+                        <span>Salir</span>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-body p-0 bg-dark position-relative devioz-meet-body">
+                <iframe
+                    id="deviozMeetIframe"
+                    src="about:blank"
+                    title="Videollamada Devioz Meet"
+                    allow="camera; microphone; fullscreen; display-capture; autoplay; clipboard-write"
+                    allowfullscreen
+                    class="devioz-meet-iframe"
+                ></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Visor Interno de PDF (Sin descargar automáticamente) -->
+<div class="modal fade" id="deviozPdfViewerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl devioz-pdf-dialog">
+        <div class="modal-content border-0 shadow-lg overflow-hidden" style="border-radius: 14px;">
+            <div class="modal-header bg-white border-bottom py-2 px-3 d-flex align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                    <i class="fa-solid fa-file-pdf text-danger fs-5" aria-hidden="true"></i>
+                    <h6 class="modal-title fw-bold text-dark text-truncate mb-0" id="deviozPdfModalTitle" style="font-size: 0.92rem;">
+                        Documento PDF
+                    </h6>
+                </div>
+                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                    <a href="#" download id="deviozPdfDownloadBtn" class="btn btn-sm btn-light border text-dark d-inline-flex align-items-center gap-1" title="Descargar PDF">
+                        <i class="fa-solid fa-download" style="font-size: 0.75rem;"></i>
+                        <span class="d-none d-sm-inline small">Descargar</span>
+                    </a>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar visor"></button>
+                </div>
+            </div>
+            <div class="modal-body p-0 bg-light devioz-pdf-body">
+                <iframe
+                    id="deviozPdfIframe"
+                    src="about:blank"
+                    title="Visor interno de PDF"
+                    class="devioz-pdf-iframe"
+                ></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+
 

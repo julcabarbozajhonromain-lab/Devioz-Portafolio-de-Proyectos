@@ -9,9 +9,15 @@ declare(strict_types=1);
 /** @var string $status */
 /** @var array $stats */
 /** @var bool $isAdmin */
+/** @var bool $availableOnly */
 
 $status = $status ?? 'active';
+$availableOnly = $availableOnly ?? false;
 ?>
+
+<?php if ($availableOnly): ?>
+    <div class="alert alert-info d-flex align-items-center gap-2 mb-3"><i class="fa-solid fa-circle-info"></i><span>Mostrando los <?= count($members) ?> desarrolladores disponibles para recibir una asignación.</span><a class="ms-auto alert-link" href="<?= url('/team') ?>">Ver todo el equipo</a></div>
+<?php endif; ?>
 
 <!-- Header del Directorio de Talento -->
 <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
@@ -90,16 +96,16 @@ $status = $status ?? 'active';
     <form action="<?= url('/team') ?>" method="GET" class="row g-2 align-items-center">
         <div class="col-md-4">
             <div class="position-relative">
-                <input type="text" name="q" value="<?= e($search) ?>" class="form-control form-control-custom w-100 ps-4" placeholder="Buscar por nombre, correo o especialidad...">
-                <i class="fa-solid fa-magnifying-glass position-absolute top-50 start-0 translate-middle-y ms-2 text-muted" style="font-size: 0.85rem;"></i>
+                <i class="fa-solid fa-magnifying-glass position-absolute top-50 translate-middle-y text-muted" style="left: 0.85rem; font-size: 0.85rem; pointer-events: none;" aria-hidden="true"></i>
+                <input type="text" name="q" value="<?= e($search) ?>" class="form-control form-control-custom w-100" style="padding-left: 2.35rem !important;" placeholder="Buscar por nombre, correo o especialidad...">
             </div>
         </div>
         <div class="col-md-2 col-6">
             <select name="sede" class="form-select form-select-custom w-100">
                 <option value="">Todas las Sedes</option>
-                <option value="Cercado" <?= $sede === 'Cercado' ? 'selected' : '' ?>>Cercado</option>
-                <option value="Lima Norte" <?= $sede === 'Lima Norte' ? 'selected' : '' ?>>Lima Norte</option>
-                <option value="Villa" <?= $sede === 'Villa' ? 'selected' : '' ?>>Villa</option>
+                <?php foreach (sedes() as $sedeOption): ?>
+                    <option value="<?= e($sedeOption) ?>" <?= $sede === $sedeOption ? 'selected' : '' ?>><?= e($sedeOption) ?></option>
+                <?php endforeach; ?>
             </select>
         </div>
         <div class="col-md-3 col-6">
@@ -329,9 +335,9 @@ $status = $status ?? 'active';
                             <div class="col-md-6">
                                 <label for="createSede" class="form-label-custom">Sede Asignada <span class="text-danger">*</span></label>
                                 <select name="sede" id="createSede" class="form-select form-select-custom w-100" required>
-                                    <option value="Cercado" selected>Cercado</option>
-                                    <option value="Lima Norte">Lima Norte</option>
-                                    <option value="Villa">Villa</option>
+                                    <?php foreach (sedes() as $sedeOption): ?>
+                                        <option value="<?= e($sedeOption) ?>" <?= $sedeOption === 'Cercado' ? 'selected' : '' ?>><?= e($sedeOption) ?></option>
+                                    <?php endforeach; ?>
                                 </select>
                             </div>
 
@@ -422,9 +428,9 @@ $status = $status ?? 'active';
                             <div class="col-md-6">
                                 <label for="editSede" class="form-label-custom">Sede Asignada <span class="text-danger">*</span></label>
                                 <select name="sede" id="editSede" class="form-select form-select-custom w-100" required>
-                                    <option value="Cercado">Cercado</option>
-                                    <option value="Lima Norte">Lima Norte</option>
-                                    <option value="Villa">Villa</option>
+                                    <?php foreach (sedes() as $sedeOption): ?>
+                                        <option value="<?= e($sedeOption) ?>"><?= e($sedeOption) ?></option>
+                                    <?php endforeach; ?>
                                 </select>
                             </div>
 

@@ -1,0 +1,202 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+3 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+4 0 obj
+<< /Length 8890 >>
+stream
+0.039 0.114 0.337 rg
+44 738 507 68 re f
+0.063 0.725 0.506 rg
+44 735 507 3 re f
+BT /F2 8.5 Tf 0.655 0.953 0.816 rg 58 786 Td (DEVIOZ 24  |  MANUAL OPERATIVO DE ADMINISTRACION) Tj ET
+BT /F2 15 Tf 1.000 1.000 1.000 rg 58 766 Td (Guia End-to-End: Administracion de Usuarios y Credenciales) Tj ET
+BT /F1 9 Tf 0.859 0.918 0.996 rg 58 749 Td (Arranque limpio de produccion \(7 cuentas base\), flujo paso a paso y mejoras recomendadas) Tj ET
+BT /F2 13 Tf 0.039 0.114 0.337 rg 44 706 Td (1. Credenciales Iniciales de Produccion \(Sistema en Blanco\)) Tj ET
+0.063 0.725 0.506 rg
+44 701 507 1.8 re f
+BT /F1 9.5 Tf 0.216 0.255 0.318 rg 44 686 Td (El script database/reset_produccion_7_usuarios.sql limpia todas las tablas operativas de) Tj ET
+BT /F1 9.5 Tf 0.216 0.255 0.318 rg 44 672.5 Td (prueba \(proyectos, chats, entregas, evaluaciones, TechFeed\) e inserta unicamente 7 cuentas) Tj ET
+BT /F1 9.5 Tf 0.216 0.255 0.318 rg 44 659 Td (con claves cifradas en bcrypt:) Tj ET
+0.039 0.114 0.337 rg
+44 637.5 507 18 re f
+BT /F2 8.5 Tf 1.000 1.000 1.000 rg 47 642.5 Td (ID) Tj ET
+BT /F2 8.5 Tf 1.000 1.000 1.000 rg 71 642.5 Td (Nombre) Tj ET
+BT /F2 8.5 Tf 1.000 1.000 1.000 rg 181 642.5 Td (Rol) Tj ET
+BT /F2 8.5 Tf 1.000 1.000 1.000 rg 255 642.5 Td (Sede) Tj ET
+BT /F2 8.5 Tf 1.000 1.000 1.000 rg 329 642.5 Td (Correo) Tj ET
+BT /F2 8.5 Tf 1.000 1.000 1.000 rg 447 642.5 Td (Clave Inicial) Tj ET
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 47 624.5 Td (1) Tj ET
+BT /F2 8.3 Tf 0.067 0.094 0.153 rg 71 624.5 Td (Super Admin Devioz) Tj ET
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 181 624.5 Td (admin) Tj ET
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 255 624.5 Td (Cercado) Tj ET
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 329 624.5 Td (superadmin@devioz.io) Tj ET
+BT /F2 8.3 Tf 0.067 0.094 0.153 rg 447 624.5 Td (DeviozAdmin2026!) Tj ET
+0.886 0.910 0.941 rg
+44 619.5 507 0.5 re f
+0.973 0.980 0.988 rg
+44 602.5 507 17 re f
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 47 607.5 Td (2) Tj ET
+BT /F2 8.3 Tf 0.067 0.094 0.153 rg 71 607.5 Td (Lider Tecnico 1) Tj ET
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 181 607.5 Td (lider) Tj ET
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 255 607.5 Td (Cercado) Tj ET
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 329 607.5 Td (lider1@devioz.io) Tj ET
+BT /F2 8.3 Tf 0.067 0.094 0.153 rg 447 607.5 Td (DeviozLider1!) Tj ET
+0.886 0.910 0.941 rg
+44 602.5 507 0.5 re f
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 47 590.5 Td (3) Tj ET
+BT /F2 8.3 Tf 0.067 0.094 0.153 rg 71 590.5 Td (Lider Tecnico 2) Tj ET
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 181 590.5 Td (lider) Tj ET
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 255 590.5 Td (Cercado) Tj ET
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 329 590.5 Td (lider2@devioz.io) Tj ET
+BT /F2 8.3 Tf 0.067 0.094 0.153 rg 447 590.5 Td (DeviozLider2!) Tj ET
+0.886 0.910 0.941 rg
+44 585.5 507 0.5 re f
+0.973 0.980 0.988 rg
+44 568.5 507 17 re f
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 47 573.5 Td (4) Tj ET
+BT /F2 8.3 Tf 0.067 0.094 0.153 rg 71 573.5 Td (Lider Tecnico 3) Tj ET
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 181 573.5 Td (lider) Tj ET
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 255 573.5 Td (Cercado) Tj ET
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 329 573.5 Td (lider3@devioz.io) Tj ET
+BT /F2 8.3 Tf 0.067 0.094 0.153 rg 447 573.5 Td (DeviozLider3!) Tj ET
+0.886 0.910 0.941 rg
+44 568.5 507 0.5 re f
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 47 556.5 Td (5) Tj ET
+BT /F2 8.3 Tf 0.067 0.094 0.153 rg 71 556.5 Td (Lider Tecnico 4) Tj ET
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 181 556.5 Td (lider) Tj ET
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 255 556.5 Td (Villa Maria) Tj ET
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 329 556.5 Td (lider4@devioz.io) Tj ET
+BT /F2 8.3 Tf 0.067 0.094 0.153 rg 447 556.5 Td (DeviozLider4!) Tj ET
+0.886 0.910 0.941 rg
+44 551.5 507 0.5 re f
+0.973 0.980 0.988 rg
+44 534.5 507 17 re f
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 47 539.5 Td (6) Tj ET
+BT /F2 8.3 Tf 0.067 0.094 0.153 rg 71 539.5 Td (Lider Tecnico 5) Tj ET
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 181 539.5 Td (lider) Tj ET
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 255 539.5 Td (Villa Maria) Tj ET
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 329 539.5 Td (lider5@devioz.io) Tj ET
+BT /F2 8.3 Tf 0.067 0.094 0.153 rg 447 539.5 Td (DeviozLider5!) Tj ET
+0.886 0.910 0.941 rg
+44 534.5 507 0.5 re f
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 47 522.5 Td (7) Tj ET
+BT /F2 8.3 Tf 0.067 0.094 0.153 rg 71 522.5 Td (Jhon Julca) Tj ET
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 181 522.5 Td (developer) Tj ET
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 255 522.5 Td (Cercado) Tj ET
+BT /F1 8.3 Tf 0.067 0.094 0.153 rg 329 522.5 Td (jhon.julca@devioz.io) Tj ET
+BT /F2 8.3 Tf 0.067 0.094 0.153 rg 447 522.5 Td (DeviozJhon2026!) Tj ET
+0.886 0.910 0.941 rg
+44 517.5 507 0.5 re f
+BT /F1 9.5 Tf 0.216 0.255 0.318 rg 44 496.5 Td (Como aplicar el reinicio en tu BD: Abre phpMyAdmin -> selecciona tu base de datos ->) Tj ET
+BT /F1 9.5 Tf 0.216 0.255 0.318 rg 44 483 Td (pestana Importar -> sube database/reset_produccion_7_usuarios.sql -> clic en Importar.) Tj ET
+BT /F1 9.5 Tf 0.216 0.255 0.318 rg 44 469.5 Td (Tras ingresar, cambia las claves temporales desde Configuracion -> Seguridad.) Tj ET
+BT /F2 13 Tf 0.039 0.114 0.337 rg 44 442 Td (2. Flujo End-to-End: Creacion y Administracion de Usuarios) Tj ET
+0.063 0.725 0.506 rg
+44 437 507 1.8 re f
+BT /F2 10.5 Tf 0.039 0.114 0.337 rg 44 418 Td (Fase 1: Creacion de un nuevo usuario \(/team -> POST /team/store\)) Tj ET
+BT /F2 9.5 Tf 0.063 0.725 0.506 rg 50 403 Td (\225) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 403 Td (Inicia sesion con la cuenta Super Admin \(superadmin@devioz.io\) y entra a Talento &) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 389.8 Td (Red \(/team\).) Tj ET
+BT /F2 9.5 Tf 0.063 0.725 0.506 rg 50 374.6 Td (\225) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 374.6 Td (Pulsa "+ Nuevo Miembro" y llena: Nombre completo, Correo corporativo unico,) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 361.40000000000003 Td (Contrasena inicial, Rol \(admin, lider o developer\) y Sede \(Cercado, Villa Maria u) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 348.20000000000005 Td (otra sede registrada\).) Tj ET
+BT /F2 9.5 Tf 0.063 0.725 0.506 rg 50 333.00000000000006 Td (\225) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 333.00000000000006 Td (Backend: TeamController::store\(\) valida unicidad de correo, cifra la clave con) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 319.80000000000007 Td (bcrypt, activa la cuenta \(active = 1\) y deja trazabilidad en audit_logs.) Tj ET
+BT /F2 10.5 Tf 0.039 0.114 0.337 rg 44 300.6000000000001 Td (Fase 2: Edicion, cambio de sede y promocion de rol) Tj ET
+BT /F2 9.5 Tf 0.063 0.725 0.506 rg 50 285.6000000000001 Td (\225) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 285.6000000000001 Td (Haz clic en Editar sobre cualquier tarjeta en /team \(GET /api/team/{id}\) para) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 272.4000000000001 Td (actualizar nombre, correo, sede, titular profesional, biografia o restablecer) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 259.2000000000001 Td (contrasena \(POST /team/{id}/update\).) Tj ET
+BT /F2 9.5 Tf 0.063 0.725 0.506 rg 50 244.0000000000001 Td (\225) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 244.0000000000001 Td (Usa el control de rol \(POST /team/{id}/role\) para promover entre developer, lider y) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 230.80000000000013 Td (admin.) Tj ET
+BT /F2 9.5 Tf 0.063 0.725 0.506 rg 50 215.60000000000014 Td (\225) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 215.60000000000014 Td (Permisos: admin tiene control global; lider supervisa y chatea dentro de su sede;) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 202.40000000000015 Td (developer trabaja bajo la regla 1 desarrollador = 1 proyecto activo.) Tj ET
+BT /F2 10.5 Tf 0.039 0.114 0.337 rg 44 183.20000000000016 Td (Fase 3: Asignacion a proyectos y canales de comunicacion) Tj ET
+BT /F2 9.5 Tf 0.063 0.725 0.506 rg 50 168.20000000000016 Td (\225) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 168.20000000000016 Td (Todo developer nuevo aparece automaticamente en "Disponibles p/ Asignar" \(/team y) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 155.00000000000017 Td (/admin/assignments\).) Tj ET
+BT /F2 9.5 Tf 0.063 0.725 0.506 rg 50 139.80000000000018 Td (\225) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 139.80000000000018 Td (Al asignarlo en /projects/create o /admin/assignments se vincula) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 126.60000000000018 Td (projects.developer_id y se habilita su vista "Mi Proyecto" \(/my-project\).) Tj ET
+BT /F2 9.5 Tf 0.063 0.725 0.506 rg 50 111.40000000000018 Td (\225) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 111.40000000000018 Td (En Messenger \(/chat\), el usuario queda disponible al instante para chat 1:1 en su) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 98.20000000000017 Td (sede y puede agregarse a Canales de Equipo \(publicos o privados\).) Tj ET
+BT /F2 10.5 Tf 0.039 0.114 0.337 rg 44 79.00000000000017 Td (Fase 4: Suspension, baja logica \(Soft Delete\) y restauracion) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 3722 >>
+stream
+BT /F2 9.5 Tf 0.063 0.725 0.506 rg 50 795 Td (\225) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 795 Td (Al desactivar un usuario \(POST /team/{id}/delete\), el sistema aplica soft-delete) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 781.8 Td (\(active = 0, deleted_at = NOW\(\)\), bloqueando su acceso sin borrar su historial de) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 768.5999999999999 Td (entregas, chats ni auditorias QA.) Tj ET
+BT /F2 9.5 Tf 0.063 0.725 0.506 rg 50 753.3999999999999 Td (\225) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 753.3999999999999 Td (Para reactivarlo, filtra en /team por estado "Inactivos" y haz clic en Restaurar) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 740.1999999999998 Td (\(POST /team/{id}/restore\).) Tj ET
+BT /F2 13 Tf 0.039 0.114 0.337 rg 44 714.9999999999998 Td (3. Mejoras Recomendadas para el Modulo de Usuarios) Tj ET
+0.063 0.725 0.506 rg
+44 709.9999999999998 507 1.8 re f
+BT /F2 9.5 Tf 0.063 0.725 0.506 rg 50 694.9999999999998 Td (\225) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 694.9999999999998 Td (1. Matriz RBAC granular \(super_admin vs admin vs lider\): separar privilegios) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 681.7999999999997 Td (destructivos \(borrar usuarios, editar sedes, fondos globales\) exclusivamente para el) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 668.5999999999997 Td (Super Admin.) Tj ET
+BT /F2 9.5 Tf 0.063 0.725 0.506 rg 50 653.3999999999996 Td (\225) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 653.3999999999996 Td (2. Cambio obligatorio de clave en primer inicio \(must_change_password\): forzar a) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 640.1999999999996 Td (cada nuevo colaborador a definir su clave privada al entrar por primera vez.) Tj ET
+BT /F2 9.5 Tf 0.063 0.725 0.506 rg 50 624.9999999999995 Td (\225) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 624.9999999999995 Td (3. Recuperacion de contrasena por correo \(SMTP\): flujo de "Olvide mi contrasena" con) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 611.7999999999995 Td (tokens de un solo uso y expiracion de 30 minutos.) Tj ET
+BT /F2 9.5 Tf 0.063 0.725 0.506 rg 50 596.5999999999995 Td (\225) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 596.5999999999995 Td (4. Autenticacion 2FA \(TOTP\): proteccion con Google/Microsoft Authenticator) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 583.3999999999994 Td (obligatoria para Super Admin y Lideres Tecnicos.) Tj ET
+BT /F2 9.5 Tf 0.063 0.725 0.506 rg 50 568.1999999999994 Td (\225) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 568.1999999999994 Td (5. Visor de Auditoria \(audit_logs\) en UI: pantalla para consultar altas, cambios de) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 554.9999999999993 Td (rol, suspensiones e IPs de acceso.) Tj ET
+BT /F2 9.5 Tf 0.063 0.725 0.506 rg 50 539.7999999999993 Td (\225) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 539.7999999999993 Td (6. Carga masiva CSV/Excel: dar de alta decenas de desarrolladores en un solo paso) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 526.5999999999992 Td (con validacion de duplicados.) Tj ET
+BT /F2 9.5 Tf 0.063 0.725 0.506 rg 50 511.3999999999992 Td (\225) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 511.3999999999992 Td (7. Gestion de sesiones activas y cierre remoto: revocar sesiones abiertas) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 498.1999999999992 Td (inmediatamente al desactivar una cuenta.) Tj ET
+BT /F2 9.5 Tf 0.063 0.725 0.506 rg 50 482.9999999999992 Td (\225) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 482.9999999999992 Td (8. Soporte multi-sede para Lideres \(tabla pivote user_sedes\): permitir que un Lider) Tj ET
+BT /F1 9.3 Tf 0.216 0.255 0.318 rg 62 469.7999999999992 Td (Tecnico supervise varias sedes simultaneamente.) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Type /Catalog /Pages 3 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000106 00000 n 
+0000000208 00000 n 
+0000000271 00000 n 
+0000009213 00000 n 
+0000009349 00000 n 
+0000013123 00000 n 
+0000013259 00000 n 
+trailer
+<< /Size 9 /Root 8 0 R >>
+startxref
+13308
+%%EOF

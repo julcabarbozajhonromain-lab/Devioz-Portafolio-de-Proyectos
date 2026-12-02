@@ -182,6 +182,7 @@ class LabvaAiService
      */
     private function buildSystemContext(User $currentUser): string
     {
+        $activeSedes = implode(', ', \App\Models\Sede::activeNames());
         $scope = $this->projectScope($currentUser);
         $isAdmin = $currentUser->isAdmin();
         $totalProjects = Project::count($scope['where'], $scope['params']);
@@ -260,7 +261,7 @@ CATÁLOGO DE PROYECTOS:
 ESTÁNDARES TÉCNICOS Y OPERATIVOS:
 - Standup / Check-in diario: Ventana obligatoria de registro entre 08:00 AM y 10:00 AM (máximo 10:30 AM con tolerancia).
 - Escala de auditoría y Score QA: 0 a 100 puntos. Score mínimo aprobatorio: 70/100.
-- Sedes autorizadas: San Isidro, Villa, Lima Norte, Lima Centro.
+- Sedes activas configuradas: {$activeSedes}.
 - Política de asignación: 1 desarrollador titular por proyecto.
 PROMPT;
     }
@@ -464,12 +465,12 @@ PROMPT;
         $auditFindings = [];
         try {
             $audit = Database::getInstance()->fetch(
-                'SELECT id, status, gate_status, score, criteria, feedback, release_version, commit_sha FROM quality_audits WHERE project_id = :project_id ORDER BY created_at DESC, id DESC LIMIT 1',
+                'SELECT id, status, gate_status, score, criteria, feedback, release_version, commit_sha, created_at FROM quality_audits WHERE project_id = :project_id ORDER BY created_at DESC, id DESC LIMIT 1',
                 ['project_id' => $project->id]
             );
             if ($audit) {
                 $auditFindings = Database::getInstance()->fetchAll(
-                    'SELECT severity, title, description, status FROM quality_audit_findings WHERE audit_id = :audit_id ORDER BY FIELD(severity, "critical", "high", "medium", "low", "info")',
+                    'SELECT severity, title, description, evidence, status FROM quality_audit_findings WHERE audit_id = :audit_id ORDER BY FIELD(severity, "critical", "high", "medium", "low", "info")',
                     ['audit_id' => $audit['id']]
                 );
             }
@@ -478,7 +479,7 @@ PROMPT;
         }
         $score = $audit && $audit['score'] !== null ? $audit['score'] . '/100 (auditoría interna)' : 'Sin medición QA verificada';
         $auditContext = $audit
-            ? json_encode(['status' => $audit['status'], 'gate_status' => $audit['gate_status'], 'score' => $audit['score'], 'criteria' => json_decode((string)$audit['criteria'], true), 'findings' => $auditFindings, 'feedback' => $audit['feedback'], 'release' => $audit['release_version'], 'commit' => $audit['commit_sha']], JSON_UNESCAPED_UNICODE)
+            ? json_encode(['audit_id' => $audit['id'], 'created_at' => $audit['created_at'], 'status' => $audit['status'], 'gate_status' => $audit['gate_status'], 'score' => $audit['score'], 'criteria' => json_decode((string)$audit['criteria'], true), 'findings' => $auditFindings, 'feedback' => $audit['feedback'], 'release' => $audit['release_version'], 'commit' => $audit['commit_sha']], JSON_UNESCAPED_UNICODE)
             : 'No existe una auditoría registrada. No hay métricas, ejecuciones de herramientas ni hallazgos verificados disponibles.';
 
         $systemPrompt = <<<PROMPT
@@ -500,10 +501,13 @@ DATOS DEL PROYECTO ACTUAL:
 
 ESTILO Y CONFIABILIDAD:
 - Responde en español con tono amable, claro y profesional. Empieza por la conclusión y adapta el detalle a la pregunta.
-- Separa los hechos registrados, las recomendaciones y los datos que faltan. Si falta evidencia, indícalo y propone cómo obtenerla.
+- Organiza los diagnósticos de proyecto con estas secciones cuando correspondan: Estado observado, Evidencia consultada, Riesgos o hallazgos, Acciones priorizadas y Datos pendientes.
+- En Evidencia consultada, nombra el registro disponible (por ejemplo, auditoría QA, versión, commit o hallazgo) y su fecha si está presente. No cites fuentes que no recibiste.
+- Separa los hechos registrados, las recomendaciones y los datos que faltan. Para cada acción, indica el resultado esperado y la evidencia necesaria para verificar el cierre.
+- Si el alcance de la consulta no tiene registros suficientes, dilo al inicio y ofrece los próximos datos concretos que se deben registrar.
 - No inventes puntuaciones, ejecuciones de herramientas, coberturas, hallazgos, conformidad ni certificaciones.
 - ISO/IEC 25010 y OWASP Top 10 son marcos de evaluación; no declares que el proyecto está certificado por ellos.
-- CoPilot recomienda; no afirma haber cambiado el dictamen, resuelto hallazgos ni aprobado el Quality Gate.
+- CoPilot recomienda; no afirma haber ejecutado pruebas, escáneres o integraciones, cambiado el dictamen, resuelto hallazgos ni aprobado el Quality Gate.
 PROMPT;
 
         $userPrompt = match ($mode) {
@@ -555,9 +559,15 @@ PROMPT;
         $audit = null;
         try {
             $audit = Database::getInstance()->fetch(
-                'SELECT id, status, gate_status, score, release_version, commit_sha FROM quality_audits WHERE project_id = :project_id ORDER BY created_at DESC, id DESC LIMIT 1',
+                'SELECT id, status, gate_status, score, criteria, release_version, commit_sha, created_at FROM quality_audits WHERE project_id = :project_id ORDER BY created_at DESC, id DESC LIMIT 1',
                 ['project_id' => $project->id]
             );
+            if ($audit) {
+                $audit['findings'] = Database::getInstance()->fetchAll(
+                    'SELECT severity, title, description, evidence, status FROM quality_audit_findings WHERE audit_id = :audit_id ORDER BY FIELD(severity, "critical", "high", "medium", "low", "info")',
+                    ['audit_id' => $audit['id']]
+                );
+            }
         } catch (\Throwable) {
             // Without the audit storage, there are no verified QA results to report.
         }
@@ -565,14 +575,40 @@ PROMPT;
         $reply = "**CoPilot Devioz · análisis basado en registros**\n\n"
             . '**Proyecto:** ' . $project->name . ' (`' . $project->code . "`)\n\n";
         if ($audit) {
-            $reply .= '**Auditoría QA #' . $audit['id'] . ':** estado `' . $audit['status'] . '`, compuerta `' . $audit['gate_status'] . '`, score ' . ($audit['score'] === null ? 'no disponible' : $audit['score'] . '/100') . ".\n\n"
-                . '**Release / commit:** ' . ($audit['release_version'] ?: 'sin informar') . ' / `' . ($audit['commit_sha'] ?: 'sin informar') . "`.\n\n";
+            $criteria = json_decode((string)($audit['criteria'] ?? ''), true) ?: [];
+            $isoReviewed = count(array_filter($criteria['iso'] ?? [], static fn(array $item): bool => ($item['rating'] ?? null) !== null && trim((string)($item['evidence'] ?? '')) !== ''));
+            $owaspReviewed = count(array_filter($criteria['owasp']['items'] ?? [], static fn(array $item): bool => in_array($item['result'] ?? '', ['no_finding', 'finding', 'not_applicable'], true) && trim((string)($item['evidence'] ?? '')) !== ''));
+            $openFindings = array_values(array_filter($audit['findings'] ?? [], static fn(array $finding): bool => !in_array($finding['status'] ?? '', ['closed', 'resolved'], true)));
+            $reply .= "## Estado observado\n"
+                . '**Auditoría QA #' . $audit['id'] . ':** estado `' . $audit['status'] . '`, compuerta `' . $audit['gate_status'] . '`, score ' . ($audit['score'] === null ? 'no disponible' : $audit['score'] . '/100') . ".\n"
+                . '**Fecha:** ' . ($audit['created_at'] ?: 'no disponible') . "\n"
+                . '**Versión / commit:** ' . ($audit['release_version'] ?: 'sin informar') . ' / `' . ($audit['commit_sha'] ?: 'sin informar') . "`.\n\n"
+                . "## Cobertura de evidencia registrada\n"
+                . '**ISO 25010:** ' . $isoReviewed . "/9 criterios con valoración y evidencia.\n"
+                . '**OWASP:** ' . $owaspReviewed . "/10 controles con resultado y evidencia.\n\n"
+                . "## Hallazgos abiertos\n";
+            if ($openFindings) {
+                foreach ($openFindings as $finding) {
+                    $reply .= '- **' . ucfirst((string)$finding['severity']) . ' · ' . $finding['title'] . '** (' . ($finding['status'] ?? 'open') . '): ' . $finding['description'] . "\n";
+                    if (!empty($finding['evidence'])) {
+                        $reply .= '  Evidencia registrada: ' . $finding['evidence'] . "\n";
+                    }
+                }
+            } else {
+                $reply .= "No hay hallazgos abiertos registrados en esta auditoría; esto no demuestra ausencia de riesgos.\n";
+            }
+            $reply .= "\n## Próximos pasos sugeridos\n"
+                . "- Asignar responsable y fecha objetivo a cada hallazgo abierto.\n"
+                . "- Definir criterio de aceptación y adjuntar evidencia al validar cada corrección.\n"
+                . "- Completar criterios ISO/OWASP y registrar resultados reales de pruebas o escáneres que falten.\n\n";
         } else {
-            $reply .= "No existe una auditoría QA registrada para este proyecto.\n\n";
+            $reply .= "## Estado observado\nNo existe una auditoría QA registrada para este proyecto.\n\n"
+                . "## Datos pendientes\nRegistra el alcance, versión y commit revisados, criterios evaluados con sus evidencias, controles de seguridad, resultados de herramientas y hallazgos.\n\n"
+                . "## Próximo paso\nCrear una auditoría vinculada a la entrega y a un commit verificable. No hay puntuación ni estado de Quality Gate que reportar.\n\n";
         }
 
         return $reply
-            . "El motor local no ejecuta pruebas, SonarQube, SAST/DAST ni análisis ISO/OWASP. No genera métricas ni PASS. CoPilot puede proponer verificaciones, pero la corrección debe validarse ejecutando la herramienta y registrando una nueva auditoría.\n\n"
+            . "## Límites de este análisis\nEl motor local solo consulta registros guardados; no ejecuta pruebas, SonarQube, SAST/DAST ni análisis ISO/OWASP. Repite la validación con la herramienta y registra la nueva evidencia antes de cerrar hallazgos o aprobar el Quality Gate.\n\n"
             . 'Consulta: ' . ($userQuery !== '' ? $userQuery : 'No se recibió una pregunta específica.');
     }
     /**

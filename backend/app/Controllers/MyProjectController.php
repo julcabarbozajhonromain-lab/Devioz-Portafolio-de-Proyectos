@@ -26,12 +26,23 @@ class MyProjectController extends BaseController
     public function index(): string
     {
         $user = $this->user();
-        $project = $user->activeProject();
+        $projects = $user->activeProjects();
 
-        if (!$project) {
+        if (empty($projects)) {
             return $this->view('my-project/empty', [
                 'title' => 'Mi Proyecto — Devioz 24',
             ]);
+        }
+
+        $requestedId = (int)($_GET['project_id'] ?? 0);
+        $project = $projects[0];
+        if ($requestedId > 0) {
+            foreach ($projects as $candidate) {
+                if ((int)$candidate->id === $requestedId) {
+                    $project = $candidate;
+                    break;
+                }
+            }
         }
 
         $milestones = $project->milestones();
@@ -41,10 +52,12 @@ class MyProjectController extends BaseController
         $comments = $project->comments();
         $progress = $project->progressPercentage();
         $assignedLead = $project->assignedBy() ?? User::where('role', 'admin')[0] ?? null;
+        $canUseWizard = ProjectPolicy::allows($user, 'wizard', $project);
 
         return $this->view('my-project/index', [
             'title'        => "{$project->name} — Mi Proyecto",
             'project'      => $project,
+            'projects'     => $projects,
             'milestones'   => $milestones,
             'deliveries'   => $deliveries,
             'evaluations'  => $evaluations,
@@ -52,6 +65,7 @@ class MyProjectController extends BaseController
             'comments'     => $comments,
             'progress'     => $progress,
             'assignedLead' => $assignedLead,
+            'canUseWizard' => $canUseWizard,
         ]);
     }
 
@@ -201,9 +215,10 @@ class MyProjectController extends BaseController
     public function checkIn(): void
     {
         $user = $this->user();
-        $project = $user->activeProject();
+        $requestedProjectId = (int)($_POST['project_id'] ?? 0);
+        $project = $requestedProjectId > 0 ? Project::find($requestedProjectId) : $user->activeProject();
 
-        if (!$project) {
+        if (!$project || !ProjectPolicy::allows($user, 'comment', $project)) {
             echo \App\Core\View::renderError(403);
             exit;
         }

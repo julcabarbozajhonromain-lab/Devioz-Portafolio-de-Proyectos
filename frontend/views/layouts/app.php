@@ -2,8 +2,32 @@
 
 declare(strict_types=1);
 
+use App\Controllers\AdminWallpaperController;
 use App\Core\View;
 $appName = (string) config('app.name', 'Devioz 24');
+$customWallpapers = [];
+$globalWallpaperUrl = '';
+$globalWallpaperKey = '';
+try {
+    $customWallpapers = AdminWallpaperController::gallery();
+    foreach ($customWallpapers as $wp) {
+        if (!empty($wp['is_default'])) {
+            $globalWallpaperUrl = (string)$wp['url'];
+            $globalWallpaperKey = (string)$wp['key'];
+            break;
+        }
+    }
+    if ($globalWallpaperUrl === '' && !empty($customWallpapers)) {
+        $globalWallpaperUrl = (string)$customWallpapers[0]['url'];
+        $globalWallpaperKey = (string)$customWallpapers[0]['key'];
+    }
+} catch (\Throwable) {
+    // The system settings migration may not be installed yet.
+}
+$customWallpapersMap = [];
+foreach ($customWallpapers as $wp) {
+    $customWallpapersMap[(string)$wp['key']] = (string)$wp['url'];
+}
 ?>
 <!DOCTYPE html>
 <html lang="es" data-theme="light" data-ui-mode="devioz">
@@ -14,8 +38,15 @@ $appName = (string) config('app.name', 'Devioz 24');
     <meta name="app-url" content="<?= url() ?>">
     <title><?= e(isset($title) ? $title . ' — ' . $appName : $appName . ' — Plataforma Corporativa') ?></title>
 
-    <!-- Favicon -->
+    <!-- Favicon & PWA Metadata -->
     <link rel="icon" type="image/png" href="<?= asset('images/devioz-icon.png') ?>">
+    <link rel="manifest" href="<?= asset('manifest.webmanifest') ?>">
+    <link rel="apple-touch-icon" sizes="192x192" href="<?= asset('images/icons/icon-192.png') ?>">
+    <meta name="theme-color" content="#0a1d56">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Devioz 24">
 
     <!-- Tipografía Devioz Oficial: Open Sans, Helvetica Neue, Helvetica, Arial, sans-serif -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,7 +74,7 @@ $appName = (string) config('app.name', 'Devioz 24');
         })();
     </script>
 </head>
-<body>
+<body data-global-wallpaper="<?= e($globalWallpaperUrl) ?>" data-global-wallpaper-key="<?= e($globalWallpaperKey) ?>" data-custom-wallpapers="<?= e(json_encode($customWallpapersMap, JSON_UNESCAPED_SLASHES) ?: '{}') ?>">
     <script>
         (function() {
             if (document.documentElement.classList.contains('sidebar-collapsed')) {
@@ -121,101 +152,6 @@ $appName = (string) config('app.name', 'Devioz 24');
     </div>
 
     <!-- ========================================================================= -->
-    <!-- 3. ASISTENTE LABVA FLOTANTE (BOT REACTIVO DUAL ENGINE EN TIEMPO REAL)     -->
-    <!-- ========================================================================= -->
-    <div class="bot-launchers-container" id="botLaunchersContainer">
-        <button type="button" class="bot-single-launcher-btn" id="botAvatarSofiaBtn" title="Conversemos con LABVA" aria-label="Abrir asistente LABVA">
-            <div class="bot-launcher-avatar-wrap">
-                <div class="labva-orb-container state-idle" id="labvaLauncherOrb" style="width: 38px; height: 38px;">
-                    <svg class="labva-orb-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                        <circle class="labva-aura" cx="50" cy="50" r="47"></circle>
-                        <circle class="labva-sphere" cx="50" cy="50" r="44"></circle>
-                        <ellipse class="labva-specular" cx="50" cy="18" rx="22" ry="7"></ellipse>
-                        <g class="labva-eyes-wrap">
-                            <rect class="labva-eye eye-left" x="52" y="34" width="7.5" height="15" rx="3.75"></rect>
-                            <rect class="labva-eye eye-right" x="65" y="33" width="7.5" height="14" rx="3.75"></rect>
-                        </g>
-                    </svg>
-                </div>
-                <span class="bot-status-indicator"></span>
-            </div>
-            <span class="bot-launcher-label">Conversemos con LABVA</span>
-        </button>
-    </div>
-
-    <div class="devioz-bot-window" id="deviozBotWindow">
-        <!-- Cabecera de la ventana estilo LABVA AI -->
-        <div class="bot-window-header">
-            <div class="d-flex align-items-center gap-2">
-                <div class="labva-orb-container state-idle" id="labvaHeaderOrb" style="width: 38px; height: 38px;">
-                    <svg class="labva-orb-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                        <circle class="labva-aura" cx="50" cy="50" r="47"></circle>
-                        <circle class="labva-sphere" cx="50" cy="50" r="44"></circle>
-                        <ellipse class="labva-specular" cx="50" cy="18" rx="22" ry="7"></ellipse>
-                        <g class="labva-eyes-wrap">
-                            <rect class="labva-eye eye-left" x="52" y="34" width="7.5" height="15" rx="3.75"></rect>
-                            <rect class="labva-eye eye-right" x="65" y="33" width="7.5" height="14" rx="3.75"></rect>
-                        </g>
-                    </svg>
-                </div>
-                <div>
-                    <div class="fw-bold text-white small d-flex align-items-center gap-1" id="botHeaderTitle">
-                        <span>LABVA</span>
-                        <span class="badge" style="background-color: #10B981; font-size: 0.6rem; padding: 2px 6px;">AI</span>
-                    </div>
-                    <div class="bot-header-status" id="labvaStatusText"><span class="bot-status-dot-inline">●</span> En línea &bull; Asistente <?= e($appName) ?></div>
-                </div>
-            </div>
-            <button type="button" class="btn-close-bot" id="deviozBotClose" aria-label="Cerrar chat">
-                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                </svg>
-            </button>
-        </div>
-
-        <!-- Cuerpo de conversación con orbe a la izquierda del mensaje -->
-        <div class="bot-window-body" id="deviozBotBody">
-            <div class="bot-message-row">
-                <div class="labva-orb-container state-idle flex-shrink-0" style="width: 32px; height: 32px;">
-                    <svg class="labva-orb-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                        <circle class="labva-sphere" cx="50" cy="50" r="44"></circle>
-                        <g class="labva-eyes-wrap">
-                            <rect class="labva-eye eye-left" x="52" y="34" width="7.5" height="15" rx="3.75"></rect>
-                            <rect class="labva-eye eye-right" x="65" y="33" width="7.5" height="14" rx="3.75"></rect>
-                        </g>
-                    </svg>
-                </div>
-                <div class="bot-speech-bubble" id="botInitialBubble">
-                    ¡Hola! Soy <strong>LABVA</strong>, el asistente de inteligencia operativa en <?= e($appName) ?>. ¿En qué te puedo apoyar hoy? Puedes consultarme sobre proyectos activos, auditorías QA o talento técnico corporativo.
-                </div>
-            </div>
-
-            <div class="bot-suggestions mt-2 d-flex flex-wrap gap-1 ps-4">
-                <button type="button" class="bot-chip-btn" data-bot-prompt="¿Cuántos proyectos hay y cuál es su estado actual?">Proyectos activos</button>
-                <button type="button" class="bot-chip-btn" data-bot-prompt="¿Hay talento técnico disponible para asignación?">Talento disponible</button>
-                <button type="button" class="bot-chip-btn" data-bot-prompt="¿Cuáles son los proyectos con mayores scores de calidad QA?">Top Scores QA</button>
-                <button type="button" class="bot-chip-btn" data-bot-prompt="¿Cuáles son los horarios de los check-ins diarios?"><i class="fa-solid fa-clock me-1"></i> Check-ins diarios</button>
-                <button type="button" class="bot-chip-btn" data-bot-prompt="¿Cuáles son los criterios y estándares de evaluación QA?">Criterios de Calidad QA</button>
-            </div>
-        </div>
-
-        <!-- Pie con Input Pill y Botón Send circular color azul -->
-        <div class="bot-window-footer">
-            <form class="bot-input-pill-wrapper" id="deviozBotForm">
-                <input type="text" id="deviozBotInput" class="bot-input-field" placeholder="Pregúntame algo sobre proyectos o talento..." autocomplete="off">
-                <button type="submit" class="bot-send-btn" aria-label="Enviar mensaje">
-                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/>
-                    </svg>
-                </button>
-            </form>
-            <div class="bot-footer-caption">
-                DEVIOZ 24 AI &bull; ASISTENCIA TÉCNICA Y OPERATIVA
-            </div>
-        </div>
-    </div>
-
-    <!-- ========================================================================= -->
     <!-- 4. SUITE DE COMUNICACIÓN E INTERCONEXIÓN DEVIOZ (CHAT, DOCK, MEET)      -->
     <!-- ========================================================================= -->
     <?= View::partial('partials/communication-suite') ?>
@@ -228,7 +164,7 @@ $appName = (string) config('app.name', 'Devioz 24');
     <!-- ========================================================================= -->
     <!-- 6. SELECTOR DE TEMAS VISUALES Devioz                                -->
     <!-- ========================================================================= -->
-    <?= View::partial('partials/theme-modal') ?>
+    <?= View::partial('partials/theme-modal', ['customWallpapers' => $customWallpapers]) ?>
 
 
     <!-- Bootstrap 5.3.3 JS Bundle -->

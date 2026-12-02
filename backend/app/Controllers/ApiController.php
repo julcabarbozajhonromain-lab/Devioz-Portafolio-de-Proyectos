@@ -10,6 +10,7 @@ use App\Models\CheckIn;
 use App\Models\Delivery;
 use App\Models\Milestone;
 use App\Models\Project;
+use App\Models\Sede;
 use App\Models\User;
 use PDO;
 
@@ -311,36 +312,35 @@ class ApiController extends BaseController
                 . "Los auditores gestionan los dictámenes en [Auditorías & QA](/admin/evaluations).";
         }
 
-        // 7. Consultas por sedes
-        if (str_contains($q, 'sede') || str_contains($q, 'cercado') || str_contains($q, 'lima norte') || str_contains($q, 'villa')) {
-            if (str_contains($q, 'lima norte')) {
-                $sedeTarget = 'Lima Norte';
-            } elseif (str_contains($q, 'villa')) {
-                $sedeTarget = 'Villa';
-            } elseif (str_contains($q, 'cercado')) {
-                $sedeTarget = 'Cercado';
-            } else {
-                $cercadoDevs = User::count("role = 'developer' AND active = 1 AND sede = 'Cercado'");
-                $norteDevs = User::count("role = 'developer' AND active = 1 AND sede = 'Lima Norte'");
-                $villaDevs = User::count("role = 'developer' AND active = 1 AND sede = 'Villa'");
-                return "**Sedes de Consultoría Devioz:**\n\n"
-                    . "Devioz opera en 3 sedes técnicas integradas:\n\n"
-                    . "• **Cercado:** {$cercadoDevs} desarrolladores activos. [Ver Proyectos Cercado](/gallery?sede=Cercado)\n"
-                    . "• **Lima Norte:** {$norteDevs} desarrolladores activos. [Ver Proyectos Lima Norte](/gallery?sede=Lima+Norte)\n"
-                    . "• **Villa:** {$villaDevs} desarrolladores activos. [Ver Proyectos Villa](/gallery?sede=Villa)";
+        // 7. Consultas por sedes activas
+        $activeSedes = Sede::activeNames();
+        $sedeTarget = null;
+        foreach ($activeSedes as $activeSede) {
+            if (str_contains($q, mb_strtolower($activeSede))) {
+                $sedeTarget = $activeSede;
+                break;
+            }
+        }
+        if (str_contains($q, 'sede') || $sedeTarget !== null) {
+            if ($sedeTarget === null) {
+                $lines = [];
+                foreach ($activeSedes as $activeSede) {
+                    $devCount = User::count("role = 'developer' AND active = 1 AND sede = :sede", ['sede' => $activeSede]);
+                    $lines[] = "- **{$activeSede}:** {$devCount} desarrolladores activos. [Ver proyectos](/gallery?sede=" . urlencode($activeSede) . ")";
+                }
+                return "**Sedes de Devioz:**\n\n" . implode("\n", $lines);
             }
 
-            $devsSede = User::count("role = 'developer' AND active = 1 AND sede = '{$sedeTarget}'");
-            $projSede = Project::count("sede = '{$sedeTarget}'");
-            $approvedSede = Project::count("sede = '{$sedeTarget}' AND status = 'approved'");
+            $devsSede = User::count("role = 'developer' AND active = 1 AND sede = :sede", ['sede' => $sedeTarget]);
+            $projSede = Project::count('sede = :sede', ['sede' => $sedeTarget]);
+            $approvedSede = Project::count("sede = :sede AND status = 'approved'", ['sede' => $sedeTarget]);
 
-            return "**Métricas de la Sede {$sedeTarget}:**\n\n"
-                . "• **Desarrolladores activos:** {$devsSede}\n"
-                . "• **Proyectos asignados:** {$projSede}\n"
-                . "• **Proyectos aprobados:** {$approvedSede}\n\n"
-                . "Puedes ver todos los proyectos de esta sede en la [Galería Filtrada](/gallery?sede=" . urlencode($sedeTarget) . ").";
+            return "**Métricas de la sede {$sedeTarget}:**\n\n"
+                . "- **Desarrolladores activos:** {$devsSede}\n"
+                . "- **Proyectos asignados:** {$projSede}\n"
+                . "- **Proyectos aprobados:** {$approvedSede}\n\n"
+                . "Puedes revisar los proyectos en la [galería filtrada](/gallery?sede=" . urlencode($sedeTarget) . ").";
         }
-
         // 8. Requisitos de Proyectos
         if (str_contains($q, 'hora') || str_contains($q, 'requisito') || str_contains($q, 'duracion') || str_contains($q, 'regla') || str_contains($q, '480')) {
             return "**Estándares de Desarrollo en Devioz:**\n\n"

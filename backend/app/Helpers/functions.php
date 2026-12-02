@@ -22,6 +22,30 @@ if (!function_exists('e')) {
     }
 }
 
+if (!function_exists('sanitize')) {
+    /** Limpia etiquetas HTML y espacios periféricos en texto recibido de formularios. */
+    function sanitize(string $value): string
+    {
+        return trim(strip_tags($value));
+    }
+}
+
+if (!function_exists('sedes')) {
+    /** Devuelve las sedes activas configuradas en administración. */
+    function sedes(): array
+    {
+        static $names = null;
+        if ($names === null) {
+            try {
+                $names = \App\Models\Sede::activeNames();
+            } catch (Throwable) {
+                $names = ['Cercado', 'Villa María'];
+            }
+        }
+        return $names;
+    }
+}
+
 if (!function_exists('old')) {
     /**
      * Recupera el valor previo de un campo enviado en formulario.
@@ -357,10 +381,16 @@ if (!function_exists('render_markdown')) {
             return $key;
         }, $text);
 
+        // Aceptar viñetas copiadas desde editores de texto además de - y *.
+        $text = preg_replace('/^[\t ]*[•·]\s+/m', '- ', $text);
+
         // 3. Escapar el resto del texto para prevenir XSS
         $text = htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
-        // 4. Encabezados
+        // 4. Encabezados (de seis a uno para conservar correctamente el nivel Markdown)
+        $text = preg_replace('/^###### (.*?)$/m', '<h6>$1</h6>', $text);
+        $text = preg_replace('/^##### (.*?)$/m', '<h5>$1</h5>', $text);
+        $text = preg_replace('/^#### (.*?)$/m', '<h4>$1</h4>', $text);
         $text = preg_replace('/^### (.*?)$/m', '<h3>$1</h3>', $text);
         $text = preg_replace('/^## (.*?)$/m', '<h2>$1</h2>', $text);
         $text = preg_replace('/^# (.*?)$/m', '<h1>$1</h1>', $text);

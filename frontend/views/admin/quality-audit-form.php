@@ -3,7 +3,11 @@
 /** @var array $isoCriteria */
 /** @var array $owaspCriteria */
 ?>
-<div class="mb-4"><a href="<?= url('/admin/evaluations') ?>" class="small">← Volver a auditorías</a><h1 class="h3 fw-bold mt-2 mb-1">Auditoría QA basada en evidencias</h1><div class="text-secondary">#<?= e($delivery['project_code']) ?> · <?= e($delivery['project_name']) ?> · <?= e($delivery['title']) ?> · Responsable: <?= e($delivery['developer_name']) ?></div></div>
+<div class="mb-4">
+    <a href="<?= url('/admin/evaluations') ?>" class="small text-info fw-semibold" style="text-shadow: 0 1px 2px rgba(0,0,0,0.7);"><i class="fa-solid fa-arrow-left me-1"></i> Volver a auditorías</a>
+    <h1 class="h3 fw-bold mt-2 mb-1 page-header-title text-white" style="color: #ffffff !important; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8), 0 2px 10px rgba(0, 0, 0, 0.5) !important;">Auditoría QA basada en evidencias</h1>
+    <div class="page-header-subtitle text-white-50" style="color: rgba(255, 255, 255, 0.88) !important; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7) !important;">#<?= e($delivery['project_code']) ?> · <?= e($delivery['project_name']) ?> · <?= e($delivery['title']) ?> · Responsable: <?= e($delivery['developer_name']) ?></div>
+</div>
 <div class="alert alert-warning"><strong>Dictamen interno:</strong> completa solo controles revisados. No registres PASS sin adjuntar o enlazar evidencia. Esta evaluación no es una certificación ISO.</div>
 <form method="post" action="<?= url('/admin/quality-audits/' . $delivery['id']) ?>">
     <?= csrf_field() ?>
