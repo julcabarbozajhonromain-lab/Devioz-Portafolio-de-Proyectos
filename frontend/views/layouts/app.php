@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Controllers\AdminWallpaperController;
 use App\Core\View;
-$appName = (string) config('app.name', 'Devioz 24');
+$appName = app_name();
 $customWallpapers = [];
 $globalWallpaperUrl = '';
 $globalWallpaperKey = '';
@@ -36,7 +36,8 @@ foreach ($customWallpapers as $wp) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?= csrf_token() ?>">
     <meta name="app-url" content="<?= url() ?>">
-    <title><?= e(isset($title) ? $title . ' — ' . $appName : $appName . ' — Plataforma Corporativa') ?></title>
+    <meta name="app-name" content="<?= e($appName) ?>">
+    <title><?= e(isset($title) ? (str_contains((string)$title, $appName) ? (string)$title : $title . ' — ' . $appName) : $appName . ' — Plataforma Corporativa') ?></title>
 
     <!-- Favicon & PWA Metadata -->
     <link rel="icon" type="image/png" href="<?= asset('images/devioz-icon.png') ?>">
@@ -46,7 +47,7 @@ foreach ($customWallpapers as $wp) {
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Devioz 24">
+    <meta name="apple-mobile-web-app-title" content="<?= e($appName) ?>">
 
     <!-- Tipografía Devioz Oficial: Open Sans, Helvetica Neue, Helvetica, Arial, sans-serif -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -59,11 +60,12 @@ foreach ($customWallpapers as $wp) {
     <!-- Bootstrap 5.3.3 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
 
-    <!-- Estilos Customizados Devioz 24 v3.0 -->
+    <!-- Estilos Customizados Devioz Store v3.0 -->
     <link rel="stylesheet" href="<?= asset('css/custom.css') ?>">
 
     <!-- Pre-hidratación inmediata de Sidebar y Tema Visual para evitar parpadeos -->
     <script>
+        window.APP_NAME = <?= json_encode($appName, JSON_UNESCAPED_UNICODE) ?>;
         (function() {
             document.documentElement.setAttribute('data-theme', 'light');
             if (localStorage.getItem('devioz_sidebar_collapsed') === 'true' && window.innerWidth >= 992) {

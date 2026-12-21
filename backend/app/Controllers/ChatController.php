@@ -169,7 +169,7 @@ class ChatController extends BaseController
         }
 
         return $this->view('chat/index', [
-            'title'             => 'Chats & Messenger — Devioz 24',
+            'title'             => 'Chats & Messenger — ' . app_name(),
             'currentUser'       => $user,
             'contacts'          => $contacts,
             'customChannels'    => $customChannels,

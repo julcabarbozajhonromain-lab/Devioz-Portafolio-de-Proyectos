@@ -10,7 +10,8 @@ use App\Core\View;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="app-url" content="<?= rtrim(url('/'), '/') ?>">
-    <title><?= e($title ?? 'Iniciar Sesión — Devioz 24') ?></title>
+    <meta name="app-name" content="<?= e(app_name()) ?>">
+    <title><?= e($title ?? ('Iniciar Sesión — ' . app_name())) ?></title>
 
     <!-- Favicon & PWA Metadata -->
     <link rel="icon" type="image/png" href="<?= asset('images/devioz-icon.png') ?>">
@@ -20,7 +21,7 @@ use App\Core\View;
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Devioz 24">
+    <meta name="apple-mobile-web-app-title" content="<?= e(app_name()) ?>">
 
     <!-- Preload del Fondo Oficial Devioz HD -->
     <link rel="preload" href="<?= asset('images/devioz-bg-hd.webp') ?>" as="image">
@@ -453,8 +454,8 @@ use App\Core\View;
         <!-- Header Superior -->
         <header class="auth-header">
             <a href="<?= url('/') ?>" class="auth-brand">
-                <img src="<?= asset('images/devioz-icon.png') ?>" alt="Devioz 24" width="36" height="36" class="rounded">
-                <span>Devioz<span style="color: var(--ui-primary);"> 24</span></span>
+                <img src="<?= asset('images/devioz-icon.png') ?>" alt="<?= e(app_name()) ?>" width="36" height="36" class="rounded">
+                <span><?= app_name_html() ?></span>
                 <span class="auth-brand-tag d-none d-sm-inline">Su espacio de trabajo ideal</span>
             </a>
 
@@ -534,7 +535,7 @@ use App\Core\View;
             </div>
 
             <div>
-                <span>© 2026 Devioz 24 • Devioz Technology Solutions</span>
+                <span>© <?= date('Y') ?> <?= e(app_name()) ?> • Devioz Technology Solutions</span>
             </div>
         </footer>
 
@@ -542,6 +543,7 @@ use App\Core\View;
 
     <!-- Bootstrap 5 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>window.APP_NAME = <?= json_encode(app_name(), JSON_UNESCAPED_UNICODE) ?>;</script>
     <script src="<?= asset('js/app.js') ?>"></script>
 
     <!-- Script Global de Interacciones de Autenticación -->

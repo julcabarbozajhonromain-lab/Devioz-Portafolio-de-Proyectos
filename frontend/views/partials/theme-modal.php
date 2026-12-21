@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 /**
- * Devioz 24 — Modal Selector de Temas Visuales
- * Selector de temas y fondos personalizables de Devioz 24
+ * Devioz Store — Modal Selector de Temas Visuales
+ * Selector de temas y fondos personalizables de Devioz Store
  */
 ?>
 <div class="modal fade" id="deviozThemeModal" tabindex="-1" aria-labelledby="deviozThemeModalLabel" aria-hidden="true">

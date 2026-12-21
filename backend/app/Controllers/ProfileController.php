@@ -12,7 +12,7 @@ use App\Models\Sede;
 use App\Models\User;
 
 /**
- * Devioz 24 — Controlador de Perfil y Configuración de Cuenta
+ * Devioz Store — Controlador de Perfil y Configuración de Cuenta
  * Permite la actualización de datos personales, modificación de contraseña y subida de avatar.
  */
 class ProfileController extends BaseController
@@ -52,7 +52,7 @@ class ProfileController extends BaseController
         }
 
         return $this->view('profile/index', [
-            'title' => 'Configuración de Cuenta y Perfil — Devioz 24',
+            'title' => 'Configuración de Cuenta y Perfil — ' . app_name(),
             'user'  => $user,
             'globalWallpaperPath' => $globalWallpaperPath,
             'customWallpapers' => $customWallpapers,

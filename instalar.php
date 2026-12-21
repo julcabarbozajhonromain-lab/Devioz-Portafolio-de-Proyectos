@@ -1,7 +1,7 @@
 <?php
 /**
  * ==============================================================================
- * DEVIOZ 24 — INSTALADOR AUTOMÁTICO PROFESIONAL PARA HOSTINGER
+ * DEVIOZ STORE — INSTALADOR AUTOMÁTICO PROFESIONAL PARA HOSTINGER
  * ==============================================================================
  * Compatible con: PHP 8.2+, MySQL 8.0+ / MariaDB 10.4+
  * Diseñado para despliegue independiente en public_html/nombre_proyecto/
@@ -15,6 +15,9 @@ session_start();
 // ------------------------------------------------------------------------------
 // 1. CONFIGURACIÓN DE SEGURIDAD INSTITUCIONAL
 // ------------------------------------------------------------------------------
+// Nombre comercial centralizado del sistema
+define('APP_DISPLAY_NAME', 'Devioz Store');
+
 // Clave privada requerida para autorizar la instalación en Hostinger
 define('INSTALL_SECRET_KEY', 'DEVIOZ_HOSTINGER_2026_INSTALL');
 
@@ -34,6 +37,11 @@ $isLocked = file_exists(LOCK_FILE);
 // ------------------------------------------------------------------------------
 // 3. DETECCIÓN AUTOMÁTICA DE URL BASE
 // ------------------------------------------------------------------------------
+function e(?string $value): string
+{
+    return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
 function detectAppUrl(): string
 {
     $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
@@ -233,7 +241,7 @@ if (isset($_GET['action'])) {
 
             // 5. Generar archivo .env en producción
             $envContent = <<<ENV
-APP_NAME="Devioz 24"
+APP_NAME="Devioz Store"
 APP_ENV=production
 APP_DEBUG=false
 APP_URL={$appUrl}
@@ -260,7 +268,7 @@ ENV;
 
             // 6. Crear archivo installed.lock para bloquear futuras instalaciones
             $lockData = sprintf(
-                "DEVIOZ 24 — INSTALACIÓN FINALIZADA CON ÉXITO\nFecha: %s\nIP: %s\nURL: %s\nBase de datos: %s\n",
+                "DEVIOZ STORE — INSTALACIÓN FINALIZADA CON ÉXITO\nFecha: %s\nIP: %s\nURL: %s\nBase de datos: %s\n",
                 date('Y-m-d H:i:s'),
                 $_SERVER['REMOTE_ADDR'] ?? 'Desconocida',
                 $appUrl,
@@ -313,7 +321,7 @@ $defaultAppUrl = detectAppUrl();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Instalador Oficial — Devioz 24 (Hostinger Edition)</title>
+    <title>Instalador Oficial — <?= e(APP_DISPLAY_NAME) ?> (Hostinger Edition)</title>
     
     <!-- Bootstrap 5.3.3 & FontAwesome 6.5.1 CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -500,7 +508,7 @@ $defaultAppUrl = detectAppUrl();
                 </span>
             </div>
             <span class="brand-badge mb-2 d-inline-block">HOSTINGER EDITION • PRODUCCIÓN</span>
-            <h3 class="fw-bold text-white mb-3">Devioz 24 ya se encuentra instalado</h3>
+            <h3 class="fw-bold text-white mb-3"><?= e(APP_DISPLAY_NAME) ?> ya se encuentra instalado</h3>
             <p class="text-secondary small mx-auto mb-4" style="max-width: 520px; line-height: 1.6;">
                 Por motivos de seguridad institucional y protección de la base de datos, el instalador web ha sido bloqueado con la bandera <code class="text-info font-mono">installed.lock</code>.
             </p>
@@ -528,7 +536,7 @@ $defaultAppUrl = detectAppUrl();
                 </div>
                 <h4 class="fw-bold mb-0 text-white d-flex align-items-center gap-2">
                     <i class="fa-solid fa-server text-emerald"></i>
-                    <span>Instalador Automático Devioz 24</span>
+                    <span>Instalador Automático <?= e(APP_DISPLAY_NAME) ?></span>
                 </h4>
             </div>
             <div class="d-flex align-items-center gap-2">
@@ -802,7 +810,7 @@ $defaultAppUrl = detectAppUrl();
 
                 <div class="d-flex justify-content-center gap-2">
                     <a href="#" id="finalGoToSystemBtn" class="btn btn-brand-install d-inline-flex align-items-center gap-2 px-4 py-2">
-                        <span>Ingresar a Devioz 24</span>
+                        <span>Ingresar a <?= e(APP_DISPLAY_NAME) ?></span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </a>
                 </div>
@@ -814,7 +822,7 @@ $defaultAppUrl = detectAppUrl();
 
     <!-- Pie institucional -->
     <div class="text-center text-muted mt-3" style="font-size: 0.72rem;">
-        DEVIOZ 24 &bull; SISTEMA DE GESTIÓN Y PORTAFOLIO DE PRÁCTICAS &bull; HOSTINGER COMPLIANT
+        <?= e(strtoupper(APP_DISPLAY_NAME)) ?> &bull; SISTEMA DE GESTIÓN Y PORTAFOLIO DE PRÁCTICAS &bull; HOSTINGER COMPLIANT
     </div>
 </div>
 

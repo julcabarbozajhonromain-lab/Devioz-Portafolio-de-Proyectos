@@ -7,7 +7,7 @@ namespace App\Core;
 use RuntimeException;
 
 /**
- * Devioz 24 — Motor Ligero de Plantillas y Vistas (View Engine)
+ * Devioz Store — Motor Ligero de Plantillas y Vistas (View Engine)
  * Soporta layouts anidados, buffers de salida y partials sin dependencias externas.
  */
 final class View
@@ -107,6 +107,7 @@ final class View
             default => 'Ocurrió un error inesperado en el servidor.',
         };
         $displayMsg = !empty($message) ? $message : $defaultMsg;
+        $appName = function_exists('app_name') ? e(app_name()) : 'Devioz Store';
 
         return <<<HTML
 <!DOCTYPE html>
@@ -114,7 +115,7 @@ final class View
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Error {$code} — Devioz 24</title>
+    <title>Error {$code} — {$appName}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         body { background: #EEF2F4; color: #1F2937; font-family: 'Open Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif; display: grid; place-items: center; min-height: 100vh; }

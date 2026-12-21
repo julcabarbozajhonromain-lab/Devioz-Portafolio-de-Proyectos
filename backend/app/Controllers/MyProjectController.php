@@ -19,7 +19,7 @@ use App\Policies\ProjectPolicy;
 use App\Services\ProjectStatusTransition;
 
 /**
- * Devioz 24 — Controlador del Espacio de Trabajo del Desarrollador (Mi Proyecto)
+ * Devioz Store — Controlador del Espacio de Trabajo del Desarrollador (Mi Proyecto)
  */
 class MyProjectController extends BaseController
 {
@@ -30,7 +30,7 @@ class MyProjectController extends BaseController
 
         if (empty($projects)) {
             return $this->view('my-project/empty', [
-                'title' => 'Mi Proyecto — Devioz 24',
+                'title' => 'Mi Proyecto — ' . app_name(),
             ]);
         }
 

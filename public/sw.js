@@ -1,5 +1,5 @@
 /**
- * Devioz 24 — Service Worker PWA (v1)
+ * Devioz Store — Service Worker PWA (v1)
  * Estrategia segura para aplicación PHP autenticada:
  * - Navegación HTML: Network-First con fallback a offline.html (nunca cachea sesiones/CSRF).
  * - Assets estáticos del mismo origen: Stale-While-Revalidate.

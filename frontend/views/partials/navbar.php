@@ -9,7 +9,7 @@ $currentUri = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '/';
 ?>
 
 <header class="topbar">
-    <!-- Izquierda: Botón Hamburguesa para Móvil (Sin texto Devioz 24, estilo oficial Devioz) -->
+    <!-- Izquierda: Botón Hamburguesa para Móvil (Sin texto, estilo oficial Devioz) -->
     <div class="d-flex align-items-center flex-shrink-0" id="topbarLeftArea">
         <button type="button" class="btn sidebar-nav-toggle-btn flex-shrink-0 d-lg-none me-2" id="sidebarToggleBtn" aria-label="Abrir barra lateral" title="Abrir barra lateral" style="color: #FFFFFF !important;">
             <i class="fa-solid fa-bars" style="color: #FFFFFF !important;"></i>
@@ -22,14 +22,14 @@ $currentUri = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '/';
     <!-- Centro / Derecha: Buscador Global Command Palette + Botón Verde + Perfil -->
     <div class="d-flex align-items-center gap-2 flex-shrink-0" id="topbarRightArea">
         <!-- Buscador Global Estilizado Devioz (Ctrl + K) -->
-        <button type="button" class="btn gl-topbar-search d-flex align-items-center gap-2" id="commandPaletteTrigger" title="Búsqueda Rápida en Devioz 24 (Ctrl + K)">
+        <button type="button" class="btn gl-topbar-search d-flex align-items-center gap-2" id="commandPaletteTrigger" title="Búsqueda Rápida en <?= e(app_name()) ?> (Ctrl + K)">
             <i class="fa-solid fa-magnifying-glass search-icon-lupa"></i>
-            <span class="d-none d-xl-inline search-label">Buscar en Devioz 24...</span>
+            <span class="d-none d-xl-inline search-label">Buscar en <?= e(app_name()) ?>...</span>
             <kbd class="gl-topbar-kbd d-none d-xxl-inline">Ctrl K</kbd>
         </button>
 
         <!-- Botón Instalar App PWA (se muestra automáticamente si el navegador soporta instalación) -->
-        <button type="button" class="btn btn-sm btn-outline-light rounded-pill d-none align-items-center gap-1 px-2 px-md-3" id="pwaInstallTopbarBtn" title="Instalar Devioz 24 como aplicación" style="border-color: rgba(255,255,255,0.28); background: rgba(255,255,255,0.08); font-size: 0.78rem;">
+        <button type="button" class="btn btn-sm btn-outline-light rounded-pill d-none align-items-center gap-1 px-2 px-md-3" id="pwaInstallTopbarBtn" title="Instalar <?= e(app_name()) ?> como aplicación" style="border-color: rgba(255,255,255,0.28); background: rgba(255,255,255,0.08); font-size: 0.78rem;">
             <i class="fa-solid fa-download" aria-hidden="true"></i>
             <span class="d-none d-md-inline">Instalar App</span>
         </button>
@@ -122,7 +122,7 @@ $currentUri = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '/';
                         <button type="button" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2 px-3 w-100 text-start" id="pwaInstallMenuBtn">
                             <span class="d-flex align-items-center gap-2 text-dark">
                                 <i class="fa-solid fa-mobile-screen-button text-success"></i>
-                                <span>Instalar App Devioz 24</span>
+                                <span>Instalar App <?= e(app_name()) ?></span>
                             </span>
                             <span class="badge bg-success px-2 py-1" id="pwaInstallMenuBadge" style="font-size: 0.65rem; border-radius: 4px;">Instalar</span>
                         </button>

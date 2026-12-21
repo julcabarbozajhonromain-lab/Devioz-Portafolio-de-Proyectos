@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Devioz 24 — Catálogo de Sustentaciones en Video (Devioz Reels)
+ * Devioz Store — Catálogo de Sustentaciones en Video (Devioz Reels)
  * Estilo Bilibili ("Bibi") con Vidrio Líquido (Liquid Glass), Botón Azul Play al Hover y Modal Cinema
  */
 ?>
@@ -162,7 +162,7 @@ declare(strict_types=1);
         <div class="bili-cinema-header">
             <div class="d-flex align-items-center gap-2 text-truncate me-3">
                 <span class="badge px-2.5 py-1 rounded-pill fw-bold text-uppercase cinema-brand-badge" style="font-size: 0.65rem;">
-                    <i class="fa-solid fa-circle-play me-1"></i> Devioz24 Cinema
+                    <i class="fa-solid fa-circle-play me-1"></i> <?= e(app_name()) ?> Cinema
                 </span>
                 <span class="small d-none d-md-inline cinema-header-org" style="font-size: 13px;">| Devioz Technology Solutions</span>
             </div>

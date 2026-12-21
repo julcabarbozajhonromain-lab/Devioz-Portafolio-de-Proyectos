@@ -6,8 +6,33 @@ use App\Core\Auth;
 use App\Core\Session;
 
 /**
- * Devioz 24 — Funciones Helper Globales
+ * Devioz Store — Funciones Helper Globales
  */
+
+if (!function_exists('app_name')) {
+    /**
+     * Retorna el nombre comercial centralizado de la plataforma (config/app.php -> APP_NAME).
+     */
+    function app_name(): string
+    {
+        return (string)config('app.name', 'Devioz Store');
+    }
+}
+
+if (!function_exists('app_name_html')) {
+    /**
+     * Renderiza el nombre comercial resaltando la segunda palabra con el color primario de marca.
+     */
+    function app_name_html(): string
+    {
+        $name = trim(app_name());
+        $parts = preg_split('/\s+/', $name, 2);
+        if (is_array($parts) && count($parts) === 2) {
+            return e($parts[0]) . '<span style="color: var(--ui-primary);"> ' . e($parts[1]) . '</span>';
+        }
+        return e($name);
+    }
+}
 
 if (!function_exists('e')) {
     /**

@@ -27,7 +27,7 @@ class HomeController extends BaseController
         );
 
         return $this->view('home/index', [
-            'title' => 'Devioz | Software, IA aplicada y servicios tecnologicos',
+            'title' => app_name() . ' | Software, IA aplicada y servicios tecnológicos',
             'featuredProjects' => $featuredProjects,
             'reelProjects' => $reelProjects,
         ], null);

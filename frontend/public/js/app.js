@@ -1,5 +1,5 @@
 /**
- * DEVIOZ 24 — JavaScript Enterprise Suite v3.0 (Devioz UI/UX Architecture)
+ * DEVIOZ STORE — JavaScript Enterprise Suite v3.0 (Devioz UI/UX Architecture)
  * Video Lightbox, Reels (Shorts), Command Palette (Ctrl+K), Modales & Kanban
  */
 
@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             if (typeof fn === 'function') fn();
         } catch (e) {
-            console.warn(`[Devioz 24] Error inicializando módulo ${name}:`, e);
+            console.warn(`[${window.APP_NAME || 'Devioz Store'}] Error inicializando módulo ${name}:`, e);
         }
     });
 });
@@ -243,7 +243,7 @@ function initPwaServiceWorker() {
             else alert(msg);
             return;
         }
-        const fallbackMsg = 'Abre el menú de tu navegador y selecciona "Instalar Devioz 24" o "Añadir a pantalla de inicio".';
+        const fallbackMsg = `Abre el menú de tu navegador y selecciona "Instalar ${window.APP_NAME || 'Devioz Store'}" o "Añadir a pantalla de inicio".`;
         if (typeof window.showToast === 'function') window.showToast(fallbackMsg, 'info');
         else alert(fallbackMsg);
     };
@@ -260,7 +260,7 @@ function initPwaServiceWorker() {
             menuInstallBadge.className = 'badge bg-secondary px-2 py-1';
         }
         if (typeof window.showToast === 'function') {
-            window.showToast('¡Devioz 24 instalada correctamente!', 'success');
+            window.showToast(`¡${window.APP_NAME || 'Devioz Store'} instalada correctamente!`, 'success');
         }
     });
 }
@@ -2191,7 +2191,7 @@ function loadDashboardPeriodStats(period, label) {
             }
         })
         .catch((err) => {
-            console.warn('[Devioz 24] Error cargando estadísticas del periodo:', err);
+            console.warn(`[${window.APP_NAME || 'Devioz Store'}] Error cargando estadísticas del periodo:`, err);
             renderDashboardActivityChart(canvas, null, null);
         });
 }

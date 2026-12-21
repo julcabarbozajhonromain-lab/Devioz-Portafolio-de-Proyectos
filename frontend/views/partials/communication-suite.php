@@ -95,7 +95,7 @@ if (!$currentUser) return;
             </button>
         </form>
         <div class="text-center text-muted" style="font-size: 0.65rem; margin-top: 4px;">
-            DEVIOZ 24 &bull; COMUNICACIÓN OFICIAL CIFRADA
+            <?= e(strtoupper(app_name())) ?> &bull; COMUNICACIÓN OFICIAL CIFRADA
         </div>
     </div>
 </div>

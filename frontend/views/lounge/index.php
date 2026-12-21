@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Devioz 24 — Vista de TechFeed / Dev Lounge (Comunidad Devioz)
+ * Devioz Store — Vista de TechFeed / Dev Lounge (Comunidad Devioz)
  * Ticker continuo minimalista, feed horizontal estilo red social y compositor con autorelleno resiliente por URL.
  */
 

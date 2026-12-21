@@ -12,7 +12,7 @@ use App\Models\Sede;
 use App\Models\User;
 
 /**
- * Devioz 24 — Controlador de Autenticación y Registro
+ * Devioz Store — Controlador de Autenticación y Registro
  */
 class AuthController extends BaseController
 {
@@ -23,7 +23,7 @@ class AuthController extends BaseController
         }
 
         return $this->view('auth/login', [
-            'title' => 'Iniciar Sesión — Devioz 24',
+            'title' => 'Iniciar Sesión — ' . app_name(),
         ], 'auth');
     }
 
@@ -61,7 +61,7 @@ class AuthController extends BaseController
         }
 
         return $this->view('auth/register', [
-            'title' => 'Registro de Desarrollador — Devioz 24',
+            'title' => 'Registro de Desarrollador — ' . app_name(),
         ], 'auth');
     }
 

@@ -7,7 +7,7 @@ declare(strict_types=1);
 <section class="card-custom p-4" style="max-width: 760px;">
     <div class="mb-4">
         <h1 class="h4 fw-bold mb-1">Fondos del sistema</h1>
-        <p class="text-secondary mb-0">Sube una imagen para usarla como fondo global de Devioz 24.</p>
+        <p class="text-secondary mb-0">Sube una imagen para usarla como fondo global de <?= e(app_name()) ?>.</p>
     </div>
 
     <?php if (empty($settingsTableAvailable)): ?>

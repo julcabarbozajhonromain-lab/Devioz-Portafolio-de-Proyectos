@@ -16,7 +16,7 @@ use App\Policies\ProjectPolicy;
 use App\Services\ProjectStatusTransition;
 
 /**
- * Devioz 24 — Controlador de Gestión de Proyectos
+ * Devioz Store — Controlador de Gestión de Proyectos
  */
 class ProjectController extends BaseController
 {
@@ -86,7 +86,7 @@ class ProjectController extends BaseController
         ];
 
         return $this->view('projects/index', [
-            'title'        => 'Gestión de Proyectos & SDLC — Devioz 24',
+            'title'        => 'Gestión de Proyectos & SDLC — ' . app_name(),
             'projects'     => $projects,
             'search'       => $search,
             'status'       => $status,
@@ -145,7 +145,7 @@ class ProjectController extends BaseController
         }
 
         return $this->view('projects/show', [
-            'title'              => "{$project->name} — Devioz 24",
+            'title'              => "{$project->name} — " . app_name(),
             'project'            => $project,
             'milestones'         => $milestones,
             'deliveries'         => $deliveries,
@@ -185,7 +185,7 @@ class ProjectController extends BaseController
         $nextCode = Project::generateNextCode();
 
         return $this->view('projects/create', [
-            'title'      => 'Asignar Nuevo Proyecto — Devioz 24',
+            'title'      => 'Asignar Nuevo Proyecto — ' . app_name(),
             'developers' => $availableDevelopers,
             'nextCode'   => $nextCode,
         ]);
@@ -327,7 +327,7 @@ class ProjectController extends BaseController
         $developers = User::whereRaw("role = 'developer' AND active = 1 AND deleted_at IS NULL", [], 'name ASC');
 
         return $this->view('projects/edit', [
-            'title'      => "Editar {$project->code} — Devioz 24",
+            'title'      => "Editar {$project->code} — " . app_name(),
             'project'    => $project,
             'developers' => $developers,
         ]);

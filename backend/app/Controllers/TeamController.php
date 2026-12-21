@@ -13,7 +13,7 @@ use App\Models\Sede;
 use App\Models\User;
 
 /**
- * Devioz 24 — Directorio y CRUD de Talento Técnico / Consultores
+ * Devioz Store — Directorio y CRUD de Talento Técnico / Consultores
  */
 class TeamController extends BaseController
 {
@@ -95,7 +95,7 @@ class TeamController extends BaseController
         ];
 
         return $this->view('team/index', [
-            'title'   => 'Directorio de Talento & Equipo — Devioz 24',
+            'title'   => 'Directorio de Talento & Equipo — ' . app_name(),
             'members' => $members,
             'search'  => $search,
             'sede'    => $sede,

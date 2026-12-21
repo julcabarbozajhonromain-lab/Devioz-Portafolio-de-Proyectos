@@ -11,7 +11,7 @@ use App\Models\Project;
 use App\Models\User;
 
 /**
- * Devioz 24 — Controlador del Panel de Control (Dashboard)
+ * Devioz Store — Controlador del Panel de Control (Dashboard)
  */
 class DashboardController extends BaseController
 {
@@ -161,7 +161,7 @@ class DashboardController extends BaseController
         );
 
         return $this->view('dashboard/developer', [
-            'title'               => 'Mi Panel — Devioz 24',
+            'title'               => 'Mi Panel — ' . app_name(),
             'project'             => $activeProject,
             'selectedPeriod'      => $selectedPeriod,
             'selectedPeriodLabel' => $selectedPeriodLabel,

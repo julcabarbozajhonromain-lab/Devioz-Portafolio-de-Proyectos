@@ -54,11 +54,11 @@ if (!function_exists('devioz_parse_video')) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?= csrf_token() ?>">
     <meta name="app-url" content="<?= rtrim(url('/'), '/') ?>">
-    <meta name="description" content="Devioz: consultor&iacute;a tecnol&oacute;gica, desarrollo de software e inteligencia artificial aplicada.">
-    <meta name="keywords" content="Devioz, consultoría tecnológica, desarrollo de software, inteligencia artificial, automatización, cloud, DevOps, seguridad y calidad de software">
+    <meta name="description" content="<?= e(app_name()) ?>: consultor&iacute;a tecnol&oacute;gica, desarrollo de software e inteligencia artificial aplicada.">
+    <meta name="keywords" content="<?= e(app_name()) ?>, Devioz, consultoría tecnológica, desarrollo de software, inteligencia artificial, automatización, cloud, DevOps, seguridad y calidad de software">
     <meta name="author" content="Devioz Technology Solutions">
 
-    <title><?= e($title ?? 'Devioz Technology Solutions — Fábrica de Software, Cloud & Aseguramiento de Calidad') ?></title>
+    <title><?= e($title ?? (app_name() . ' — Fábrica de Software, Cloud & Aseguramiento de Calidad')) ?></title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="<?= asset('images/devioz-icon.png') ?>">
@@ -1651,7 +1651,7 @@ if (!function_exists('devioz_parse_video')) {
 
             <div class="ui-modal-header p-3 px-4 border-bottom d-flex align-items-center justify-content-between" style="background: #F8FAFC;">
                 <div class="d-flex align-items-center gap-2">
-                    <img src="<?= asset('images/devioz-icon.png') ?>" alt="Devioz 24" width="26" height="26" class="rounded">
+                    <img src="<?= asset('images/devioz-icon.png') ?>" alt="<?= e(app_name()) ?>" width="26" height="26" class="rounded">
                     <div>
                         <h6 class="fw-bold mb-0 text-navy" id="modalAuthTitle">Acceso al equipo Devioz</h6>
                         <span class="text-muted" style="font-size: 0.72rem;" id="modalAuthSubtitle">Plataforma de proyectos y talento TI</span>
@@ -2031,7 +2031,7 @@ if (!function_exists('devioz_parse_video')) {
                 }
                 if (paneLogin) paneLogin.classList.toggle('d-none', isRegister);
                 if (paneRegister) paneRegister.classList.toggle('d-none', !isRegister);
-                if (authTitle) authTitle.textContent = isRegister ? 'Crear cuenta en Devioz 24' : 'Acceso al equipo Devioz';
+                if (authTitle) authTitle.textContent = isRegister ? 'Crear cuenta en <?= e(app_name()) ?>' : 'Acceso al equipo Devioz';
                 if (authSubtitle) authSubtitle.textContent = isRegister ? 'Únete a la plataforma de proyectos y talento TI' : 'Plataforma de proyectos y talento TI';
 
                 const focusTarget = document.getElementById(isRegister ? 'authRegName' : 'authModalEmail');
