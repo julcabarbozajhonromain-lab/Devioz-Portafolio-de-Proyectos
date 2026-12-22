@@ -43,7 +43,7 @@ foreach ($customWallpapers as $wp) {
     <link rel="icon" type="image/png" href="<?= asset('images/devioz-icon.png') ?>">
     <link rel="manifest" href="<?= asset('manifest.webmanifest') ?>">
     <link rel="apple-touch-icon" sizes="192x192" href="<?= asset('images/icons/icon-192.png') ?>">
-    <meta name="theme-color" content="#0a1d56">
+    <meta name="theme-color" id="pwaThemeColorMeta" content="#111318">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -125,6 +125,8 @@ foreach ($customWallpapers as $wp) {
             var uiMode = readPref('devioz_ui_mode', defaults.surface);
             if (uiMode !== 'dark' && uiMode !== 'light') uiMode = defaults.surface;
             document.documentElement.setAttribute('data-theme', uiMode);
+            var themeMeta = document.getElementById('pwaThemeColorMeta');
+            if (themeMeta) themeMeta.setAttribute('content', uiMode === 'light' ? '#FFFFFF' : '#111318');
 
             var accent = readPref('devioz_accent_color', defaults.accent) || defaults.accent;
             document.documentElement.setAttribute('data-accent', accent);

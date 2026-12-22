@@ -358,9 +358,15 @@ function initWallpaperCustomizer() {
     let accentBeforeModal = currentAccent;
     let modalSavedExplicitly = false;
 
+    function syncPwaThemeColor(mode) {
+        const meta = document.getElementById('pwaThemeColorMeta') || document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', mode === 'light' ? '#FFFFFF' : '#111318');
+    }
+
     function applyUiMode(mode, persist = false) {
         const normalized = mode === 'light' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', normalized);
+        syncPwaThemeColor(normalized);
         currentUiMode = normalized;
         if (persist) writeUserPref('devioz_ui_mode', normalized);
         document.querySelectorAll('.js-ui-mode-btn').forEach(btn => {
@@ -368,6 +374,7 @@ function initWallpaperCustomizer() {
             btn.classList.toggle('active', active);
             btn.setAttribute('aria-pressed', String(active));
         });
+        if (typeof window.refreshDashboardChartTheme === 'function') window.refreshDashboardChartTheme();
     }
 
     function applyAccent(accentKey, persist = false) {
@@ -381,6 +388,7 @@ function initWallpaperCustomizer() {
             dot.classList.toggle('active', active);
             dot.setAttribute('aria-pressed', String(active));
         });
+        if (typeof window.refreshDashboardChartTheme === 'function') window.refreshDashboardChartTheme();
     }
 
     function applyTheme(themeKey, persist = false, markAsPersonalChoice = false) {
@@ -2210,11 +2218,53 @@ function initCopyButtons() {
 
 let dashboardChartInstance = null;
 
+function getChartThemePalette() {
+    const cs = getComputedStyle(document.documentElement);
+    const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+    return {
+        accent: (cs.getPropertyValue('--ds-accent') || '').trim() || '#84CC16',
+        accentSoft: (cs.getPropertyValue('--ds-accent-soft') || '').trim() || 'rgba(132, 204, 22, 0.14)',
+        text: (cs.getPropertyValue('--ds-text') || '').trim() || (isDark ? '#F1F5F9' : '#18212F'),
+        muted: (cs.getPropertyValue('--ds-text-muted') || '').trim() || (isDark ? '#A1AAB8' : '#475569'),
+        grid: isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(24, 33, 47, 0.08)',
+        surface: (cs.getPropertyValue('--ds-surface') || '').trim() || (isDark ? '#20242B' : '#FFFFFF'),
+        border: (cs.getPropertyValue('--ds-border') || '').trim() || (isDark ? '#30363F' : '#DCE1E8'),
+    };
+}
+
+window.refreshDashboardChartTheme = function () {
+    if (!dashboardChartInstance) return;
+    const p = getChartThemePalette();
+    const ds = dashboardChartInstance.data?.datasets?.[0];
+    if (ds) {
+        ds.borderColor = p.accent;
+        ds.backgroundColor = p.accentSoft;
+        ds.pointBackgroundColor = p.accent;
+        ds.pointBorderColor = p.surface;
+    }
+    if (dashboardChartInstance.options?.scales?.y) {
+        dashboardChartInstance.options.scales.y.grid.color = p.grid;
+        dashboardChartInstance.options.scales.y.ticks.color = p.muted;
+    }
+    if (dashboardChartInstance.options?.scales?.x) {
+        dashboardChartInstance.options.scales.x.ticks.color = p.muted;
+    }
+    if (dashboardChartInstance.options?.plugins?.tooltip) {
+        dashboardChartInstance.options.plugins.tooltip.backgroundColor = p.surface;
+        dashboardChartInstance.options.plugins.tooltip.titleColor = p.text;
+        dashboardChartInstance.options.plugins.tooltip.bodyColor = p.muted;
+        dashboardChartInstance.options.plugins.tooltip.borderColor = p.border;
+        dashboardChartInstance.options.plugins.tooltip.borderWidth = 1;
+    }
+    dashboardChartInstance.update('none');
+};
+
 function renderDashboardActivityChart(canvas, labels, hours) {
     if (dashboardChartInstance) {
         dashboardChartInstance.destroy();
     }
 
+    const p = getChartThemePalette();
     dashboardChartInstance = new Chart(canvas, {
         type: 'line',
         data: {
@@ -2223,14 +2273,14 @@ function renderDashboardActivityChart(canvas, labels, hours) {
                 {
                     label: 'Horas Trabajadas Reportadas',
                     data: (hours && hours.length) ? hours : [4, 6, 7.5, 5, 8, 3, 2],
-                    borderColor: '#10B981',
-                    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                    borderColor: p.accent,
+                    backgroundColor: p.accentSoft,
                     fill: true,
                     tension: 0.35,
                     borderWidth: 2.5,
                     pointRadius: 4,
-                    pointBackgroundColor: '#10B981',
-                    pointBorderColor: '#ffffff',
+                    pointBackgroundColor: p.accent,
+                    pointBorderColor: p.surface,
                     pointBorderWidth: 2,
                 },
             ],
@@ -2241,6 +2291,11 @@ function renderDashboardActivityChart(canvas, labels, hours) {
             plugins: {
                 legend: { display: false },
                 tooltip: {
+                    backgroundColor: p.surface,
+                    titleColor: p.text,
+                    bodyColor: p.muted,
+                    borderColor: p.border,
+                    borderWidth: 1,
                     callbacks: {
                         label: (ctx) => ` ${ctx.parsed.y} hrs de actividad`
                     }
@@ -2249,12 +2304,12 @@ function renderDashboardActivityChart(canvas, labels, hours) {
             scales: {
                 y: {
                     beginAtZero: true,
-                    grid: { color: 'rgba(31, 41, 55, 0.08)' },
-                    ticks: { color: '#78909C' },
+                    grid: { color: p.grid },
+                    ticks: { color: p.muted },
                 },
                 x: {
                     grid: { display: false },
-                    ticks: { color: '#78909C' },
+                    ticks: { color: p.muted },
                 },
             },
         },
