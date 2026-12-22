@@ -42,9 +42,6 @@ foreach ($projects as $p) {
         <h4 class="fw-bold mb-0 page-header-title text-white" style="letter-spacing: -0.01em;">
             Proyectos & Entregables SDLC
         </h4>
-        <div class="page-header-subtitle text-white-50 small mt-1">
-            Gestión de ciclo de vida de software, compuertas QA y entregables para clientes corporativos
-        </div>
     </div>
     <div class="d-flex align-items-center gap-2 flex-wrap">
         <button type="button" class="btn btn-ghost btn-sm d-flex align-items-center gap-1" onclick="window.print()" title="Imprimir catálogo">
@@ -121,7 +118,7 @@ foreach ($projects as $p) {
             </div>
         </div>
         <div class="col-md-3 col-lg-3">
-            <select name="sede" id="projectSedeSelect" class="form-select form-select-custom w-100" onchange="document.getElementById('projectFilterForm').submit()">
+            <select name="sede" id="projectSedeSelect" aria-label="Filtrar por sede operativa" class="form-select form-select-custom w-100" onchange="document.getElementById('projectFilterForm').submit()">
                 <option value="">Todas las Sedes Operativas</option>
                 <?php foreach (sedes() as $sedeOption): ?>
                     <option value="<?= e($sedeOption) ?>" <?= $sede === $sedeOption ? 'selected' : '' ?>><?= e($sedeOption) ?></option>
@@ -155,7 +152,7 @@ foreach ($projects as $p) {
                 $searchIndex = strtolower(e($p->code . ' ' . $p->name . ' ' . $p->clientName() . ' ' . ($dev ? $dev->name : '') . ' ' . $p->sede));
             ?>
             <div class="col-md-6 col-xl-4 project-item-card" data-search="<?= $searchIndex ?>">
-                <div class="card-custom h-100 hover-lift d-flex flex-column overflow-hidden" style="border: 1px solid #DBE2E8;">
+                <div class="card-custom h-100 hover-lift d-flex flex-column overflow-hidden">
                     <div style="height: 140px; position: relative; overflow: hidden; cursor: pointer;" class="p-3 d-flex justify-content-between align-items-start" data-sidepanel-project="<?= $p->id ?>" title="Clic para inspección rápida (SidePanel)">
                         <img src="<?= e($p->coverUrl()) ?>" alt="<?= e($p->name) ?>" class="position-absolute top-0 start-0 w-100 h-100" style="object-fit: cover;" loading="lazy">
                         <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(to bottom, rgba(31, 41, 55, 0.45) 0%, rgba(31, 41, 55, 0.82) 100%);"></div>
@@ -180,7 +177,7 @@ foreach ($projects as $p) {
                                     <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.65rem;">En Galería</span>
                                 <?php endif; ?>
                             </div>
-                            <h5 class="fw-bold mb-2" style="color: #1F2937; font-size: 1.05rem; cursor: pointer;" data-sidepanel-project="<?= $p->id ?>"><?= e($p->name) ?></h5>
+                            <h5 class="fw-bold mb-2" style="font-size: 1.05rem; cursor: pointer;" data-sidepanel-project="<?= $p->id ?>"><?= e($p->name) ?></h5>
                             <p class="text-secondary small mb-3 text-truncate-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.82rem;">
                                 <?= e($p->description ?: 'Proyecto de consultoría de software enterprise.') ?>
                             </p>
@@ -188,11 +185,11 @@ foreach ($projects as $p) {
 
                         <div>
                             <!-- Desarrollador Responsable -->
-                            <div class="d-flex align-items-center gap-2 p-2 rounded-2 my-2" style="background: #F8FAFB; border: 1px solid #E0E8ED;">
+                            <div class="d-flex align-items-center gap-2 p-2 rounded-2 my-2 project-dev-card">
                                 <img src="<?= e($dev ? $dev->avatarUrl() : '') ?>" class="rounded-circle" width="28" height="28" loading="lazy" alt="Avatar" style="object-fit: cover;">
                                 <div class="overflow-hidden min-w-0">
-                                    <div class="fw-semibold small text-truncate" style="color: #1F2937; font-size: 0.78rem;"><?= e($dev ? $dev->name : 'No asignado') ?></div>
-                                    <div class="text-muted text-truncate" style="font-size: 0.68rem;"><?= e($dev ? $dev->email : '') ?></div>
+                                    <div class="fw-semibold small text-truncate project-dev-name" style="font-size: 0.78rem;"><?= e($dev ? $dev->name : 'No asignado') ?></div>
+                                    <div class="text-muted text-truncate project-dev-email" style="font-size: 0.68rem;"><?= e($dev ? $dev->email : '') ?></div>
                                 </div>
                             </div>
 
@@ -201,7 +198,7 @@ foreach ($projects as $p) {
                                     Avance: <strong class="text-emerald"><?= $p->progressPercentage() ?>%</strong>
                                 </div>
                                 <div class="d-flex gap-2">
-                                    <button type="button" class="btn btn-ghost btn-sm border" data-sidepanel-project="<?= $p->id ?>" title="Inspección Rápida (SidePanel)" style="color: #10B981;">
+                                    <button type="button" class="btn btn-ghost btn-sm border" data-sidepanel-project="<?= $p->id ?>" title="Inspección Rápida (SidePanel)">
                                         <i class="fa-solid fa-table-columns"></i>
                                     </button>
                                     <a href="<?= url("/projects/{$p->id}") ?>" class="btn btn-brand btn-sm">Ver Proyecto</a>

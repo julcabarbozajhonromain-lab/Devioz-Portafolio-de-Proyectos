@@ -12,9 +12,6 @@ $unassignedProjects = $unassignedProjects ?? [];
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
     <div>
         <h4 class="fw-bold mb-0 page-header-title text-white">Matriz de Asignaciones de Talento</h4>
-        <div class="page-header-subtitle text-white-50 small mt-1">
-            Gestión operativa integral: Asignación, Reasignación, Liberación y Retiro de Proyectos SDLC
-        </div>
     </div>
     <div class="d-flex align-items-center gap-2">
         <a href="<?= url('/projects/create') ?>" class="btn btn-devioz-green btn-sm d-flex align-items-center gap-1 shadow-sm">

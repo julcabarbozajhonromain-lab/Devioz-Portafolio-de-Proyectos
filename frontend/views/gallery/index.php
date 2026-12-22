@@ -10,8 +10,7 @@ declare(strict_types=1);
 <!-- Header de la Galería -->
 <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
     <div>
-        <h3 class="fw-bold mb-1 page-header-title text-white">Galería Enterprise de Proyectos</h3>
-        <p class="page-header-subtitle text-white-50 small mb-0">Portafolio oficial de software corporativo desarrollado por ingenieros Devioz</p>
+        <h3 class="fw-bold mb-0 page-header-title text-white">Galería Enterprise de Proyectos</h3>
     </div>
 </div>
 

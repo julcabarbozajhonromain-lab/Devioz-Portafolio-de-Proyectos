@@ -93,8 +93,6 @@ a:hover {
 .sidebar {
     width: var(--sidebar-width);
     background: rgba(14, 22, 45, 0.52) !important;
-    backdrop-filter: blur(25px) saturate(190%) !important;
-    -webkit-backdrop-filter: blur(25px) saturate(190%) !important;
     border-right: 1px solid rgba(255, 255, 255, 0.10) !important;
     position: fixed;
     top: 0;
@@ -182,8 +180,6 @@ a:hover {
     border: 1px solid rgba(225, 246, 255, 0.24);
     border-radius: 999px;
     box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.42), 0 0 7px rgba(56, 156, 255, 0.2);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
 }
 
 .sidebar-menu:hover::-webkit-scrollbar-thumb {
@@ -206,8 +202,6 @@ a:hover {
     border: 1px solid rgba(225, 246, 255, 0.24);
     border-radius: 999px;
     box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.42), 0 0 7px rgba(56, 156, 255, 0.2);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
 }
 
 *::-webkit-scrollbar-thumb:hover {
@@ -545,8 +539,6 @@ html::-webkit-scrollbar-thumb:hover {
 .topbar {
     height: var(--header-height);
     background: rgba(14, 22, 45, 0.52) !important;
-    backdrop-filter: blur(25px) saturate(190%) !important;
-    -webkit-backdrop-filter: blur(25px) saturate(190%) !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
     position: sticky;
     top: 0;
@@ -886,8 +878,6 @@ html::-webkit-scrollbar-thumb:hover {
 /* 2. Barra Superior de Filtros y Búsqueda Liquid Glass */
 .bili-feed-header {
     background: rgba(255, 255, 255, 0.07);
-    backdrop-filter: blur(16px) saturate(180%);
-    -webkit-backdrop-filter: blur(16px) saturate(180%);
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 16px;
     padding: 1rem 1.25rem;
@@ -904,8 +894,6 @@ html::-webkit-scrollbar-thumb:hover {
 
 .bili-filter-btn {
     background: rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.16);
     color: rgba(255, 255, 255, 0.85);
     font-size: 0.80rem;
@@ -937,26 +925,25 @@ html::-webkit-scrollbar-thumb:hover {
 }
 
 .bili-search-input {
-    background: rgba(255, 255, 255, 0.08) !important;
-    backdrop-filter: blur(10px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.18) !important;
-    border-radius: 20px !important;
-    color: #FFFFFF !important;
-    font-size: 0.82rem !important;
-    padding: 6px 14px 6px 36px !important;
+    background: var(--ds-input-bg);
+    border: 1px solid var(--ds-border);
+    border-radius: 20px;
+    color: var(--ds-text);
+    font-size: 0.82rem;
+    padding: 6px 14px 6px 36px;
     width: 100%;
-    transition: all 0.2s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .bili-search-input:focus {
-    background: rgba(255, 255, 255, 0.14) !important;
-    border-color: #10B981 !important;
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25) !important;
-    outline: none !important;
+    background: var(--ds-input-bg);
+    border-color: var(--ds-accent);
+    box-shadow: 0 0 0 3px var(--ds-focus-ring);
+    outline: none;
 }
 
 .bili-search-input::placeholder {
-    color: rgba(255, 255, 255, 0.5) !important;
+    color: var(--ds-text-muted);
 }
 
 .bili-search-icon {
@@ -996,7 +983,7 @@ html::-webkit-scrollbar-thumb:hover {
     }
 }
 
-/* 4. Tarjeta Bilibili Liquid Glass con Chasis Protector de Contraste */
+/* 4. Tarjeta Devioz Reels Sólida Corporativa (sin Liquid Glass) */
 .bili-card {
     display: flex;
     flex-direction: column;
@@ -1004,21 +991,19 @@ html::-webkit-scrollbar-thumb:hover {
     cursor: pointer;
     position: relative;
     user-select: none;
-    background: rgba(14, 22, 45, 0.65) !important;
-    backdrop-filter: blur(20px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
-    border-radius: 16px !important;
-    padding: 8px 8px 12px 8px !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28) !important;
-    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    border-radius: 16px;
+    padding: 8px 8px 12px 8px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .bili-card:hover {
-    transform: translateY(-5px);
-    background: rgba(18, 30, 60, 0.82) !important;
-    border-color: rgba(16, 185, 129, 0.55) !important;
-    box-shadow: 0 16px 36px rgba(16, 185, 129, 0.25), 0 0 20px rgba(16, 185, 129, 0.15) !important;
+    transform: translateY(-4px);
+    background: var(--ds-surface);
+    border-color: var(--ds-accent);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
 }
 
 /* 5. Caja del Poster con Proporción Vertical (~3:4) */
@@ -1075,8 +1060,6 @@ html::-webkit-scrollbar-thumb:hover {
     top: 8px;
     left: 8px;
     background: rgba(11, 17, 36, 0.75);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.2);
     color: #10B981;
     font-size: 0.65rem;
@@ -1092,8 +1075,6 @@ html::-webkit-scrollbar-thumb:hover {
     position: absolute;
     inset: 0;
     background: linear-gradient(180deg, rgba(8, 14, 30, 0.15) 0%, rgba(8, 14, 30, 0.75) 45%, rgba(6, 11, 26, 0.96) 100%);
-    backdrop-filter: blur(14px) saturate(180%);
-    -webkit-backdrop-filter: blur(14px) saturate(180%);
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -1118,8 +1099,6 @@ html::-webkit-scrollbar-thumb:hover {
 
 .bili-tag-pill {
     background: rgba(255, 255, 255, 0.18);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
     border: 1px solid rgba(255, 255, 255, 0.28);
     color: #FFFFFF;
     font-size: 0.68rem;
@@ -1173,24 +1152,24 @@ html::-webkit-scrollbar-thumb:hover {
 [data-theme="light"] .ui-reel-card .bili-card-title,
 .bili-card .bili-card-title,
 [data-theme="light"] .bili-card .bili-card-title {
-    font-size: 0.85rem !important;
-    font-weight: 600 !important;
-    line-height: 1.35 !important;
-    margin-bottom: 6px !important;
-    color: #FFFFFF !important;
-    display: -webkit-box !important;
-    -webkit-line-clamp: 2 !important;
-    -webkit-box-orient: vertical !important;
-    overflow: hidden !important;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.75) !important;
-    transition: color 0.15s ease !important;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.35;
+    margin-bottom: 6px;
+    color: var(--ds-text);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-shadow: none;
+    transition: color 0.15s ease;
 }
 
 .bili-card:hover .bili-card-title,
 .ui-reel-card:hover .bili-card-title,
 [data-theme="light"] .bili-card:hover .bili-card-title,
 [data-theme="light"] .ui-reel-card:hover .bili-card-title {
-    color: #10B981 !important;
+    color: var(--ds-accent-text);
 }
 
 .bili-dev-line,
@@ -1199,22 +1178,22 @@ html::-webkit-scrollbar-thumb:hover {
 [data-theme="light"] .ui-reel-card .bili-dev-line,
 .bili-card .bili-dev-line,
 [data-theme="light"] .bili-card .bili-dev-line {
-    display: flex !important;
-    align-items: center !important;
-    gap: 6px !important;
-    font-size: 0.72rem !important;
-    color: rgba(255, 255, 255, 0.92) !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85) !important;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    color: var(--ds-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-shadow: none;
 }
 
 .bili-dev-line span,
 .ui-reel-card .bili-dev-line span,
 [data-theme="light"] .bili-dev-line span,
 [data-theme="light"] .ui-reel-card .bili-dev-line span {
-    color: rgba(255, 255, 255, 0.92) !important;
+    color: var(--ds-text);
 }
 
 .bili-dev-avatar {
@@ -1252,8 +1231,6 @@ html::-webkit-scrollbar-thumb:hover {
     max-width: 1260px;
     max-height: 94vh;
     background: rgba(15, 23, 42, 0.90);
-    backdrop-filter: blur(25px) saturate(190%);
-    -webkit-backdrop-filter: blur(25px) saturate(190%);
     border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 20px;
     box-shadow: 0 25px 65px rgba(0, 0, 0, 0.8), 0 0 45px rgba(16, 185, 129, 0.25);
@@ -1660,7 +1637,6 @@ html::-webkit-scrollbar-thumb:hover {
     width: 48px;
     height: 240px;
     background: rgba(15, 23, 42, 0.78);
-    backdrop-filter: blur(14px);
     border: 2px solid rgba(255, 255, 255, 0.22);
     border-radius: 28px;
     box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65), inset 0 0 14px rgba(255, 255, 255, 0.12);
@@ -2129,7 +2105,6 @@ html::-webkit-scrollbar-thumb:hover {
 .spiral-card-theatre-btn {
     border: 1px solid rgba(255, 255, 255, 0.25);
     background: rgba(0, 0, 0, 0.55);
-    backdrop-filter: blur(4px);
     color: #ffffff !important;
     border-radius: 6px;
     width: 22px;
@@ -2193,7 +2168,6 @@ html::-webkit-scrollbar-thumb:hover {
 .spiral-player-close-btn {
     border: none;
     background: rgba(24, 24, 27, 0.85);
-    backdrop-filter: blur(4px);
     border: 1px solid rgba(255, 255, 255, 0.25);
     color: #ffffff !important;
     font-size: 0.68rem;
@@ -2282,7 +2256,6 @@ html::-webkit-scrollbar-thumb:hover {
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.75);
-    backdrop-filter: blur(6px);
     z-index: 1060;
     display: none;
     align-items: flex-start;
@@ -3245,10 +3218,10 @@ html::-webkit-scrollbar-thumb:hover {
 
 /* Botones de Acción Estilo GitLab */
 .gl-btn-primary {
-    background-color: #108548;
-    border: 1px solid #108548;
-    color: #ffffff !important;
-    font-weight: 500;
+    background-color: var(--ds-accent);
+    border: 1px solid var(--ds-accent);
+    color: var(--ds-accent-fg);
+    font-weight: 700;
     font-size: 0.84rem;
     padding: 0.45rem 0.95rem;
     border-radius: 4px;
@@ -3564,8 +3537,6 @@ body,
 .topbar,
 [data-ui-mode="devioz"] .topbar {
     background-color: rgba(14, 22, 45, 0.78) !important;
-    backdrop-filter: blur(18px) !important;
-    -webkit-backdrop-filter: blur(18px) !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15) !important;
 }
@@ -3669,8 +3640,6 @@ body,
 .sidebar,
 [data-ui-mode="devioz"] .sidebar {
     background-color: rgba(14, 22, 45, 0.88) !important;
-    backdrop-filter: blur(20px) !important;
-    -webkit-backdrop-filter: blur(20px) !important;
     border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
     -webkit-font-smoothing: antialiased !important;
     -moz-osx-font-smoothing: grayscale !important;
@@ -3747,23 +3716,22 @@ body,
 
 .sidebar .nav-link-custom.active,
 [data-ui-mode="devioz"] .sidebar .nav-link-custom.active {
-    color: #FFFFFF !important;
-    background-color: rgba(16, 185, 129, 0.35) !important;
-    border: 1px solid rgba(16, 185, 129, 0.5) !important;
-    font-weight: 600 !important;
+    color: var(--ds-accent-text);
+    background-color: var(--ds-accent-soft);
+    border: 1px solid var(--ds-accent);
+    font-weight: 600;
 }
 
 .sidebar .nav-link-custom .icon-wrapper,
 [data-ui-mode="devioz"] .sidebar .nav-link-custom .icon-wrapper {
-    color: #A5C8ED !important;
+    color: var(--ds-text-muted);
 }
-
 
 .sidebar .nav-link-custom:hover .icon-wrapper,
 .sidebar .nav-link-custom.active .icon-wrapper,
 [data-ui-mode="devioz"] .sidebar .nav-link-custom:hover .icon-wrapper,
 [data-ui-mode="devioz"] .sidebar .nav-link-custom.active .icon-wrapper {
-    color: #FFFFFF !important;
+    color: var(--ds-accent-text);
 }
 
 .sidebar .sidebar-group-toggle,
@@ -3870,7 +3838,7 @@ body,
 
 .sidebar .sidebar-user-name,
 [data-ui-mode="devioz"] .sidebar .sidebar-user-name {
-    color: #FFFFFF !important;
+    color: var(--ds-text);
 }
 
 .sidebar .sidebar-user-action i,
@@ -4090,24 +4058,24 @@ body,
 .btn-devioz-ghost,
 [data-ui-mode="devioz"] .btn-ghost,
 [data-ui-mode="devioz"] .btn-outline-secondary {
-    background-color: #FFFFFF !important;
-    border: 1px solid #D0D7DD !important;
-    color: #263238 !important;
-    border-radius: 7px !important;
-    font-weight: 500 !important;
-    font-size: 14px !important;
-    padding: 0.5rem 1rem !important;
-    box-shadow: none !important;
-    transform: none !important;
-    transition: all 0.15s ease !important;
+    background-color: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    color: var(--ds-text);
+    border-radius: 7px;
+    font-weight: 500;
+    font-size: 14px;
+    padding: 0.5rem 1rem;
+    box-shadow: none;
+    transform: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .btn-devioz-ghost:hover,
 [data-ui-mode="devioz"] .btn-ghost:hover,
 [data-ui-mode="devioz"] .btn-outline-secondary:hover {
-    background-color: #F4F7F9 !important;
-    border-color: #CBD5E1 !important;
-    color: #263238 !important;
+    background-color: var(--ds-surface-hover);
+    border-color: var(--ds-border-interactive);
+    color: var(--ds-text);
 }
 
 /* Avatar Devioz con Badge Flotante Estilizado e Indicador de Estado */
@@ -4982,7 +4950,6 @@ body,
         position: fixed;
         inset: 0;
         background: rgba(0, 0, 0, 0.6);
-        backdrop-filter: blur(2px);
         z-index: 1039;
     }
 
@@ -5391,8 +5358,6 @@ body,
     top: 0;
     z-index: 1000;
     background: #10B981;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
     border-bottom: 1px solid rgba(255, 255, 255, 0.2);
     transition: background-color 0.2s ease, border-color 0.2s ease;
 }
@@ -5759,8 +5724,6 @@ body,
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 1.25rem;
     box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.9), 0 0 35px rgba(16, 185, 129, 0.15);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
     overflow: hidden;
     position: relative;
     transition: transform 0.3s ease, box-shadow 0.3s ease;
@@ -5809,7 +5772,6 @@ body,
     font-weight: 700;
     color: #ffffff;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(12px);
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -6357,7 +6319,6 @@ body,
     color: #ffffff !important;
     border-color: rgba(255, 255, 255, 0.4) !important;
     background: rgba(0, 0, 0, 0.45) !important;
-    backdrop-filter: blur(6px);
 }
 
 .project-hero-banner .btn-ghost:hover,
@@ -6850,8 +6811,6 @@ body,
 .sidebar .sidebar-header,
 .sidebar .sidebar-menu {
     background: rgba(14, 22, 45, 0.52) !important;
-    backdrop-filter: blur(25px) saturate(190%) !important;
-    -webkit-backdrop-filter: blur(25px) saturate(190%) !important;
     border-right: 1px solid rgba(255, 255, 255, 0.10) !important;
     -webkit-font-smoothing: antialiased !important;
     -moz-osx-font-smoothing: grayscale !important;
@@ -6907,45 +6866,45 @@ body,
 }
 
 .sidebar .nav-link-custom:hover {
-    color: #FFFFFF !important;
-    background-color: #374151 !important;
+    color: var(--ds-text);
+    background-color: var(--ds-surface-hover);
 }
 
 .sidebar .nav-link-custom.active {
-    color: #FFFFFF !important;
-    background-color: #10B981 !important;
-    font-weight: 600 !important;
-    border-left: none !important;
+    color: var(--ds-accent-text);
+    background-color: var(--ds-accent-soft);
+    font-weight: 700;
+    border-left: 3px solid var(--ds-accent);
 }
 
 .sidebar .nav-link-custom .icon-wrapper {
-    color: #A5C8ED !important;
+    color: var(--ds-text-muted);
 }
 
 .sidebar .nav-link-custom:hover .icon-wrapper,
 .sidebar .nav-link-custom.active .icon-wrapper {
-    color: #FFFFFF !important;
+    color: var(--ds-accent-text);
 }
 
 .sidebar .sidebar-submenu {
-    border-left: 1.5px solid rgba(222, 235, 255, 0.15) !important;
+    border-left: 1.5px solid var(--ds-border);
 }
 
 .sidebar .nav-link-sub {
-    color: #C1D5ED !important;
-    font-size: 0.825rem !important;
-    font-weight: 500 !important;
+    color: var(--ds-text-muted);
+    font-size: 0.825rem;
+    font-weight: 500;
 }
 
 .sidebar .nav-link-sub:hover {
-    color: #FFFFFF !important;
-    background-color: #374151 !important;
+    color: var(--ds-text);
+    background-color: var(--ds-surface-hover);
 }
 
 .sidebar .nav-link-sub.active {
-    color: #FFFFFF !important;
-    background-color: #10B981 !important;
-    font-weight: 600 !important;
+    color: var(--ds-accent-text);
+    background-color: var(--ds-accent-soft);
+    font-weight: 600;
 }
 
 .sidebar .sidebar-footer {
@@ -6962,7 +6921,7 @@ body,
 }
 
 .sidebar .sidebar-user-name {
-    color: #FFFFFF !important;
+    color: var(--ds-text);
 }
 
 .card-custom,
@@ -7103,7 +7062,6 @@ body,
     position: fixed;
     inset: 0;
     background: rgba(15, 23, 42, 0.45);
-    backdrop-filter: blur(2px);
     z-index: 1055;
     opacity: 0;
     visibility: hidden;
@@ -7305,8 +7263,8 @@ body,
 
 .devioz-chat-send-btn {
     border: none;
-    background: #10B981;
-    color: #FFFFFF;
+    background: var(--ds-accent);
+    color: var(--ds-accent-fg);
     width: 32px;
     height: 32px;
     border-radius: 50%;
@@ -7319,7 +7277,8 @@ body,
 }
 
 .devioz-chat-send-btn:hover {
-    background: #059669;
+    background: var(--ds-accent-hover);
+    color: var(--ds-accent-fg);
     transform: scale(1.05);
 }
 
@@ -7857,12 +7816,12 @@ input[type="search"],
     cursor: pointer;
 }
 .devioz-view-switcher .btn-view-toggle:hover {
-    color: #1F2937;
+    color: var(--ds-text);
 }
 .devioz-view-switcher .btn-view-toggle.active {
-    background: #FFFFFF !important;
-    color: #10B981 !important;
-    box-shadow: 0 1px 4px rgba(31, 41, 55, 0.12) !important;
+    background: var(--ds-accent);
+    color: var(--ds-accent-fg);
+    box-shadow: none;
 }
 
 /* Devioz Kanban Board */
@@ -7949,8 +7908,6 @@ input[type="search"],
     width: 100vw;
     height: 100vh;
     background: rgba(15, 23, 42, 0.45);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
     z-index: 1060;
     opacity: 0;
     pointer-events: none;
@@ -8532,9 +8489,9 @@ input[type="search"],
 }
 
 .btn-devioz-videocall {
-    background: #EBF5FB;
-    color: #059669;
-    border: 1px solid rgba(0, 117, 255, 0.25);
+    background: var(--ds-surface-secondary);
+    color: var(--ds-text);
+    border: 1px solid var(--ds-border);
     border-radius: 20px;
     font-weight: 600;
     font-size: 0.78rem;
@@ -8543,8 +8500,9 @@ input[type="search"],
 }
 
 .btn-devioz-videocall:hover {
-    background: #059669;
-    color: #FFFFFF;
+    background: var(--ds-accent);
+    border-color: var(--ds-accent);
+    color: var(--ds-accent-fg);
 }
 
 .devioz-chat-stream {
@@ -8552,7 +8510,7 @@ input[type="search"],
     overflow-y: auto;
     overflow-x: hidden !important;
     padding: 0.85rem 1.25rem;
-    background: #F4F7F9;
+    background: var(--ds-bg);
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -8578,14 +8536,15 @@ input[type="search"],
 }
 
 .chat-date-divider span {
-    background: rgba(0, 0, 0, 0.06);
-    color: #64748B;
-    font-size: 0.68rem;
+    background: var(--ds-surface-secondary);
+    border: 1px solid var(--ds-border);
+    color: var(--ds-text);
+    font-size: 0.72rem;
     font-weight: 600;
-    padding: 0.15rem 0.75rem;
+    padding: 0.2rem 0.85rem;
     border-radius: 10px;
     text-transform: capitalize;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    box-shadow: none;
 }
 
 /* Burbujas de Mensaje Compactas Estilo WhatsApp */
@@ -8725,31 +8684,42 @@ input[type="search"],
 /* Pie y Compositor */
 .devioz-chat-footer {
     padding: 0.85rem 1.25rem;
-    background: #FFFFFF;
-    border-top: 1px solid #E0E8ED;
+    background: var(--ds-surface);
+    border-top: 1px solid var(--ds-border);
 }
 
 .devioz-composer-box {
     display: flex;
     align-items: center;
     gap: 0.65rem;
-    background: #F8FAFB;
-    border: 1px solid #D9E2E8;
+    background: var(--ds-input-bg);
+    border: 1px solid var(--ds-border);
     border-radius: 24px;
     padding: 0.35rem 0.65rem 0.35rem 0.85rem;
     transition: all 0.2s ease;
 }
 
 .devioz-composer-box:focus-within {
-    background: #FFFFFF;
-    border-color: #10B981;
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    background: var(--ds-input-bg);
+    border-color: var(--ds-accent);
+    box-shadow: 0 0 0 3px var(--ds-focus-ring);
+}
+
+.devioz-composer-box textarea,
+#deviozMessageInput {
+    background: transparent;
+    color: var(--ds-text);
+}
+
+.devioz-composer-box textarea::placeholder,
+#deviozMessageInput::placeholder {
+    color: var(--ds-text-muted);
 }
 
 .composer-icon-btn {
     background: transparent;
     border: none;
-    color: #8993A4;
+    color: var(--ds-text-muted);
     width: 30px;
     height: 30px;
     border-radius: 50%;
@@ -8779,8 +8749,8 @@ input[type="search"],
 }
 
 .composer-send-btn {
-    background: #10B981;
-    color: #FFFFFF;
+    background: var(--ds-accent);
+    color: var(--ds-accent-fg);
     border: none;
     width: 34px;
     height: 34px;
@@ -8791,11 +8761,12 @@ input[type="search"],
     cursor: pointer;
     transition: all 0.2s ease;
     font-size: 0.85rem;
-    box-shadow: 0 2px 6px rgba(16, 185, 129, 0.35);
+    box-shadow: none;
 }
 
 .composer-send-btn:hover {
-    background: #0092c2;
+    background: var(--ds-accent-hover);
+    color: var(--ds-accent-fg);
     transform: scale(1.05);
 }
 
@@ -8929,9 +8900,11 @@ input[type="search"],
     right: 25px;
     width: 360px;
     max-width: calc(100vw - 40px);
-    background: #FFFFFF;
+    background: var(--ds-surface-elevated);
+    border: 1px solid var(--ds-border);
+    color: var(--ds-text);
     border-radius: 16px;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.24);
     z-index: 1050;
     overflow: hidden;
     animation: fadeInSlideUp 0.2s ease;
@@ -8940,14 +8913,14 @@ input[type="search"],
 .picker-nav-pills .nav-link {
     border-radius: 14px;
     font-weight: 600;
-    color: #64748B;
+    color: var(--ds-text-muted);
     background: transparent;
     transition: all 0.2s ease;
 }
 
 .picker-nav-pills .nav-link.active {
-    background: #10B981;
-    color: #FFFFFF;
+    background: var(--ds-accent);
+    color: var(--ds-accent-fg);
 }
 
 .emoji-grid {
@@ -8971,7 +8944,7 @@ input[type="search"],
 
 .emoji-cell:hover {
     transform: scale(1.25);
-    background: #F1F5F9;
+    background: var(--ds-surface-hover);
 }
 
 .stickers-grid {
@@ -8986,8 +8959,9 @@ input[type="search"],
     align-items: center;
     text-align: center;
     padding: 10px 6px;
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
+    background: var(--ds-surface-secondary);
+    border: 1px solid var(--ds-border);
+    color: var(--ds-text);
     border-radius: 12px;
     cursor: pointer;
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -8996,9 +8970,9 @@ input[type="search"],
 
 .sticker-card:hover {
     transform: translateY(-3px) scale(1.03);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
-    border-color: #10B981;
-    background: #F0FDF4;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+    border-color: var(--ds-accent);
+    background: var(--ds-surface-hover);
 }
 
 .sticker-emoji {
@@ -9150,7 +9124,6 @@ input[type="search"],
     right: 5px;
     bottom: 5px;
     background: rgba(11, 20, 26, 0.58);
-    backdrop-filter: blur(2px);
     color: #FFFFFF;
     padding: 1px 5px;
     border-radius: 8px;
@@ -9686,7 +9659,6 @@ body.theme-light {
     height: 32px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.35);
-    backdrop-filter: blur(4px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -9858,9 +9830,9 @@ body.theme-light {
 .project-hero-title,
 .lounge-header-title,
 .board-header-title {
-    color: #FFFFFF !important;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75), 0 2px 8px rgba(0, 0, 0, 0.45) !important;
-    font-weight: 700 !important;
+    color: var(--ds-text);
+    text-shadow: none;
+    font-weight: 700;
 }
 
 /* 2. Subtítulos, Metadatos y Párrafos Fuera de Tarjetas */
@@ -9869,8 +9841,8 @@ body.theme-light {
 .main-content span.text-secondary:not(.card-custom *):not(.card *):not(.card-enterprise *):not(.modal-content *):not(.dropdown-menu *):not(.offcanvas *):not(.devioz-messenger-wrapper *):not(.devioz-messenger-container *),
 .main-content div.text-secondary:not(.card-custom *):not(.card *):not(.card-enterprise *):not(.modal-content *):not(.dropdown-menu *):not(.offcanvas *):not(.devioz-messenger-wrapper *):not(.devioz-messenger-container *),
 .page-header-subtitle {
-    color: rgba(255, 255, 255, 0.92) !important;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65) !important;
+    color: var(--ds-text-muted);
+    text-shadow: none;
 }
 
 /* 2.1 Eyebrows y Kickers Temáticos Fuera de Tarjetas (Verde esmeralda / menta brillante) */
@@ -9897,79 +9869,75 @@ body.theme-light {
     background: rgba(11, 19, 41, 0.82) !important;
     color: #FFFFFF !important;
     border: 1.5px solid rgba(56, 189, 248, 0.55) !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85) !important;
     font-weight: 700 !important;
 }
 
 /* 2.3 Enlaces de Navegación / Retorno Fuera de Tarjetas */
-.main-content a:not(.btn):not(.card-custom *):not(.card *):not(.card-enterprise *):not(.modal-content *):not(.dropdown-menu *):not(.offcanvas *):not(.devioz-period-item):not(.devioz-messenger-wrapper *):not(.devioz-messenger-container *):not(.project-workspace-nav *) {
-    color: #7DD3FC !important;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6) !important;
-    font-weight: 600 !important;
+.main-content a:not(.btn):not(.card-custom *):not(.card *):not(.card-enterprise *):not(.modal-content *):not(.dropdown-menu *):not(.offcanvas *):not(.devioz-period-item):not(.devioz-messenger-wrapper *):not(.devioz-messenger-container *):not(.project-workspace-nav *):not(.devioz-subnav-bar *):not(.devioz-subnav-tab):not(.category-filter-chip):not(.bili-feed-header *):not(#gitlabBoardContainer *) {
+    color: var(--ds-accent-text);
+    text-shadow: none;
+    font-weight: 600;
 }
-.main-content a:not(.btn):not(.card-custom *):not(.card *):not(.card-enterprise *):not(.modal-content *):not(.dropdown-menu *):not(.offcanvas *):not(.devioz-period-item):not(.devioz-messenger-wrapper *):not(.devioz-messenger-container *):not(.project-workspace-nav *):hover {
-    color: #BAE6FD !important;
-    text-decoration: underline !important;
+.main-content a:not(.btn):not(.card-custom *):not(.card *):not(.card-enterprise *):not(.modal-content *):not(.dropdown-menu *):not(.offcanvas *):not(.devioz-period-item):not(.devioz-messenger-wrapper *):not(.devioz-messenger-container *):not(.project-workspace-nav *):not(.devioz-subnav-bar *):not(.devioz-subnav-tab):not(.category-filter-chip):not(.bili-feed-header *):not(#gitlabBoardContainer *):hover {
+    color: var(--ds-accent);
+    text-decoration: underline;
 }
 
-/* 3. Botones Secundarios / Ghost Fuera de Tarjetas */
+/* 3. Botones Secundarios / Ghost Fuera de Tarjetas (Superficie Sólida Corporativa) */
 .main-content > div:not(.card-custom):not(.card):not(.devioz-feed-card):not(.project-header-card):not(.devioz-messenger-wrapper) > .d-flex .btn-ghost,
 .main-content > .d-flex .btn-ghost,
 .page-header-actions .btn-ghost {
-    background: rgba(255, 255, 255, 0.16) !important;
-    backdrop-filter: blur(14px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.28) !important;
-    color: #FFFFFF !important;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4) !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10) !important;
-    border-radius: 8px !important;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    color: var(--ds-text);
+    text-shadow: none;
+    box-shadow: none;
+    border-radius: 8px;
 }
 
 .main-content > div:not(.card-custom):not(.card):not(.devioz-feed-card):not(.project-header-card) > .d-flex .btn-ghost:hover,
 .main-content > .d-flex .btn-ghost:hover,
 .page-header-actions .btn-ghost:hover {
-    background: rgba(255, 255, 255, 0.28) !important;
-    color: #FFFFFF !important;
-    border-color: rgba(255, 255, 255, 0.45) !important;
+    background: var(--ds-surface-hover);
+    color: var(--ds-text);
+    border-color: var(--ds-border-interactive);
 }
 
-/* 3.1 Botones Ghost / Secundarios DENTRO de Tarjetas (Fondo blanco, borde sutil, texto azul marino oscuro #1F2937) */
+/* 3.1 Botones Ghost / Secundarios DENTRO de Tarjetas */
 .card-custom .btn-ghost,
 .card .btn-ghost,
 .project-header-card .btn-ghost,
 .card-custom .btn-outline-secondary,
 .card .btn-outline-secondary {
-    background-color: #FFFFFF !important;
-    border: 1px solid #D0D7DE !important;
-    color: #1F2937 !important;
-    text-shadow: none !important;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
-    border-radius: 8px !important;
-    font-weight: 600 !important;
-    padding: 0.38rem 0.85rem !important;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    background-color: var(--ds-surface-secondary);
+    border: 1px solid var(--ds-border);
+    color: var(--ds-text);
+    text-shadow: none;
+    box-shadow: none;
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 0.38rem 0.85rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .card-custom .btn-ghost *,
 .card .btn-ghost *,
 .project-header-card .btn-ghost * {
-    text-shadow: none !important;
+    text-shadow: none;
 }
 
 .card-custom .btn-ghost span,
 .card .btn-ghost span,
 .project-header-card .btn-ghost span {
-    color: #1F2937 !important;
-    font-weight: 600 !important;
+    color: var(--ds-text);
+    font-weight: 600;
 }
 
 .card-custom .btn-ghost i:not(.text-danger):not(.text-primary):not(.text-warning):not(.text-info):not(.text-success),
 .card .btn-ghost i:not(.text-danger):not(.text-primary):not(.text-warning):not(.text-info):not(.text-success),
 .project-header-card .btn-ghost i:not(.text-danger):not(.text-primary):not(.text-warning):not(.text-info):not(.text-success) {
-    color: #24292F !important;
+    color: var(--ds-text);
 }
 
 .card-custom .btn-ghost:hover,
@@ -9977,22 +9945,22 @@ body.theme-light {
 .project-header-card .btn-ghost:hover,
 .card-custom .btn-outline-secondary:hover,
 .card .btn-outline-secondary:hover {
-    background-color: #F6F8FA !important;
-    border-color: #059669 !important;
-    color: #059669 !important;
-    box-shadow: 0 2px 8px rgba(0, 117, 255, 0.15) !important;
+    background-color: var(--ds-surface-hover);
+    border-color: var(--ds-accent);
+    color: var(--ds-accent-text);
+    box-shadow: none;
 }
 
 .card-custom .btn-ghost:hover span,
 .card .btn-ghost:hover span,
 .project-header-card .btn-ghost:hover span {
-    color: #059669 !important;
+    color: var(--ds-accent-text);
 }
 
 .card-custom .btn-ghost:hover i:not(.text-danger),
 .card .btn-ghost:hover i:not(.text-danger),
 .project-header-card .btn-ghost:hover i:not(.text-danger) {
-    color: #059669 !important;
+    color: var(--ds-accent-text);
 }
 
 /* 4. DENTRO DE LAS TARJETAS (Máxima Legibilidad y Cero Sombras en Texto) */
@@ -10008,7 +9976,7 @@ body.theme-light {
 .modal-content *,
 .dropdown-menu,
 .dropdown-menu * {
-    text-shadow: none !important;
+    text-shadow: none;
 }
 
 .card-custom h1, .card-custom h2, .card-custom h3, .card-custom h4, .card-custom h5, .card-custom h6,
@@ -10016,7 +9984,7 @@ body.theme-light {
 .devioz-feed-card h1, .devioz-feed-card h2, .devioz-feed-card h3, .devioz-feed-card h4, .devioz-feed-card h5, .devioz-feed-card h6,
 .devioz-sidepanel h1, .devioz-sidepanel h2, .devioz-sidepanel h3, .devioz-sidepanel h4, .devioz-sidepanel h5, .devioz-sidepanel h6,
 .modal-content h1, .modal-content h2, .modal-content h3, .modal-content h4, .modal-content h5, .modal-content h6 {
-    color: #1F2937 !important;
+    color: var(--ds-text);
 }
 
 .card-custom p,
@@ -10024,131 +9992,127 @@ body.theme-light {
 .devioz-feed-card p,
 .devioz-sidepanel p,
 .modal-content p {
-    color: #334155 !important;
+    color: var(--ds-text-muted);
 }
 
 /* ==============================================================================
- * Devioz 24 — superficies translúcidas
- * Reemplazo de los fondos grises y opacos por vidrio esmerilado translúcido
+ * Devioz Store — Barra secundaria, selector de vistas y chips (Superficies sólidas)
  * ============================================================================== */
 
 /* Barra secundaria de navegación */
 .devioz-subnav-bar {
-    background: rgba(255, 255, 255, 0.16) !important;
-    backdrop-filter: blur(16px) saturate(190%) !important;
-    -webkit-backdrop-filter: blur(16px) saturate(190%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.28) !important;
-    border-radius: 12px !important;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    border-radius: 12px;
+    box-shadow: none;
 }
 
 .devioz-subnav-tab {
-    color: rgba(255, 255, 255, 0.85) !important;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4) !important;
-    transition: all 0.2s ease !important;
+    color: var(--ds-text-muted);
+    background: var(--ds-surface-secondary);
+    text-shadow: none;
+    transition: all 0.2s ease;
 }
 
 .devioz-subnav-tab:hover {
-    color: #FFFFFF !important;
-    background: rgba(255, 255, 255, 0.20) !important;
+    color: var(--ds-text);
+    background: var(--ds-surface-hover);
 }
 
 .devioz-subnav-tab.active {
-    background: #FFFFFF !important;
-    color: #1F2937 !important;
-    font-weight: 700 !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18) !important;
-    text-shadow: none !important;
+    background: var(--ds-accent);
+    color: var(--ds-accent-fg);
+    font-weight: 700;
+    box-shadow: none;
+    text-shadow: none;
 }
 
 .devioz-subnav-tab .ui-counter {
-    background: rgba(255, 255, 255, 0.25) !important;
-    color: #FFFFFF !important;
-    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    background: var(--ds-surface);
+    color: var(--ds-text);
+    border: 1px solid var(--ds-border);
 }
 
 .devioz-subnav-tab.active .ui-counter {
-    background: #10B981 !important;
-    color: #FFFFFF !important;
-    border: none !important;
+    background: var(--ds-accent-fg);
+    color: var(--ds-accent);
+    border: none;
 }
 
 /* Selector de vistas: cuadrícula, Kanban y lista */
 .devioz-view-switcher {
-    background: rgba(255, 255, 255, 0.14) !important;
-    border: 1px solid rgba(255, 255, 255, 0.22) !important;
-    border-radius: 8px !important;
-    padding: 2px !important;
+    background: var(--ds-surface-secondary);
+    border: 1px solid var(--ds-border);
+    border-radius: 8px;
+    padding: 2px;
 }
 
 .btn-view-toggle {
-    color: rgba(255, 255, 255, 0.85) !important;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4) !important;
-    border-radius: 6px !important;
+    color: var(--ds-text-muted);
+    text-shadow: none;
+    border-radius: 6px;
 }
 
 .btn-view-toggle:hover {
-    color: #FFFFFF !important;
-    background: rgba(255, 255, 255, 0.20) !important;
+    color: var(--ds-text);
+    background: var(--ds-surface-hover);
 }
 
 .btn-view-toggle.active {
-    background: #FFFFFF !important;
-    color: #1F2937 !important;
-    font-weight: 700 !important;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15) !important;
-    text-shadow: none !important;
+    background: var(--ds-accent);
+    color: var(--ds-accent-fg);
+    font-weight: 700;
+    box-shadow: none;
+    text-shadow: none;
 }
 
-/* Filtros de Categorías Liquid Glass (Dev Lounge y Catálogos) */
+/* Filtros de Categorías Sólidos (Dev Lounge y Catálogos) */
 .category-filter-chip {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 0.45rem !important;
-    padding: 0.42rem 0.95rem !important;
-    border-radius: 20px !important;
-    font-size: 0.82rem !important;
-    font-weight: 600 !important;
-    text-decoration: none !important;
-    background: rgba(255, 255, 255, 0.16) !important;
-    backdrop-filter: blur(14px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.26) !important;
-    color: #FFFFFF !important;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45) !important;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.10) !important;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.42rem 0.95rem;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    color: var(--ds-text);
+    text-shadow: none;
+    box-shadow: none;
+    transition: all 0.2s ease;
 }
 
 .category-filter-chip:hover {
-    background: rgba(255, 255, 255, 0.28) !important;
-    color: #FFFFFF !important;
-    border-color: rgba(255, 255, 255, 0.45) !important;
-    transform: translateY(-1px) !important;
+    background: var(--ds-surface-hover);
+    color: var(--ds-text);
+    border-color: var(--ds-border-interactive);
+    transform: translateY(-1px);
 }
 
 .category-filter-chip.active {
-    background: #FFFFFF !important;
-    color: #1F2937 !important;
-    font-weight: 700 !important;
-    border-color: #FFFFFF !important;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18) !important;
-    text-shadow: none !important;
+    background: var(--ds-accent);
+    color: var(--ds-accent-fg);
+    font-weight: 700;
+    border-color: var(--ds-accent);
+    box-shadow: none;
+    text-shadow: none;
 }
 
 .category-filter-chip .badge {
-    background: rgba(255, 255, 255, 0.24) !important;
-    color: #FFFFFF !important;
-    border: 1px solid rgba(255, 255, 255, 0.35) !important;
-    border-radius: 12px !important;
-    font-size: 0.72rem !important;
-    padding: 2px 7px !important;
+    background: var(--ds-surface-secondary);
+    color: var(--ds-text);
+    border: 1px solid var(--ds-border);
+    border-radius: 12px;
+    font-size: 0.72rem;
+    padding: 2px 7px;
 }
 
 .category-filter-chip.active .badge {
-    background: #10B981 !important;
-    color: #FFFFFF !important;
-    border: none !important;
+    background: var(--ds-accent-fg);
+    color: var(--ds-accent);
+    border: none;
 }
 
 /* Badge Liquid Glass Genérico */
@@ -10161,8 +10125,6 @@ body.theme-light {
     font-size: 0.72rem;
     font-weight: 600;
     background: rgba(255, 255, 255, 0.18) !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
     border: 1px solid rgba(255, 255, 255, 0.28) !important;
     color: #FFFFFF !important;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4) !important;
@@ -10170,24 +10132,20 @@ body.theme-light {
 
 /* Controles del tablero de revisión */
 .gl-scope-dropdown .gl-control-btn {
-    background: rgba(255, 255, 255, 0.16) !important;
-    backdrop-filter: blur(14px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.28) !important;
-    color: #FFFFFF !important;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4) !important;
-    border-radius: 8px !important;
+    background: var(--ds-surface-secondary);
+    border: 1px solid var(--ds-border);
+    color: var(--ds-text);
+    text-shadow: none;
+    border-radius: 8px;
 }
 
 .gl-scope-dropdown .gl-control-btn:hover {
-    background: rgba(255, 255, 255, 0.26) !important;
-    color: #FFFFFF !important;
+    background: var(--ds-surface-hover);
+    color: var(--ds-text);
 }
 
 .gl-search-box {
     background: rgba(255, 255, 255, 0.16) !important;
-    backdrop-filter: blur(14px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
     border: 1px solid rgba(255, 255, 255, 0.28) !important;
     border-radius: 8px !important;
 }
@@ -10280,8 +10238,6 @@ body.theme-light {
     align-items: center !important;
     gap: 0.35rem !important;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12) !important;
-    backdrop-filter: blur(8px) !important;
-    -webkit-backdrop-filter: blur(8px) !important;
 }
 
 #topbarMoreNavBtn span {
@@ -10500,7 +10456,7 @@ input.ps-5,
 }
 
 /* ==============================================================================
- * CORRECCIÓN VISUAL: PERFIL EN BARRA LATERAL (ELENA ROSTOVA) - BLANCO PURO #FFFFFF
+ * PERFIL EN BARRA LATERAL — ADAPTATIVO A TEMA ACTIVO (OSCURO Y CLARO)
  * ============================================================================== */
 .sidebar .sidebar-user-name,
 .sidebar-footer .sidebar-user-name,
@@ -10509,72 +10465,70 @@ input.ps-5,
 [data-theme="light"] .sidebar-footer .sidebar-user-name,
 [data-theme="light"] .user-profile-badge .sidebar-user-name,
 [data-ui-mode="devioz"] .sidebar .sidebar-user-name {
-    color: #FFFFFF !important;
-    font-weight: 700 !important;
-    font-size: 0.88rem !important;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6) !important;
+    color: var(--ds-text);
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-shadow: none;
 }
 
 .sidebar .user-profile-badge:hover .sidebar-user-name {
-    color: #FFFFFF !important;
+    color: var(--ds-text);
 }
 
 .sidebar-user-action i,
 .user-profile-badge .sidebar-user-action i {
-    color: #CBD5E1 !important;
+    color: var(--ds-text-muted);
 }
 
 .user-profile-badge:hover .sidebar-user-action i {
-    color: #FFFFFF !important;
+    color: var(--ds-text);
 }
 
 /* ==============================================================================
  * DEVIOZ LIQUID GLASS KANBAN BOARDS (DISEÑO OFICIAL CRISTAL LÍQUIDO TRASLÚCIDO)
  * ============================================================================== */
 
-/* Columnas de Tablero Kanban con Cristal Líquido Traslúcido */
+/* Columnas de Tablero Kanban con Superficie Sólida Corporativa */
 .gl-column.kanban-column,
 .devioz-kanban-col,
 [data-theme="light"] .gl-column.kanban-column,
 [data-theme="light"] .devioz-kanban-col,
 [data-theme="light"] .kanban-column {
-    background: rgba(255, 255, 255, 0.22) !important;
-    backdrop-filter: blur(18px) saturate(190%) !important;
-    -webkit-backdrop-filter: blur(18px) saturate(190%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.45) !important;
-    border-radius: 14px !important;
-    box-shadow: 0 8px 32px 0 rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
-    overflow: hidden !important;
-    transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    border-radius: 14px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.1);
+    overflow: hidden;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .gl-column.kanban-column:hover,
 .devioz-kanban-col:hover {
-    border-color: rgba(16, 185, 129, 0.65) !important;
-    box-shadow: 0 12px 36px 0 rgba(16, 185, 129, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+    border-color: var(--ds-border-interactive);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
 }
 
 /* Cabeceras Chevron Devioz con Borde Redondeado Superior */
 .ui-chevron-header {
-    border-radius: 13px 13px 0 0 !important;
-    padding: 0.75rem 1.15rem !important;
-    margin-bottom: 0 !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.25) !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+    border-radius: 13px 13px 0 0;
+    padding: 0.75rem 1.15rem;
+    margin-bottom: 0;
+    border-bottom: 1px solid var(--ds-border);
+    box-shadow: none;
 }
 
-/* Sub-barra de Etapa Traslúcida estilo Devioz */
+/* Sub-barra de Etapa Sólida estilo Devioz */
 .ui-chevron-subbar {
-    background: rgba(255, 255, 255, 0.12) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.22) !important;
-    padding: 0.35rem 0.95rem !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    font-size: 0.76rem !important;
-    color: #FFFFFF !important;
-    font-weight: 600 !important;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4) !important;
+    background: var(--ds-surface-secondary);
+    border-bottom: 1px solid var(--ds-border);
+    padding: 0.35rem 0.95rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    color: var(--ds-text-muted);
+    font-weight: 600;
+    text-shadow: none;
 }
 
 /* Cabeceras en el Kanban de views/projects/index.php */
@@ -10622,74 +10576,70 @@ input.ps-5,
     gap: 0.85rem !important;
 }
 
-/* Tarjetas Flotantes en el Kanban (Blanco Nítido con Sombras Suaves) */
+/* Tarjetas Flotantes en el Kanban (Superficie Sólida Corporativa) */
 .gl-card.kanban-card,
 .devioz-kanban-card,
 [data-theme="light"] .gl-card.kanban-card,
 [data-theme="light"] .devioz-kanban-card {
-    background: #FFFFFF !important;
-    border: 1px solid rgba(226, 232, 240, 0.95) !important;
-    border-radius: 12px !important;
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04) !important;
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease !important;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    color: var(--ds-text);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .gl-card.kanban-card:hover,
 .devioz-kanban-card:hover {
-    transform: translateY(-3px) scale(1.01) !important;
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06) !important;
-    border-color: #10B981 !important;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+    border-color: var(--ds-accent);
 }
 
-/* Estado Vacío de Columna (Placeholder Traslúcido donde se ve el wallpaper) */
+/* Estado Vacío de Columna (Superficie Sólida Secundaria) */
 .kanban-empty-placeholder {
-    background: rgba(255, 255, 255, 0.12) !important;
-    border: 1.5px dashed rgba(255, 255, 255, 0.45) !important;
-    border-radius: 12px !important;
-    padding: 2.25rem 1rem !important;
-    text-align: center !important;
-    color: #FFFFFF !important;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5) !important;
-    font-size: 0.82rem !important;
-    font-weight: 600 !important;
-    backdrop-filter: blur(8px) !important;
-    -webkit-backdrop-filter: blur(8px) !important;
+    background: var(--ds-surface-secondary);
+    border: 1.5px dashed var(--ds-border-interactive);
+    border-radius: 12px;
+    padding: 2.25rem 1rem;
+    text-align: center;
+    color: var(--ds-text-muted);
+    text-shadow: none;
+    font-size: 0.82rem;
+    font-weight: 600;
 }
 
 /* Barra de Controles en Tablero de Revisión (GitLab / Devioz Board) */
 .gl-controls-bar {
-    background: rgba(255, 255, 255, 0.16) !important;
-    backdrop-filter: blur(14px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.35) !important;
-    border-radius: 12px !important;
-    padding: 0.65rem 1rem !important;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    color: var(--ds-text);
+    border-radius: 12px;
+    padding: 0.65rem 1rem;
 }
 
 /* Botón Secundario de Acciones en Barra Superior (Auditorías & QA) */
 .gl-btn-secondary,
 [data-theme="light"] .gl-btn-secondary {
-    background: rgba(255, 255, 255, 0.22) !important;
-    backdrop-filter: blur(14px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.40) !important;
-    color: #FFFFFF !important;
-    font-weight: 600 !important;
-    font-size: 0.84rem !important;
-    border-radius: 8px !important;
-    padding: 0.5rem 1rem !important;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
-    transition: all 0.2s ease !important;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    color: var(--ds-text);
+    font-weight: 600;
+    font-size: 0.84rem;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    text-shadow: none;
+    box-shadow: none;
+    transition: all 0.2s ease;
 }
 
 .gl-btn-secondary:hover,
 [data-theme="light"] .gl-btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.32) !important;
-    border-color: rgba(255, 255, 255, 0.6) !important;
-    color: #FFFFFF !important;
-    transform: translateY(-1px) !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18) !important;
+    background: var(--ds-surface-hover);
+    border-color: var(--ds-border-interactive);
+    color: var(--ds-text);
+    transform: translateY(-1px);
+    box-shadow: none;
 }
 
 
@@ -10698,8 +10648,6 @@ input.ps-5,
  * ============================================================================== */
 .devioz-messenger-container.has-rail {
     background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
 }
 
 /* Rail vertical de categorías */
@@ -10774,12 +10722,12 @@ input.ps-5,
     display: flex;
     gap: 0.4rem;
     padding: 0.55rem 0.85rem;
-    border-bottom: 1px solid #EEF2F5;
+    border-bottom: 1px solid var(--ds-border);
 }
 .ui-msg-chip {
-    border: 1px solid #D5DFE6;
-    background: #FFFFFF;
-    color: #525C69;
+    border: 1px solid var(--ds-border);
+    background: var(--ds-surface-secondary);
+    color: var(--ds-text);
     border-radius: 14px;
     padding: 0.2rem 0.75rem;
     font-size: 0.74rem;
@@ -10789,11 +10737,11 @@ input.ps-5,
     gap: 0.35rem;
     transition: all 0.15s ease;
 }
-.ui-msg-chip:hover { border-color: #34D399; }
-.ui-msg-chip.active { background: #ECFDF5; border-color: #34D399; color: #047857; }
+.ui-msg-chip:hover { border-color: var(--ds-accent); }
+.ui-msg-chip.active { background: var(--ds-accent); border-color: var(--ds-accent); color: var(--ds-accent-fg); }
 .ui-chip-count {
-    background: #B8C2CC;
-    color: #FFFFFF;
+    background: var(--ds-border-interactive);
+    color: var(--ds-text);
     border-radius: 8px;
     padding: 0 5px;
     font-size: 0.62rem;
@@ -10976,7 +10924,6 @@ input.ps-5,
     font-weight: 750;
     line-height: 1.2;
     text-shadow: 0 1px 2px rgba(0,0,0,.45);
-    backdrop-filter: blur(8px);
     box-shadow: 0 2px 10px rgba(0,0,0,.2);
 }
 .reel-status-watermark { top: .65rem; left: .65rem; }
@@ -11172,13 +11119,13 @@ input.ps-5,
 
 .devioz-period-label {
     display: block;
-    color: #FFFFFF !important;
+    color: var(--ds-text-muted);
     font-size: 0.82rem;
     font-weight: 700;
     margin-bottom: 0.30rem;
     letter-spacing: 0.025em;
     line-height: 1.2;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8), 0 2px 6px rgba(0, 0, 0, 0.5) !important;
+    text-shadow: none;
 }
 
 .devioz-period-dropdown {
@@ -11191,37 +11138,37 @@ input.ps-5,
     align-items: center;
     justify-content: space-between;
     gap: 1.15rem;
-    background: #0b1329;
-    border: 1.5px solid #2563eb;
+    background: var(--ds-surface);
+    border: 1.5px solid var(--ds-border);
     border-radius: 8px;
     padding: 0.46rem 0.95rem;
-    color: #ffffff !important;
+    color: var(--ds-text);
     font-size: 0.84rem;
     font-weight: 700;
     cursor: pointer;
     text-decoration: none;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    box-shadow: none;
     min-width: 118px;
     outline: none;
 }
 
 .devioz-period-trigger:hover {
-    background: #0f1c3d;
-    border-color: #38bdf8;
-    color: #ffffff !important;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25), 0 4px 10px rgba(0, 0, 0, 0.5);
+    background: var(--ds-surface-hover);
+    border-color: var(--ds-accent);
+    color: var(--ds-text);
+    box-shadow: none;
 }
 
 .devioz-period-trigger.open,
 .devioz-period-trigger:focus-visible {
-    background: #0b1329;
-    border-color: #38bdf8;
-    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35), 0 4px 12px rgba(0, 0, 0, 0.6);
+    background: var(--ds-surface);
+    border-color: var(--ds-accent);
+    box-shadow: 0 0 0 3px var(--ds-focus-ring);
 }
 
 .devioz-period-selected-text {
-    color: #ffffff;
+    color: var(--ds-text);
     font-weight: 700;
     letter-spacing: 0.01em;
     white-space: nowrap;
@@ -11229,7 +11176,7 @@ input.ps-5,
 
 .devioz-period-trigger i.fa-chevron-down {
     font-size: 0.74rem;
-    color: #ffffff;
+    color: var(--ds-text-muted);
     transition: transform 0.22s ease;
     flex-shrink: 0;
 }
@@ -11244,10 +11191,10 @@ input.ps-5,
     left: 0;
     z-index: 1050;
     min-width: 100%;
-    background: #0b1329;
-    border: 1.5px solid #1e293b;
+    background: var(--ds-surface-elevated);
+    border: 1px solid var(--ds-border);
     border-radius: 8px;
-    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.7), 0 6px 12px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
     overflow: hidden;
     padding: 0.2rem 0;
     display: none;
@@ -11277,7 +11224,7 @@ input.ps-5,
     padding: 0.55rem 0.95rem;
     background: transparent;
     border: none;
-    color: #ffffff !important;
+    color: var(--ds-text);
     font-size: 0.84rem;
     font-weight: 600;
     text-align: left;
@@ -11289,36 +11236,36 @@ input.ps-5,
 
 .devioz-period-item:hover,
 .devioz-period-item.highlighted {
-    background: #93c5fd !important;
-    color: #0b1329 !important;
+    background: var(--ds-surface-hover);
+    color: var(--ds-text);
     font-weight: 700;
 }
 
 .devioz-period-item.active {
-    background: rgba(37, 99, 235, 0.18);
-    color: #60a5fa !important;
+    background: var(--ds-accent-soft);
+    color: var(--ds-accent-text);
     font-weight: 700;
 }
 
 .devioz-period-item.active:hover,
 .devioz-period-item.active.highlighted {
-    background: #93c5fd !important;
-    color: #0b1329 !important;
+    background: var(--ds-accent);
+    color: var(--ds-accent-fg);
 }
 
-/* Modo claro (ajuste suave manteniendo alto contraste) */
+/* Modo claro: hereda directamente los tokens corporativos claros */
 [data-theme="light"] .devioz-period-label {
-    color: #FFFFFF !important;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8), 0 2px 6px rgba(0, 0, 0, 0.5) !important;
+    color: var(--ds-text-muted);
+    text-shadow: none;
 }
 [data-theme="light"] .devioz-period-trigger {
-    background: #0f172a;
-    border-color: #2563eb;
-    color: #ffffff !important;
+    background: var(--ds-surface);
+    border-color: var(--ds-border);
+    color: var(--ds-text);
 }
 [data-theme="light"] .devioz-period-menu {
-    background: #0f172a;
-    border-color: #334155;
+    background: var(--ds-surface);
+    border-color: var(--ds-border);
 }
 
 /* ==============================================================================
@@ -11339,61 +11286,71 @@ input.ps-5,
 /* 1. Cabecera de Conversación Activa */
 .devioz-chat-header,
 #activeChatHeader {
-    background: #FFFFFF !important;
-    border-bottom: 1px solid #E2E8F0 !important;
+    background: var(--ds-chat-header-bg);
+    border-bottom: 1px solid var(--ds-border);
+    color: var(--ds-text);
 }
 
 .devioz-chat-header #activeChatTitle,
 .devioz-chat-header h6,
 .devioz-chat-header .active-chat-title,
 #activeChatTitle {
-    color: #0F172A !important;
-    text-shadow: none !important;
-    font-weight: 700 !important;
+    color: var(--ds-text) !important;
+    text-shadow: none;
+    font-weight: 700;
 }
 
 .devioz-chat-header #activeChatSubtitle,
 .devioz-chat-header .text-secondary,
 .devioz-chat-header .active-chat-subtitle,
 #activeChatSubtitle {
-    color: #475569 !important;
-    text-shadow: none !important;
-    font-weight: 500 !important;
+    color: var(--ds-text-muted) !important;
+    text-shadow: none;
+    font-weight: 500;
 }
 
 /* 2. Tarjetas de Bienvenida / Banners Informativos de Canales */
 .devioz-channel-banner-card {
-    background: #FFFFFF !important;
-    border: 1px solid #E2E8F0 !important;
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05) !important;
-    border-radius: 14px !important;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    border-radius: 14px;
+    color: var(--ds-text);
 }
 
 .devioz-channel-banner-card h5,
 .devioz-channel-banner-card .fw-bold {
-    color: #0F172A !important;
-    text-shadow: none !important;
-    font-weight: 700 !important;
+    color: var(--ds-text) !important;
+    text-shadow: none;
+    font-weight: 700;
 }
 
 .devioz-channel-banner-card p,
 .devioz-channel-banner-card ul,
 .devioz-channel-banner-card li,
 .devioz-channel-banner-card .text-secondary {
-    color: #334155 !important;
-    text-shadow: none !important;
-    font-size: 0.85rem !important;
-    font-weight: 500 !important;
+    color: var(--ds-text-muted) !important;
+    text-shadow: none;
+    font-size: 0.85rem;
+    font-weight: 500;
 }
 
 .devioz-channel-banner-card li i {
-    text-shadow: none !important;
+    text-shadow: none;
 }
 
 /* 3. Burbujas de Mensajes (CoPilot, Entrantes y Salientes) */
 .devioz-msg-bubble .msg-content {
-    color: #0F172A !important;
-    text-shadow: none !important;
+    background: var(--ds-msg-received-bg);
+    border-color: var(--ds-border);
+    color: var(--ds-text);
+    text-shadow: none;
+}
+
+.devioz-msg-bubble.outgoing .msg-content {
+    background: var(--ds-msg-sent-bg);
+    border-color: var(--ds-msg-sent-border);
+    color: var(--ds-text);
 }
 
 .devioz-msg-bubble .msg-content h1,
@@ -11408,8 +11365,8 @@ input.ps-5,
 .devioz-msg-bubble .msg-content li,
 .devioz-msg-bubble .msg-content strong,
 .devioz-msg-bubble .msg-content span:not(.badge):not(.msg-time):not(.text-whatsapp-blue) {
-    color: #0F172A !important;
-    text-shadow: none !important;
+    color: var(--ds-text);
+    text-shadow: none;
 }
 
 .devioz-msg-bubble .msg-content p {
@@ -11516,8 +11473,6 @@ input.ps-5,
     color: #334155 !important;
     text-shadow: none !important;
     border: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
 }
 
 .badge-sede {
@@ -11532,29 +11487,30 @@ input.ps-5,
 
 /* 7. Publicaciones Corporativas (Feed en Canal Noticias) */
 .devioz-feed-post-card {
-    background: #FFFFFF !important;
-    border: 1px solid #E2E8F0 !important;
-    border-radius: 12px !important;
-    padding: 1.15rem !important;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    border-radius: 12px;
+    padding: 1.15rem;
+    color: var(--ds-text);
 }
 
 .devioz-feed-post-card h6,
 .devioz-feed-post-card strong {
-    color: #0F172A !important;
-    text-shadow: none !important;
-    font-weight: 700 !important;
+    color: var(--ds-text) !important;
+    text-shadow: none;
+    font-weight: 700;
 }
 
 .devioz-feed-post-card p,
 .devioz-feed-post-card .text-secondary {
-    color: #334155 !important;
-    text-shadow: none !important;
+    color: var(--ds-text-muted) !important;
+    text-shadow: none;
 }
 
 /* 8. Botones, Chips y Sugerencias en Messenger */
 .copilot-chip-btn {
-    color: #0F172A !important;
-    text-shadow: none !important;
+    color: var(--ds-text);
+    text-shadow: none;
 }
 
 .copilot-quick-heading {
@@ -11765,8 +11721,6 @@ body.has-global-wallpaper {
     box-shadow: 0 3px 10px rgba(3, 12, 25, 0.16) !important;
     text-shadow: none !important;
     font-weight: 600 !important;
-    backdrop-filter: blur(10px) saturate(125%);
-    -webkit-backdrop-filter: blur(10px) saturate(125%);
 }
 
 #main-content .lounge-topic-filters .category-filter-chip:hover,
@@ -11813,161 +11767,170 @@ body.has-global-wallpaper {
 
 /* Project status and view controls use solid, conventional surfaces (no glass). */
 #main-content .devioz-subnav-bar {
-    background: #ffffff !important;
-    border: 1px solid #d8e1e8 !important;
-    border-radius: 10px !important;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.07) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
 }
 
 #main-content .devioz-subnav-tabs .devioz-subnav-tab {
-    border: 1px solid transparent !important;
-    background: #f1f5f9 !important;
-    color: #475569 !important;
-    box-shadow: none !important;
-    text-shadow: none !important;
+    border: 1px solid transparent;
+    background: var(--ds-surface-secondary);
+    color: var(--ds-text-muted);
+    box-shadow: none;
+    text-shadow: none;
 }
 
 #main-content .devioz-subnav-tabs .devioz-subnav-tab:hover {
-    border-color: #cbd5e1 !important;
-    background: #e8eef4 !important;
-    color: #1e293b !important;
+    border-color: var(--ds-border-interactive);
+    background: var(--ds-surface-hover);
+    color: var(--ds-text);
 }
 
 #main-content .devioz-subnav-tabs .devioz-subnav-tab.active,
 #main-content .devioz-subnav-tabs .devioz-subnav-tab.active:hover {
-    border-color: #087f5b !important;
-    background: #087f5b !important;
-    color: #ffffff !important;
-    box-shadow: none !important;
-    text-shadow: none !important;
+    border-color: var(--ds-accent);
+    background: var(--ds-accent);
+    color: var(--ds-accent-fg) !important;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+#main-content .devioz-subnav-tabs .devioz-subnav-tab.active span:not(.ui-counter) {
+    color: var(--ds-accent-fg) !important;
 }
 
 #main-content .devioz-subnav-tabs .devioz-subnav-tab .ui-counter {
-    border: 1px solid #d5dee7 !important;
-    background: #e2e8f0 !important;
-    color: #334155 !important;
-    text-shadow: none !important;
+    border: 1px solid var(--ds-border);
+    background: var(--ds-surface);
+    color: var(--ds-text);
+    text-shadow: none;
 }
 
 #main-content .devioz-subnav-tabs .devioz-subnav-tab.active .ui-counter {
-    border-color: #ffffff !important;
-    background: #ffffff !important;
-    color: #087f5b !important;
+    border-color: var(--ds-accent-fg);
+    background: var(--ds-accent-fg);
+    color: var(--ds-accent);
 }
 
 #main-content .devioz-view-switcher {
-    border: 1px solid #d8e1e8 !important;
-    border-radius: 8px !important;
-    background: #f1f5f9 !important;
-    box-shadow: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    border: 1px solid var(--ds-border);
+    border-radius: 8px;
+    background: var(--ds-surface-secondary);
+    box-shadow: none;
 }
 
 #main-content .devioz-view-switcher .btn-view-toggle {
-    border: 1px solid transparent !important;
-    background: transparent !important;
-    color: #475569 !important;
-    box-shadow: none !important;
-    text-shadow: none !important;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ds-text-muted);
+    box-shadow: none;
+    text-shadow: none;
 }
 
 #main-content .devioz-view-switcher .btn-view-toggle:hover {
-    background: #e2e8f0 !important;
-    color: #1e293b !important;
+    background: var(--ds-surface-hover);
+    color: var(--ds-text);
 }
 
 #main-content .devioz-view-switcher .btn-view-toggle.active,
 #main-content .devioz-view-switcher .btn-view-toggle.active:hover {
-    border-color: #087f5b !important;
-    background: #087f5b !important;
-    color: #ffffff !important;
-    box-shadow: none !important;
-    text-shadow: none !important;
+    border-color: var(--ds-accent);
+    background: var(--ds-accent);
+    color: var(--ds-accent-fg);
+    box-shadow: none;
+    text-shadow: none;
 }
 
 /* QA review board: opaque surfaces and standard controls instead of Liquid Glass. */
 #gitlabBoardContainer .gl-controls-bar {
-    border: 1px solid #d8e1e8 !important;
-    border-radius: 10px !important;
-    background: #ffffff !important;
+    border: 1px solid var(--ds-border);
+    border-radius: 10px;
+    background: var(--ds-surface);
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.07) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
 }
 
 #gitlabBoardContainer .gl-control-btn,
 #gitlabBoardContainer .gl-btn-secondary {
-    border: 1px solid #cbd5e1 !important;
-    border-radius: 7px !important;
-    background: #f1f5f9 !important;
-    color: #334155 !important;
-    box-shadow: none !important;
-    text-shadow: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    border: 1px solid var(--ds-border);
+    border-radius: 7px;
+    background: var(--ds-surface-secondary);
+    color: var(--ds-text);
+    box-shadow: none;
+    text-shadow: none;
 }
 
 #gitlabBoardContainer .gl-control-btn:hover,
 #gitlabBoardContainer .gl-btn-secondary:hover {
-    border-color: #94a3b8 !important;
-    background: #e2e8f0 !important;
-    color: #1e293b !important;
-    transform: none !important;
-    box-shadow: none !important;
+    border-color: var(--ds-border-interactive);
+    background: var(--ds-surface-hover);
+    color: var(--ds-text);
+    transform: none;
+    box-shadow: none;
+}
+
+#gitlabBoardContainer .gl-btn-primary {
+    border: 1px solid var(--ds-accent);
+    border-radius: 7px;
+    background: var(--ds-accent);
+    color: var(--ds-accent-fg);
+    font-weight: 700;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+#gitlabBoardContainer .gl-btn-primary:hover {
+    background: var(--ds-accent-hover);
+    border-color: var(--ds-accent-hover);
+    color: var(--ds-accent-fg);
 }
 
 #gitlabBoardContainer .gl-dropdown-menu {
-    border: 1px solid #d8e1e8 !important;
-    border-radius: 8px !important;
-    background: #ffffff !important;
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    border: 1px solid var(--ds-border);
+    border-radius: 8px;
+    background: var(--ds-surface-elevated);
+    color: var(--ds-text);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2);
 }
 
 #gitlabBoardContainer .gl-dropdown-item {
-    color: #334155 !important;
-    text-shadow: none !important;
+    color: var(--ds-text);
+    text-shadow: none;
 }
 
 #gitlabBoardContainer .gl-dropdown-item:hover,
 #gitlabBoardContainer .gl-dropdown-item.active {
-    background: #e8f5ef !important;
-    color: #075f46 !important;
+    background: var(--ds-accent-soft);
+    color: var(--ds-accent-text);
 }
 
 #gitlabBoardContainer .gl-search-box {
-    border: 1px solid #cbd5e1 !important;
-    border-radius: 7px !important;
-    background: #ffffff !important;
-    box-shadow: none !important;
+    border: 1px solid var(--ds-border);
+    border-radius: 7px;
+    background: var(--ds-input-bg);
+    box-shadow: none;
 }
 
 #gitlabBoardContainer .gl-search-input {
-    color: #1e293b !important;
-    text-shadow: none !important;
+    color: var(--ds-text);
+    text-shadow: none;
 }
 
 #gitlabBoardContainer .gl-search-input::placeholder {
-    color: #64748b !important;
-    text-shadow: none !important;
+    color: var(--ds-text-muted);
+    text-shadow: none;
 }
 
 #gitlabBoardContainer .gl-column.kanban-column {
-    border: 1px solid #d8e1e8 !important;
-    border-radius: 10px !important;
-    background: #f1f5f9 !important;
-    box-shadow: 0 2px 7px rgba(15, 23, 42, 0.06) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    border: 1px solid var(--ds-border);
+    border-radius: 10px;
+    background: var(--ds-surface);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
 }
 
 #gitlabBoardContainer .gl-column.kanban-column:hover {
-    border-color: #cbd5e1 !important;
-    box-shadow: 0 3px 9px rgba(15, 23, 42, 0.08) !important;
+    border-color: var(--ds-border-interactive);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
 }
 
 #gitlabBoardContainer [data-column-status="pending_review"] .ui-chevron-header {
@@ -11987,95 +11950,85 @@ body.has-global-wallpaper {
 }
 
 #gitlabBoardContainer .ui-chevron-header {
-    border: 0 !important;
-    border-radius: 9px 9px 0 0 !important;
-    clip-path: none !important;
-    box-shadow: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    border: 0;
+    border-radius: 9px 9px 0 0;
+    clip-path: none;
+    box-shadow: none;
 }
 
 #gitlabBoardContainer .ui-chevron-title,
-#gitlabBoardContainer .ui-chevron-title span,
-#gitlabBoardContainer .ui-chevron-add {
+#gitlabBoardContainer .ui-chevron-title span {
     color: #ffffff !important;
-    text-shadow: none !important;
+    text-shadow: none;
 }
 
 #gitlabBoardContainer .ui-chevron-counter {
-    border: 0 !important;
-    background: rgba(255, 255, 255, 0.2) !important;
+    border: 0;
+    background: rgba(255, 255, 255, 0.2);
     color: #ffffff !important;
-    box-shadow: none !important;
-    text-shadow: none !important;
+    box-shadow: none;
+    text-shadow: none;
 }
 
 #gitlabBoardContainer .ui-chevron-add {
-    border-radius: 50% !important;
-    background: #ffffff !important;
-    color: #087f5b !important;
-    box-shadow: none !important;
-    text-shadow: none !important;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff !important;
+    box-shadow: none;
+    text-shadow: none;
 }
 
 #gitlabBoardContainer .ui-chevron-subbar {
-    border-bottom: 1px solid #d8e1e8 !important;
-    background: #e8eef4 !important;
-    color: #475569 !important;
-    text-shadow: none !important;
-    box-shadow: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    border-bottom: 1px solid var(--ds-border);
+    background: var(--ds-surface-secondary);
+    color: var(--ds-text-muted);
+    text-shadow: none;
+    box-shadow: none;
 }
 
 #gitlabBoardContainer .gl-cards-container.kanban-cards-wrapper {
-    background: #f1f5f9 !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    background: var(--ds-surface);
 }
 
 #gitlabBoardContainer .gl-card.kanban-card {
-    border: 1px solid #d8e1e8 !important;
-    border-radius: 8px !important;
-    background: #ffffff !important;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    border: 1px solid var(--ds-border);
+    border-radius: 8px;
+    background: var(--ds-surface-secondary);
+    color: var(--ds-text);
+    box-shadow: none;
 }
 
 #gitlabBoardContainer .gl-card.kanban-card:hover {
-    border-color: #9db3c3 !important;
-    transform: none !important;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1) !important;
+    border-color: var(--ds-accent);
+    transform: none;
+    box-shadow: none;
 }
 
 #gitlabBoardContainer .gl-card-title {
-    color: #1e293b !important;
-    text-shadow: none !important;
+    color: var(--ds-text);
+    text-shadow: none;
 }
 
 #gitlabBoardContainer .gl-card-title:hover,
 #gitlabBoardContainer .gl-card-link {
-    color: #087f5b !important;
-    text-shadow: none !important;
+    color: var(--ds-accent-text);
+    text-shadow: none;
 }
 
 #gitlabBoardContainer .ui-delegation-flow,
 #gitlabBoardContainer .ui-delegation-flow .text-secondary,
 #gitlabBoardContainer .ui-delegation-flow .text-truncate {
-    color: #334155 !important;
-    text-shadow: none !important;
+    color: var(--ds-text-muted);
+    text-shadow: none;
 }
 
 #gitlabBoardContainer .kanban-empty-placeholder {
-    border: 1px dashed #cbd5e1 !important;
-    border-radius: 8px !important;
-    background: #ffffff !important;
-    color: #64748b !important;
-    text-shadow: none !important;
-    box-shadow: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    border: 1px dashed var(--ds-border-interactive);
+    border-radius: 8px;
+    background: var(--ds-bg);
+    color: var(--ds-text-muted);
+    text-shadow: none;
+    box-shadow: none;
 }
 
 #gitlabBoardContainer .review-board-total {
@@ -12083,17 +12036,17 @@ body.has-global-wallpaper {
     align-items: center;
     gap: 0.35rem;
     padding: 0.4rem 0.7rem;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--ds-border);
     border-radius: 7px;
-    background: #ffffff;
-    color: #334155;
+    background: var(--ds-surface);
+    color: var(--ds-text);
     font-size: 0.78rem;
     font-weight: 700;
     text-shadow: none;
 }
 
 #gitlabBoardContainer .review-board-total i {
-    color: #087f5b !important;
+    color: var(--ds-accent-text);
 }
 
 /* Contraste de la cabecera del tablero sobre fondos fotográficos. */
@@ -12193,25 +12146,25 @@ body.has-global-wallpaper {
     width: 100%;
     min-height: 110px;
     height: 100%;
-    display: flex !important;
+    display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 0.55rem;
-    border: 2px dashed #94a3b8 !important;
-    border-radius: 12px !important;
-    background: #f8fafc !important;
-    background-image: none !important;
-    color: #334155 !important;
+    border: 2px dashed var(--ds-border-interactive);
+    border-radius: 12px;
+    background: var(--ds-surface-secondary);
+    background-image: none;
+    color: var(--ds-text);
     cursor: pointer;
     transition: border-color .18s ease, background-color .18s ease, transform .18s ease;
 }
 
 .wallpaper-add-card:hover,
 .wallpaper-add-card:focus-visible {
-    border-color: #059669 !important;
-    background: #ecfdf5 !important;
-    color: #065f46 !important;
+    border-color: var(--ds-accent);
+    background: var(--ds-surface-hover);
+    color: var(--ds-accent-text);
     transform: translateY(-2px);
 }
 
@@ -12340,8 +12293,6 @@ body.has-global-wallpaper {
     border: 1px solid #d8e1e8;
     background: #ffffff;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
 }
 
 .techfeed-ticker-badge {
@@ -12515,8 +12466,6 @@ body.has-global-wallpaper {
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07) !important;
     text-shadow: none !important;
     font-weight: 600 !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
 }
 
 #main-content .techfeed-topic-filters .category-filter-chip:hover,
@@ -12580,8 +12529,6 @@ body.has-global-wallpaper {
     background: #ffffff !important;
     border: 1px solid #d8e1e8 !important;
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
 }
 
 #main-content .techfeed-controls-bar .devioz-period-trigger:hover {
@@ -12594,8 +12541,6 @@ body.has-global-wallpaper {
     background: #ffffff !important;
     border: 1px solid #d8e1e8 !important;
     box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
 }
 
 #main-content .techfeed-controls-bar .devioz-period-item {
@@ -13051,8 +12996,6 @@ a.techfeed-thumb:hover .techfeed-thumb-img {
 #biliCinemaModal .bili-cinema-container,
 [data-theme="light"] #biliCinemaModal .bili-cinema-container {
     background: #ffffff !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
     border: 1px solid #d8e1e8 !important;
     box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28) !important;
     color: #111827 !important;
@@ -13266,174 +13209,173 @@ a.techfeed-thumb:hover .techfeed-thumb-img {
 }
 
 /* ==============================================================================
- * DEVIOZ REELS: BARRA SUPERIOR SÓLIDA BLANCA CON LETRAS NEGRAS (SIN LIQUID GLASS)
+ * DEVIOZ REELS: BARRA SUPERIOR Y TARJETAS ADAPTATIVAS AL TEMA ACTIVO (OSCURO / CLARO)
  * ============================================================================== */
 #main-content .bili-feed-header,
 [data-theme="light"] #main-content .bili-feed-header {
-    background: #ffffff !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    border: 1px solid #d8e1e8 !important;
-    border-radius: 14px !important;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
 }
 
 #main-content .bili-feed-header .bili-header-title,
 #main-content .bili-feed-header .bili-header-title span,
 [data-theme="light"] #main-content .bili-feed-header h4 {
     font-size: 20px;
-    color: #111827 !important;
-    text-shadow: none !important;
+    color: var(--ds-text);
+    text-shadow: none;
 }
 
 #main-content .bili-feed-header .bili-header-icon {
-    color: #059669 !important;
+    color: var(--ds-accent-text);
 }
 
 #main-content .bili-feed-header .bili-header-subtitle,
 [data-theme="light"] #main-content .bili-feed-header p {
     font-size: 12.5px;
-    color: #4b5563 !important;
+    color: var(--ds-text-muted) !important;
     text-shadow: none !important;
 }
 
 #main-content .bili-feed-header .bili-back-btn {
-    background: #f1f5f9 !important;
-    border: 1px solid #cbd5e1 !important;
-    color: #111827 !important;
+    background: var(--ds-surface-secondary);
+    border: 1px solid var(--ds-border);
+    color: var(--ds-text);
     font-weight: 600;
-    backdrop-filter: none !important;
-    text-shadow: none !important;
+    text-shadow: none;
     transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
 #main-content .bili-feed-header .bili-back-btn:hover {
-    background: #e2e8f0 !important;
-    border-color: #94a3b8 !important;
-    color: #000000 !important;
+    background: var(--ds-surface-hover);
+    border-color: var(--ds-border-interactive);
+    color: var(--ds-text);
 }
 
 #main-content .bili-feed-header .bili-filter-btn {
-    background: #f1f5f9 !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    border: 1px solid #cbd5e1 !important;
-    color: #111827 !important;
-    text-shadow: none !important;
-    box-shadow: none !important;
+    background: var(--ds-surface-secondary);
+    border: 1px solid var(--ds-border);
+    color: var(--ds-text);
+    text-shadow: none;
+    box-shadow: none;
 }
 
 #main-content .bili-feed-header .bili-filter-btn:hover {
-    background: #e2e8f0 !important;
-    border-color: #94a3b8 !important;
-    color: #000000 !important;
+    background: var(--ds-surface-hover);
+    border-color: var(--ds-border-interactive);
+    color: var(--ds-text);
 }
 
 #main-content .bili-feed-header .bili-filter-btn.active {
-    background: #10b981 !important;
-    border-color: #059669 !important;
-    color: #ffffff !important;
-    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.28) !important;
+    background: var(--ds-accent);
+    border-color: var(--ds-accent);
+    color: var(--ds-accent-fg);
+    font-weight: 700;
+    box-shadow: none;
 }
 
 #main-content .bili-feed-header .bili-search-input {
-    background: #f8fafc !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    border: 1px solid #cbd5e1 !important;
-    color: #111827 !important;
+    background: var(--ds-input-bg);
+    border: 1px solid var(--ds-border);
+    color: var(--ds-text);
 }
 
 #main-content .bili-feed-header .bili-search-input:focus {
-    background: #ffffff !important;
-    border-color: #10b981 !important;
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16) !important;
+    background: var(--ds-input-bg);
+    border-color: var(--ds-accent);
+    box-shadow: 0 0 0 3px var(--ds-focus-ring);
 }
 
 #main-content .bili-feed-header .bili-search-input::placeholder {
-    color: #64748b !important;
+    color: var(--ds-text-muted);
 }
 
 #main-content .bili-feed-header .bili-search-icon {
-    color: #64748b !important;
+    color: var(--ds-text-muted);
 }
 
 #main-content .bili-feed-header .bili-demos-counter,
 #main-content .bili-feed-header .bili-demos-counter span,
 #main-content .bili-feed-header #reelsCountBadge,
 [data-theme="light"] #main-content .bili-feed-header #reelsCountBadge {
-    color: #111827 !important;
-    font-weight: 700 !important;
-    text-shadow: none !important;
+    color: var(--ds-text);
+    font-weight: 700;
+    text-shadow: none;
 }
 
 #main-content .bili-feed-header .bili-demos-counter {
-    background: #f1f5f9 !important;
-    border: 1px solid #cbd5e1 !important;
+    background: var(--ds-surface-secondary) !important;
+    border: 1px solid var(--ds-border) !important;
+    color: var(--ds-text) !important;
+}
+
+#main-content .bili-feed-header .bili-demos-counter span,
+#main-content .bili-feed-header #reelsCountBadge {
+    color: var(--ds-text) !important;
+    text-shadow: none !important;
 }
 
 #main-content .bili-feed-header .bili-demos-counter i {
-    color: #059669 !important;
+    color: var(--ds-accent-text);
 }
 
-/* DEVIOZ REELS: TARJETAS DE VIDEO SÓLIDAS BLANCAS CON TEXTOS NEGROS */
+/* DEVIOZ REELS: TARJETAS DE VIDEO SÓLIDAS ADAPTATIVAS */
 #main-content .bili-experience-container .bili-card,
 [data-theme="light"] #main-content .bili-experience-container .bili-card {
-    background: #ffffff !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    border: 1px solid #d8e1e8 !important;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
 }
 
 #main-content .bili-experience-container .bili-card:hover,
 [data-theme="light"] #main-content .bili-experience-container .bili-card:hover {
-    border-color: #10b981 !important;
-    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14) !important;
+    border-color: var(--ds-accent);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
 }
 
 #main-content .bili-experience-container .bili-card .bili-card-title,
 [data-theme="light"] #main-content .bili-experience-container .bili-card .bili-card-title {
-    color: #111827 !important;
-    text-shadow: none !important;
+    color: var(--ds-text);
+    text-shadow: none;
 }
 
 #main-content .bili-experience-container .bili-card:hover .bili-card-title,
 [data-theme="light"] #main-content .bili-experience-container .bili-card:hover .bili-card-title {
-    color: #059669 !important;
+    color: var(--ds-accent-text);
 }
 
 #main-content .bili-experience-container .bili-card .bili-project-description,
 [data-theme="light"] #main-content .bili-experience-container .bili-card .bili-project-description {
-    color: #4b5563 !important;
-    text-shadow: none !important;
+    color: var(--ds-text-muted);
+    text-shadow: none;
 }
 
 #main-content .bili-experience-container .bili-card .reel-reference-note,
 [data-theme="light"] #main-content .bili-experience-container .bili-card .reel-reference-note {
-    color: #334155 !important;
-    background: #f1f5f9 !important;
-    border: 1px solid #e2e8f0 !important;
+    color: var(--ds-text-muted);
+    background: var(--ds-surface-secondary);
+    border: 1px solid var(--ds-border);
     border-radius: 8px;
     padding: 0.35rem 0.5rem;
-    text-shadow: none !important;
+    text-shadow: none;
 }
 
 #main-content .bili-experience-container .bili-card .reel-reference-note i {
-    color: #2563eb !important;
+    color: var(--ds-info);
 }
 
 #main-content .bili-experience-container .bili-card .bili-dev-line,
 #main-content .bili-experience-container .bili-card .bili-dev-line span,
 [data-theme="light"] #main-content .bili-experience-container .bili-card .bili-dev-line,
 [data-theme="light"] #main-content .bili-experience-container .bili-card .bili-dev-line span {
-    color: #111827 !important;
+    color: var(--ds-text);
     font-weight: 600;
-    text-shadow: none !important;
+    text-shadow: none;
 }
 
 #main-content .bili-experience-container .bili-card .bili-dev-avatar {
-    border-color: #cbd5e1 !important;
+    border-color: var(--ds-border);
 }
 
 /* ==============================================================================
@@ -13565,34 +13507,34 @@ a.techfeed-thumb:hover .techfeed-thumb-img {
     font-size: 0.66rem;
     font-weight: 700;
     border-radius: 999px;
-    border: 1px solid #cbd5e1;
-    background: #ffffff;
-    color: #0f172a;
+    border: 1px solid var(--ds-border);
+    background: var(--ds-surface-secondary);
+    color: var(--ds-text);
     transition: all 0.15s ease;
 }
 
 .btn-teams-add-channel:hover {
-    background: #ecfdf5;
-    border-color: #10b981;
-    color: #047857;
+    background: var(--ds-accent);
+    border-color: var(--ds-accent);
+    color: var(--ds-accent-fg);
 }
 
 .bg-indigo-box {
-    background: rgba(79, 70, 229, 0.12);
-    color: #4f46e5;
+    background: rgba(79, 70, 229, 0.14);
+    color: #818cf8;
 }
 
 .bg-amber-box {
-    background: rgba(217, 119, 6, 0.14);
-    color: #d97706;
+    background: rgba(217, 119, 6, 0.16);
+    color: #f59e0b;
 }
 
 /* Sub-pestañas Chat | Archivos en cabecera */
 .teams-thread-tabs {
     display: inline-flex;
     align-items: center;
-    background: #f1f5f9;
-    border: 1px solid #e2e8f0;
+    background: var(--ds-surface-secondary);
+    border: 1px solid var(--ds-border);
     border-radius: 999px;
     padding: 2px;
     gap: 2px;
@@ -13601,7 +13543,7 @@ a.techfeed-thumb:hover .techfeed-thumb-img {
 .teams-thread-tab {
     border: 0;
     background: transparent;
-    color: #475569;
+    color: var(--ds-text-muted);
     font-size: 0.74rem;
     font-weight: 600;
     padding: 0.25rem 0.65rem;
@@ -13611,9 +13553,9 @@ a.techfeed-thumb:hover .techfeed-thumb-img {
 }
 
 .teams-thread-tab.active {
-    background: #ffffff;
-    color: #047857;
-    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    background: var(--ds-accent);
+    color: var(--ds-accent-fg);
+    box-shadow: none;
 }
 
 /* Barra de búsqueda en hilo y banner de fijados */
@@ -13622,7 +13564,7 @@ a.techfeed-thumb:hover .techfeed-thumb-img {
     align-items: center;
     gap: 0.5rem;
     padding: 0.4rem 0.9rem;
-    background: #f8fafc;
+    background: var(--ds-surface-secondary);
     border-bottom: 1px solid #e2e8f0;
 }
 
@@ -14021,8 +13963,6 @@ a.techfeed-thumb:hover .techfeed-thumb-img {
     border-right: none !important;
     box-shadow: none !important;
     outline: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
 }
 
 .sidebar .sidebar-header,
@@ -14040,8 +13980,6 @@ a.techfeed-thumb:hover .techfeed-thumb-img {
     border-top: none !important;
     border-bottom: none !important;
     box-shadow: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
 }
 
 .sidebar .sidebar-footer .user-profile-badge {
@@ -14072,8 +14010,6 @@ a.techfeed-thumb:hover .techfeed-thumb-img {
     border-bottom: none !important;
     box-shadow: none !important;
     outline: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
     transition: left 0.25s cubic-bezier(0.2, 0, 0, 1);
 }
 

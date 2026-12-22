@@ -11,8 +11,8 @@ $currentUri = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '/';
 <header class="topbar">
     <!-- Izquierda: Botón Hamburguesa para Móvil (Sin texto, estilo oficial Devioz) -->
     <div class="d-flex align-items-center flex-shrink-0" id="topbarLeftArea">
-        <button type="button" class="btn sidebar-nav-toggle-btn flex-shrink-0 d-lg-none me-2" id="sidebarToggleBtn" aria-label="Abrir barra lateral" title="Abrir barra lateral" style="color: #FFFFFF !important;">
-            <i class="fa-solid fa-bars" style="color: #FFFFFF !important;"></i>
+        <button type="button" class="btn sidebar-nav-toggle-btn flex-shrink-0 d-lg-none me-2" id="sidebarToggleBtn" aria-label="Abrir barra lateral" title="Abrir barra lateral">
+            <i class="fa-solid fa-bars"></i>
         </button>
     </div>
 

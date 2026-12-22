@@ -22,13 +22,7 @@ $availableOnly = $availableOnly ?? false;
 <!-- Header del Directorio de Talento -->
 <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
     <div>
-        <h3 class="fw-bold mb-1 page-header-title text-white d-flex align-items-center gap-2">
-            <i class="fa-solid fa-users-gear text-emerald"></i>
-            <span>Directorio de Talento & Consultoría TI</span>
-        </h3>
-        <p class="page-header-subtitle text-white-50 small mb-0">
-            Gestión corporativa de ingenieros de software, control de disponibilidad y asignación de roles Devioz
-        </p>
+        <h3 class="fw-bold mb-0 page-header-title text-white">Directorio de Talento & Consultoría TI</h3>
     </div>
     <?php if ($isAdmin): ?>
         <div class="d-flex align-items-center gap-2">

@@ -135,7 +135,7 @@ $isComunidadActive = str_contains($currentUri, '/reels') || str_contains($curren
             <a href="<?= url('/profile') ?>" class="user-profile-badge text-decoration-none d-flex align-items-center gap-2 <?= $isActive('/profile') ? 'active-profile' : '' ?>" title="Configurar cuenta y perfil (<?= e($currentUser->name) ?>)">
                 <img src="<?= e($currentUser->avatarUrl()) ?>" alt="<?= e($currentUser->name) ?>" class="user-avatar-img" loading="lazy">
                 <div class="flex-grow-1 overflow-hidden">
-                    <div class="fw-semibold text-truncate small sidebar-user-name text-white" style="color: #FFFFFF !important; font-weight: 700 !important; font-size: 0.88rem !important; text-shadow: 0 1px 3px rgba(0,0,0,0.6);"><?= e($currentUser->name) ?></div>
+                    <div class="fw-semibold text-truncate small sidebar-user-name"><?= e($currentUser->name) ?></div>
                     <div class="d-flex align-items-center mt-1">
                         <span class="badge <?= $isAdmin ? 'bg-danger' : 'bg-emerald' ?> p-1" style="font-size: 0.65rem;">
                             <?= $isAdmin ? 'Administrador' : 'Desarrollador' ?>

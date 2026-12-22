@@ -16,8 +16,7 @@ $tickerDuration = max(45, count($tickerItems) * 11);
     <!-- Header principal -->
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3">
         <div>
-            <h3 class="fw-bold mb-0 page-header-title lounge-header-title text-white" style="font-size: 24px; color: #FFFFFF !important; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.35) !important;">Comunidad Devioz</h3>
-            <p class="lounge-header-subtitle mb-0">Ideas, noticias y conocimiento técnico para construir mejor, en equipo.</p>
+            <h3 class="fw-bold mb-0 page-header-title lounge-header-title text-white" style="font-size: 24px;">Comunidad Devioz</h3>
         </div>
 
         <button class="btn btn-brand d-inline-flex align-items-center gap-2 techfeed-new-post-btn" type="button" data-bs-toggle="modal" data-bs-target="#composerModal" aria-controls="composerModal">
@@ -91,7 +90,7 @@ $tickerDuration = max(45, count($tickerItems) * 11);
 
         <!-- Selector de Periodo -->
         <div class="devioz-period-wrapper flex-shrink-0">
-            <label class="devioz-period-label text-white" style="color: #ffffff !important; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85), 0 2px 8px rgba(0, 0, 0, 0.5) !important; font-weight: 700 !important;">Periodo</label>
+            <label class="devioz-period-label">Periodo</label>
             <div class="devioz-period-dropdown" id="loungePeriodDropdown" data-current-period="<?= e($currentPeriod ?? '30d') ?>">
                 <button type="button" class="devioz-period-trigger" aria-haspopup="true" aria-expanded="false" title="Filtrar publicaciones por fecha">
                     <span class="devioz-period-selected-text"><?= e($selectedPeriodLabel ?? '30 días') ?></span>

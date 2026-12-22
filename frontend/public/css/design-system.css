@@ -14,25 +14,38 @@ html[data-theme="dark"] {
     --ds-footer-bg: #111318;
     --ds-bg: #181B20;
     --ds-surface: #20242B;
-    --ds-surface-translucent: rgba(32, 36, 43, 0.94);
+    --ds-surface-elevated: #252A33;
+    --ds-surface-secondary: #292E36;
+    --ds-surface-translucent: #20242B; /* Superficie sólida corporativa (sin Liquid Glass) */
     --ds-surface-hover: #292E36;
+    --ds-input-bg: #292E36;
     --ds-border: #30363F;
+    --ds-border-interactive: #475569;
     --ds-text: #F1F5F9;
     --ds-text-muted: #A1AAB8;
+
+    /* Tokens semánticos de mensajería y selección */
+    --ds-chat-header-bg: #20242B;
+    --ds-msg-sent-bg: #253024;
+    --ds-msg-sent-border: #364935;
+    --ds-msg-received-bg: #20242B;
+    --ds-selected-bg: var(--ds-accent-soft);
 
     /* Semánticos de estado (independientes del acento de marca) */
     --ds-success: #22C55E;
     --ds-danger: #EF4444;
+    --ds-error: #EF4444;
     --ds-warning: #F59E0B;
     --ds-info: #38BDF8;
 
-    /* Acento corporativo predeterminado: Lima #84CC16 + texto #111318 (9.41:1 AAA) */
+    /* Acento corporativo predeterminado: Lima #84CC16 + texto #111318 (10.3:1 AAA) */
     --ds-accent: #84CC16;
     --ds-accent-hover: #65A30D;
     --ds-accent-fg: #111318;
     --ds-accent-text: #A3E635;
     --ds-accent-ring: rgba(132, 204, 22, 0.28);
     --ds-accent-soft: rgba(132, 204, 22, 0.14);
+    --ds-focus-ring: var(--ds-accent-ring);
 
     /* Sincronización con variables heredadas */
     --ui-primary: var(--ds-accent);
@@ -53,11 +66,19 @@ html[data-theme="light"] {
     --ds-footer-bg: #F8FAFC;
     --ds-bg: #EEF1F5;
     --ds-surface: #FFFFFF;
-    --ds-surface-translucent: rgba(255, 255, 255, 0.96);
+    --ds-surface-elevated: #FFFFFF;
+    --ds-surface-secondary: #E7EBF0;
+    --ds-surface-translucent: #FFFFFF; /* Superficie sólida corporativa (sin Liquid Glass) */
     --ds-surface-hover: #E7EBF0;
+    --ds-input-bg: #FFFFFF;
     --ds-border: #DCE1E8;
+    --ds-border-interactive: #B8C4D4;
     --ds-text: #18212F;
     --ds-text-muted: #475569;
+    --ds-chat-header-bg: #FFFFFF;
+    --ds-msg-sent-bg: #ECFDF5;
+    --ds-msg-sent-border: #A7F3D0;
+    --ds-msg-received-bg: #FFFFFF;
     --ds-accent-text: #4D7C0F; /* 5.05:1 AA sobre #FFFFFF */
 
     --bg-card: var(--ds-surface);
@@ -187,28 +208,273 @@ html[data-ui-mode][data-theme] .sidebar-footer {
 }
 
 .sidebar .nav-link,
-.sidebar .sidebar-link {
+.sidebar .sidebar-link,
+.sidebar .nav-link-custom {
     color: var(--ds-text-muted);
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .sidebar .nav-link:hover,
-.sidebar .sidebar-link:hover {
+.sidebar .sidebar-link:hover,
+.sidebar .nav-link-custom:hover {
     background-color: var(--ds-surface-hover);
     color: var(--ds-text);
 }
 
 .sidebar .nav-link.active,
-.sidebar .sidebar-link.active {
+.sidebar .sidebar-link.active,
+.sidebar .nav-link-custom.active {
     background-color: var(--ds-accent-soft);
     color: var(--ds-accent-text);
     border-left: 3px solid var(--ds-accent);
+    border-color: var(--ds-accent);
+    font-weight: 700;
+}
+
+.sidebar .nav-link-custom.active .icon-wrapper {
+    color: var(--ds-accent-text);
+}
+
+/* Superficies corporativas sólidas (eliminación de Liquid Glass en controles interactivos) */
+.topbar,
+.sidebar,
+.card,
+.card-custom,
+.card-enterprise,
+.stat-card,
+.ui-card,
+.ui-panel,
+.btn-ghost,
+.btn-devioz-ghost,
+.devioz-subnav-bar,
+.devioz-view-switcher,
+.devioz-kanban-col,
+.devioz-kanban-card,
+.devioz-messenger-container,
+.gl-controls-bar,
+.gl-column,
+.dropdown-menu,
+.modal-content {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+/* Tarjeta interna de desarrollador asignado en Proyectos */
+.project-dev-card {
+    background-color: var(--ds-surface-secondary);
+    border: 1px solid var(--ds-border);
+    color: var(--ds-text);
+}
+
+.project-dev-card .project-dev-name {
+    color: var(--ds-text);
+}
+
+.project-dev-card .project-dev-email {
+    color: var(--ds-text-muted);
+}
+
+/* Títulos y subtítulos de página sin recuadro/resaltado artificial sobre wallpapers */
+body:not(.theme-corporate-dark) .page-header-title,
+body:not(.theme-corporate-dark) .lounge-header-title {
+    background-color: transparent;
+    border: none;
+    padding: 0;
+}
+
+body:not(.theme-corporate-dark) .page-header-subtitle,
+body:not(.theme-corporate-dark) .lounge-header-subtitle {
+    background-color: transparent;
+    border: none;
+    padding: 0;
+}
+
+body:not(.theme-corporate-dark) .devioz-period-label {
+    display: inline-block;
+    background-color: var(--ds-surface);
+    color: var(--ds-text) !important;
+    border: 1px solid var(--ds-border);
+    border-radius: 6px;
+    padding: 0.2rem 0.6rem;
+    text-shadow: none !important;
+}
+
+/* TechFeed: recuadro RADAR TECH y chip activo con color de acento corporativo */
+#main-content .techfeed-ticker-badge {
+    background-color: var(--ds-accent) !important;
+    border-color: var(--ds-accent) !important;
+    color: var(--ds-accent-fg) !important;
+}
+
+#main-content .techfeed-ticker-badge .techfeed-ticker-pulse {
+    background-color: var(--ds-accent-fg) !important;
+}
+
+#main-content .techfeed-topic-filters .category-filter-chip.active {
+    background-color: var(--ds-accent) !important;
+    border-color: var(--ds-accent) !important;
+    color: var(--ds-accent-fg) !important;
+}
+
+#main-content .techfeed-topic-filters .category-filter-chip.active .badge {
+    background-color: var(--ds-accent-fg) !important;
+    color: var(--ds-accent) !important;
+}
+
+body.theme-corporate-dark .page-header-title,
+body.theme-corporate-dark .lounge-header-title {
+    color: var(--ds-text) !important;
+    text-shadow: none !important;
+}
+
+body.theme-corporate-dark .page-header-subtitle,
+body.theme-corporate-dark .lounge-header-subtitle {
+    color: var(--ds-text-muted) !important;
+    text-shadow: none !important;
+}
+
+/* Popovers del Topbar (Perfil de Usuario y Notificaciones) en Modo Oscuro */
+html[data-theme="dark"] .devioz-profile-popover,
+html[data-theme="dark"] .devioz-notifications-menu {
+    background-color: var(--ds-surface) !important;
+    border: 1px solid var(--ds-border) !important;
+    color: var(--ds-text) !important;
+}
+
+html[data-theme="dark"] :is(.devioz-profile-popover, .devioz-notifications-menu) .bg-white {
+    background-color: var(--ds-surface) !important;
+}
+
+html[data-theme="dark"] :is(.devioz-profile-popover, .devioz-notifications-menu) .bg-light,
+html[data-theme="dark"] .devioz-profile-popover a[style*="#FAFBFC"] {
+    background-color: var(--ds-surface-secondary) !important;
+    border-color: var(--ds-border) !important;
+}
+
+html[data-theme="dark"] :is(.devioz-profile-popover, .devioz-notifications-menu) .list-group-item {
+    background-color: var(--ds-surface) !important;
+    border-color: var(--ds-border) !important;
+    color: var(--ds-text) !important;
+}
+
+html[data-theme="dark"] :is(.devioz-profile-popover, .devioz-notifications-menu) .list-group-item:hover {
+    background-color: var(--ds-surface-hover) !important;
+    color: var(--ds-text) !important;
+}
+
+html[data-theme="dark"] :is(.devioz-profile-popover, .devioz-notifications-menu) :is(.text-dark, span[style*="#1F2937"]) {
+    color: var(--ds-text) !important;
+}
+
+html[data-theme="dark"] :is(.devioz-profile-popover, .devioz-notifications-menu) :is(.text-secondary, .text-muted) {
+    color: var(--ds-text-muted) !important;
+}
+
+html[data-theme="dark"] :is(.devioz-profile-popover, .devioz-notifications-menu) :is(.border, .border-top, .border-bottom) {
+    border-color: var(--ds-border) !important;
+}
+
+#pwaInstallMenuBadge {
+    background-color: var(--ds-accent) !important;
+    color: var(--ds-accent-fg) !important;
     font-weight: 700;
 }
 
 /* Modo Claro: legibilidad de controles de Topbar y Sidebar (logo incluido sin deformación) */
 html[data-theme="light"] .sidebar-logo-full {
     filter: brightness(0.18) contrast(1.25);
+}
+
+html[data-theme="light"] #mainSidebar .nav-link-custom,
+html[data-theme="light"] #mainSidebar .nav-link-sub,
+html[data-theme="light"] #mainSidebar .sidebar-user-name,
+html[data-theme="light"] #mainSidebar .user-profile-badge,
+html[data-theme="light"] #mainSidebar .sidebar-group-toggle {
+    color: var(--ds-text) !important;
+}
+
+html[data-theme="light"] #mainSidebar .nav-link-custom.active,
+html[data-theme="light"] #mainSidebar .nav-link-custom.active .icon-wrapper {
+    color: var(--ds-accent-text) !important;
+}
+
+html[data-theme="light"] .topbar .btn-user-pill,
+html[data-theme="light"] .topbar .btn-user-pill span,
+html[data-theme="light"] .topbar .btn-user-pill svg,
+html[data-theme="light"] .topbar .sidebar-nav-toggle-btn,
+html[data-theme="light"] .topbar .sidebar-nav-toggle-btn i {
+    color: var(--ds-text) !important;
+}
+
+html[data-theme="light"] .topbar .btn-user-pill {
+    background-color: var(--ds-surface-secondary) !important;
+    border: 1px solid var(--ds-border) !important;
+}
+
+html[data-theme="light"] .topbar .btn-user-pill:hover {
+    background-color: var(--ds-surface-hover) !important;
+    border-color: var(--ds-border-interactive) !important;
+}
+
+html[data-theme="light"] #mainSidebar .sidebar-section-title,
+html[data-theme="light"] #mainSidebar .nav-section-label,
+html[data-theme="light"] #mainSidebar .sidebar-user-action i {
+    color: var(--ds-text-muted) !important;
+}
+
+html[data-theme="light"] body.theme-corporate-dark .page-header-title,
+html[data-theme="light"] body.theme-corporate-dark .lounge-header-title,
+html[data-theme="light"] body.theme-corporate-dark .board-header-title {
+    color: var(--ds-text) !important;
+    text-shadow: none !important;
+}
+
+html[data-theme="light"] body.theme-corporate-dark .page-header-subtitle,
+html[data-theme="light"] body.theme-corporate-dark .lounge-header-subtitle {
+    color: var(--ds-text-muted) !important;
+    text-shadow: none !important;
+}
+
+body:not(.theme-corporate-dark) .page-header-title,
+body:not(.theme-corporate-dark) .lounge-header-title,
+body:not(.theme-corporate-dark) .board-header-title {
+    color: #FFFFFF !important;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.72) !important;
+}
+
+body:not(.theme-corporate-dark) .page-header-subtitle,
+body:not(.theme-corporate-dark) .lounge-header-subtitle {
+    color: rgba(255, 255, 255, 0.92) !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65) !important;
+}
+
+html[data-theme="light"] .topbar .avatar-circle,
+html[data-theme="light"] .topbar .avatar-initials,
+html[data-theme="light"] #mainSidebar .badge {
+    color: #FFFFFF !important;
+}
+
+html[data-theme="light"] body.theme-corporate-dark .page-header-title,
+html[data-theme="light"] body.theme-corporate-dark .lounge-header-title {
+    color: var(--ds-text) !important;
+    text-shadow: none !important;
+}
+
+html[data-theme="light"] body.theme-corporate-dark .page-header-subtitle,
+html[data-theme="light"] body.theme-corporate-dark .lounge-header-subtitle {
+    color: var(--ds-text-muted) !important;
+    text-shadow: none !important;
+}
+
+html[data-theme="dark"] #main-content .devioz-kanban-card .badge.bg-light,
+html[data-theme="dark"] #main-content .devioz-kanban-card .badge-sede {
+    background-color: var(--ds-surface-secondary) !important;
+    border-color: var(--ds-border) !important;
+    color: var(--ds-text) !important;
+}
+
+#main-content .devioz-subnav-tabs .devioz-subnav-tab:not(.active) {
+    color: var(--ds-text) !important;
 }
 
 html[data-theme="light"] .sidebar-collapse-btn,
@@ -353,7 +619,8 @@ html[data-theme="dark"] #main-content :is(
     .lounge-news-panel,
     .lounge-news-slide,
     .techfeed-card,
-    .kanban-card
+    .kanban-card,
+    .devioz-kanban-card
 ) :is(
     h1, h2, h3, h4, h5, h6,
     .card-title, .ui-panel-title, .wizard-pane-heading h2,
@@ -379,7 +646,8 @@ html[data-theme="dark"] #main-content :is(
     .lounge-news-panel,
     .lounge-news-slide,
     .techfeed-card,
-    .kanban-card
+    .kanban-card,
+    .devioz-kanban-card
 ) :is(
     p, label, small, li,
     .stat-label, .text-secondary, .text-muted,

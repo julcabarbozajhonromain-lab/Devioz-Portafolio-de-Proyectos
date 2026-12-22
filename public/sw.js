@@ -6,13 +6,14 @@
  * - APIs, SSE (/stream), autenticación y peticiones POST/PUT/DELETE: siempre directo a red.
  */
 
-const CACHE_VERSION = 'devioz24-static-v1';
+const CACHE_VERSION = 'devioz-store-static-v2';
 const OFFLINE_URL = './offline.html';
 
 const PRECACHE_ASSETS = [
     './offline.html',
     './manifest.webmanifest',
     './css/custom.css',
+    './css/design-system.css',
     './js/app.js',
     './images/devioz-icon.png',
     './images/icons/icon-192.png',
@@ -33,7 +34,7 @@ self.addEventListener('activate', (event) => {
         caches.keys()
             .then((keys) => Promise.all(
                 keys
-                    .filter((key) => key.startsWith('devioz24-') && key !== CACHE_VERSION)
+                    .filter((key) => (key.startsWith('devioz24-') || key.startsWith('devioz-store-')) && key !== CACHE_VERSION)
                     .map((key) => caches.delete(key))
             ))
             .then(() => self.clients.claim())

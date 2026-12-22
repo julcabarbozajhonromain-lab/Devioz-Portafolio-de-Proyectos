@@ -24,9 +24,6 @@ sort($availableSedes);
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
         <div>
             <h4 class="fw-bold mb-0 page-header-title text-white">Tablero de Revisión & Auditoría QA</h4>
-            <div class="page-header-subtitle text-white-50 small mt-1">
-                Flujo de aprobación SDLC & compuertas de calidad ISO/IEC 25010
-            </div>
         </div>
         <div class="d-flex align-items-center gap-2">
             <span class="review-board-total">

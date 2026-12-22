@@ -27,7 +27,7 @@ declare(strict_types=1);
 
         <!-- Selector de Periodo tal cual el diseño: 7 días, 30 días, 90 días, 12 meses -->
         <div class="devioz-period-wrapper">
-            <label class="devioz-period-label text-white" style="color: #ffffff !important; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85), 0 2px 8px rgba(0, 0, 0, 0.5) !important; font-weight: 700 !important;">Periodo</label>
+            <label class="devioz-period-label">Periodo</label>
             <div class="devioz-period-dropdown" id="dashboardPeriodDropdown" data-current-period="<?= e($selectedPeriod ?? '30d') ?>">
                 <button type="button" class="devioz-period-trigger" id="dashboardPeriodTrigger" aria-haspopup="true" aria-expanded="false" title="Filtrar datos por periodo de tiempo">
                     <span class="devioz-period-selected-text" id="dashboardPeriodText"><?= e($selectedPeriodLabel ?? '30 días') ?></span>

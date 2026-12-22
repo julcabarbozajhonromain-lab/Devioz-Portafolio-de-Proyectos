@@ -831,7 +831,15 @@ function initSidebarCollapse() {
         sidebarCollapseBtn.addEventListener('click', (e) => {
             e.preventDefault();
             e.stopPropagation();
-            toggleDesktopSidebarCollapse();
+            if (window.innerWidth < 992) {
+                const sidebar = document.getElementById('mainSidebar');
+                const overlay = document.getElementById('sidebarOverlay');
+                if (sidebar) sidebar.classList.remove('mobile-open');
+                if (overlay) overlay.classList.remove('active');
+                updateSidebarCollapseUI(false);
+            } else {
+                toggleDesktopSidebarCollapse();
+            }
         });
     }
 
