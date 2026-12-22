@@ -14246,6 +14246,155 @@ header.topbar #sidebarToggleBtn i,
     text-decoration: underline !important;
 }
 
+/* ==============================================================================
+ * OBS-002 — CONSERVACIÓN Y COMPATIBILIDAD DEL SISTEMA DE FONDOS DE PANTALLA
+ * Garantiza compatibilidad simultánea entre fondos (integrados y personalizados),
+ * colores de acento, modo claro/oscuro, legibilidad WCAG y diseño responsive.
+ * ============================================================================== */
+
+/* 1. Barra de apariencia en modal (Superficie + Color de acento) */
+.devioz-appearance-bar {
+    background: #F8FAFC;
+    border-color: #E2E8F0 !important;
+}
+
+.devioz-accent-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border: 2px solid #FFFFFF;
+    background: var(--dot-color, #10B981);
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.2);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    padding: 0;
+}
+
+.devioz-accent-dot:hover {
+    transform: scale(1.12);
+}
+
+.devioz-accent-dot.active {
+    box-shadow: 0 0 0 2px #0F172A, 0 0 0 4px rgba(16, 185, 129, 0.25);
+    transform: scale(1.12);
+}
+
+/* 2. Tokens de Color de Acento (compatibles con cualquier fondo) */
+html[data-accent="emerald"] { --devioz-accent: #10B981; --devioz-accent-hover: #059669; }
+html[data-accent="ocean"]   { --devioz-accent: #0EA5E9; --devioz-accent-hover: #0284C7; }
+html[data-accent="indigo"]  { --devioz-accent: #6366F1; --devioz-accent-hover: #4F46E5; }
+html[data-accent="amber"]   { --devioz-accent: #F59E0B; --devioz-accent-hover: #D97706; }
+html[data-accent="rose"]    { --devioz-accent: #E11D48; --devioz-accent-hover: #BE123C; }
+
+html[data-accent] .btn-brand,
+html[data-accent] .btn-devioz-save {
+    background-color: var(--devioz-accent, #10B981) !important;
+    border-color: var(--devioz-accent, #10B981) !important;
+    color: #FFFFFF !important;
+}
+
+html[data-accent] .btn-brand:hover,
+html[data-accent] .btn-devioz-save:hover {
+    background-color: var(--devioz-accent-hover, #059669) !important;
+    border-color: var(--devioz-accent-hover, #059669) !important;
+    color: #FFFFFF !important;
+}
+
+html[data-accent] .btn-brand-outline {
+    border-color: var(--devioz-accent, #10B981) !important;
+    color: var(--devioz-accent, #10B981) !important;
+}
+
+html[data-accent] .btn-brand-outline:hover {
+    background-color: var(--devioz-accent, #10B981) !important;
+    color: #FFFFFF !important;
+}
+
+/* 3. Contraste garantizado en fondo claro (Minimal Light Gris Perla) */
+body.theme-light .main-content :is(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .page-header-title, .project-hero-title, .lounge-header-title, .board-header-title):not(.project-wizard-hero *) {
+    color: #0F172A !important;
+    text-shadow: none !important;
+}
+
+body.theme-light .main-content :is(p, .text-secondary, .page-header-subtitle):not(.project-wizard-hero *) {
+    color: #334155 !important;
+    text-shadow: none !important;
+}
+
+body.theme-light .main-content a:not(.btn):not(.project-wizard-hero *) {
+    color: #0F766E !important;
+    text-shadow: none !important;
+}
+
+/* 4. Modo Oscuro de Superficies (conservando siempre visible el fondo de pantalla) */
+html[data-theme="dark"] .main-content,
+html[data-theme="dark"] .main-wrapper,
+html[data-theme="dark"] .app-wrapper {
+    background-color: transparent !important;
+}
+
+html[data-theme="dark"] :is(.card-custom, .card, .card-enterprise, .ui-card, .ui-panel, .project-wizard-card, .project-wizard-stepper, .modal-content, .dropdown-menu, .devioz-theme-modal-content) {
+    background-color: rgba(15, 23, 42, 0.94) !important;
+    border-color: rgba(148, 163, 184, 0.22) !important;
+    color: #F1F5F9 !important;
+}
+
+html[data-theme="dark"] .devioz-appearance-bar,
+html[data-theme="dark"] .project-wizard-actions,
+html[data-theme="dark"] .wizard-summary,
+html[data-theme="dark"] .wizard-summary > div {
+    background-color: rgba(30, 41, 59, 0.92) !important;
+    border-color: rgba(148, 163, 184, 0.22) !important;
+    color: #E2E8F0 !important;
+}
+
+html[data-theme="dark"] #main-content :is(.card-custom, .card, .card-enterprise, .ui-card, .ui-panel, .project-wizard-card) :is(h1, h2, h3, h4, h5, h6, .card-title, .ui-panel-title, strong, .fw-bold, .text-dark) {
+    color: #F8FAFC !important;
+    text-shadow: none !important;
+}
+
+html[data-theme="dark"] #main-content :is(.card-custom, .card, .card-enterprise, .ui-card, .ui-panel, .project-wizard-card) :is(p, label, small, li, .text-secondary, .text-muted, .form-text, .form-label, .form-label-custom, .ui-panel-subtitle) {
+    color: #CBD5E1 !important;
+    text-shadow: none !important;
+}
+
+html[data-theme="dark"] :is(.form-control, .form-select, .input-group-text) {
+    background-color: #1E293B !important;
+    border-color: rgba(148, 163, 184, 0.3) !important;
+    color: #F8FAFC !important;
+}
+
+html[data-theme="dark"] .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: #E2E8F0;
+    --bs-table-border-color: rgba(148, 163, 184, 0.2);
+}
+
+html[data-theme="dark"] .devioz-theme-modal-title,
+html[data-theme="dark"] .devioz-theme-modal-footer,
+html[data-theme="dark"] .devioz-theme-modal-footer .text-secondary {
+    color: #E2E8F0 !important;
+}
+
+html[data-theme="dark"] .devioz-theme-modal-header .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* 5. Comportamiento Responsive de Galería de Fondos y Fondo en Móvil */
+@media (max-width: 575.98px) {
+    .devioz-theme-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        padding: 0.5rem 1rem 1rem !important;
+    }
+    .devioz-appearance-bar {
+        padding-inline: 1rem !important;
+    }
+    body.has-global-wallpaper {
+        background-attachment: scroll !important;
+    }
+}
+
+
 
 
 

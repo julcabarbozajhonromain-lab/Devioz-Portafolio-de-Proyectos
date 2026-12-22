@@ -96,6 +96,11 @@ final class AdminWallpaperController extends BaseController
 
     public function store(): never
     {
+        if (!$this->auth->isAdmin()) {
+            echo \App\Core\View::renderError(403, 'Solo los administradores pueden cargar fondos del sistema.');
+            exit;
+        }
+
         $db = Database::getInstance();
         try {
             $db->fetch('SELECT `value` FROM `system_settings` WHERE `setting_key` = :setting LIMIT 1', ['setting' => self::SETTING_KEY]);
@@ -132,6 +137,10 @@ final class AdminWallpaperController extends BaseController
         }
 
         $maxBytes = $this->effectiveMaxUploadBytes();
+        if ((int)($file['size'] ?? 0) <= 0 || (int)($file['size'] ?? 0) > $maxBytes) {
+            Session::flash('error', 'La imagen supera el tamaño máximo permitido (' . human_size($maxBytes) . ').');
+            redirect('/profile#seccion-tema');
+        }
         $uploadedPath = null;
         try {
             $uploaded = Uploader::upload($file, 'wallpapers', $maxBytes);
@@ -170,6 +179,11 @@ final class AdminWallpaperController extends BaseController
      */
     public function delete(): never
     {
+        if (!$this->auth->isAdmin()) {
+            echo \App\Core\View::renderError(403, 'Solo los administradores pueden eliminar fondos del sistema.');
+            exit;
+        }
+
         $db = Database::getInstance();
         $targetId = trim((string)($_POST['wallpaper_id'] ?? ''));
         if ($targetId === '') {
@@ -221,6 +235,11 @@ final class AdminWallpaperController extends BaseController
 
     public function reset(): never
     {
+        if (!$this->auth->isAdmin()) {
+            echo \App\Core\View::renderError(403, 'Solo los administradores pueden restablecer fondos del sistema.');
+            exit;
+        }
+
         $db = Database::getInstance();
         try {
             $existingGallery = self::gallery();

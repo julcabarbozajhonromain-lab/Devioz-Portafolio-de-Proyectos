@@ -13,8 +13,33 @@ declare(strict_types=1);
 
             <!-- Cabecera del Modal Estilo Devioz -->
             <div class="devioz-theme-modal-header">
-                <h5 class="devioz-theme-modal-title" id="deviozThemeModalLabel">Temas visuales</h5>
+                <h5 class="devioz-theme-modal-title" id="deviozThemeModalLabel">Temas visuales y apariencia</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+
+            <!-- Barra de Modo (Claro/Oscuro) y Color de Acento compatible con cualquier fondo -->
+            <div class="devioz-appearance-bar px-4 py-2 d-flex flex-wrap align-items-center justify-content-between gap-2 border-bottom">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="small fw-semibold text-secondary">Superficie:</span>
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Modo de interfaz">
+                        <button type="button" class="btn btn-outline-secondary js-ui-mode-btn" data-ui-mode="light">
+                            <i class="fa-regular fa-sun me-1" aria-hidden="true"></i>Claro
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary js-ui-mode-btn" data-ui-mode="dark">
+                            <i class="fa-regular fa-moon me-1" aria-hidden="true"></i>Oscuro
+                        </button>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="small fw-semibold text-secondary">Color:</span>
+                    <div class="d-flex align-items-center gap-2" role="group" aria-label="Color de acento">
+                        <button type="button" class="devioz-accent-dot js-accent-dot" data-accent-key="emerald" title="Esmeralda (Predeterminado)" aria-label="Esmeralda" style="--dot-color:#10B981;"></button>
+                        <button type="button" class="devioz-accent-dot js-accent-dot" data-accent-key="ocean" title="Océano" aria-label="Océano" style="--dot-color:#0EA5E9;"></button>
+                        <button type="button" class="devioz-accent-dot js-accent-dot" data-accent-key="indigo" title="Índigo" aria-label="Índigo" style="--dot-color:#6366F1;"></button>
+                        <button type="button" class="devioz-accent-dot js-accent-dot" data-accent-key="amber" title="Ámbar" aria-label="Ámbar" style="--dot-color:#F59E0B;"></button>
+                        <button type="button" class="devioz-accent-dot js-accent-dot" data-accent-key="rose" title="Rubí" aria-label="Rubí" style="--dot-color:#E11D48;"></button>
+                    </div>
+                </div>
             </div>
 
             <!-- Galería de Temas Visuales en Cuadrícula 4 Columnas -->
@@ -174,7 +199,9 @@ declare(strict_types=1);
 
             <!-- Pie del Modal Oficial Devioz -->
             <div class="devioz-theme-modal-footer">
-                <span class="small text-secondary">Los fondos globales se gestionan desde Administración.</span>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="deviozResetThemeModalBtn">
+                    <i class="fa-solid fa-rotate-left me-1" aria-hidden="true"></i>Restablecer
+                </button>
 
                 <!-- Botones de Acción -->
                 <div class="d-flex align-items-center gap-3 ms-auto flex-wrap">

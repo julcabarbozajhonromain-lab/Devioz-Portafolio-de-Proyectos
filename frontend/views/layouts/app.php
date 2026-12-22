@@ -63,27 +63,58 @@ foreach ($customWallpapers as $wp) {
     <!-- Estilos Customizados Devioz Store v3.0 -->
     <link rel="stylesheet" href="<?= asset('css/custom.css') ?>">
 
-    <!-- Pre-hidratación inmediata de Sidebar y Tema Visual para evitar parpadeos -->
+    <!-- Pre-hidratación inmediata de Sidebar, Tema, Acento y Fondo por Usuario para evitar parpadeos -->
     <script>
         window.APP_NAME = <?= json_encode($appName, JSON_UNESCAPED_UNICODE) ?>;
+        window.DEVIOZ_USER_ID = <?= (int)(auth()->id() ?? 0) ?>;
         (function() {
-            document.documentElement.setAttribute('data-theme', 'light');
+            var uid = String(window.DEVIOZ_USER_ID || 0);
+            var suffix = uid !== '0' ? ('_u' + uid) : '';
+            var readScoped = function(base, fallback) {
+                var scoped = localStorage.getItem(base + suffix);
+                if (scoped !== null) return scoped;
+                var legacy = localStorage.getItem(base);
+                if (legacy !== null) {
+                    if (suffix) localStorage.setItem(base + suffix, legacy);
+                    return legacy;
+                }
+                return fallback;
+            };
+            var uiMode = readScoped('devioz_ui_mode', 'light');
+            if (uiMode !== 'dark' && uiMode !== 'light') uiMode = 'light';
+            document.documentElement.setAttribute('data-theme', uiMode);
+
+            var accent = readScoped('devioz_accent_color', 'emerald');
+            document.documentElement.setAttribute('data-accent', accent);
+
             if (localStorage.getItem('devioz_sidebar_collapsed') === 'true' && window.innerWidth >= 992) {
                 document.documentElement.classList.add('sidebar-collapsed');
             }
-            const savedTheme = localStorage.getItem('devioz_visual_theme') || 'vibecode';
-            document.documentElement.classList.add('theme-' + savedTheme);
+            var savedTheme = readScoped('devioz_visual_theme', 'vibecode');
+            document.documentElement.classList.add(savedTheme.indexOf('custom-') === 0 ? 'theme-custom-global' : ('theme-' + savedTheme));
         })();
     </script>
 </head>
-<body data-global-wallpaper="<?= e($globalWallpaperUrl) ?>" data-global-wallpaper-key="<?= e($globalWallpaperKey) ?>" data-custom-wallpapers="<?= e(json_encode($customWallpapersMap, JSON_UNESCAPED_SLASHES) ?: '{}') ?>">
+<body data-user-id="<?= (int)(auth()->id() ?? 0) ?>" data-global-wallpaper="<?= e($globalWallpaperUrl) ?>" data-global-wallpaper-key="<?= e($globalWallpaperKey) ?>" data-custom-wallpapers="<?= e(json_encode($customWallpapersMap, JSON_UNESCAPED_SLASHES) ?: '{}') ?>">
     <script>
         (function() {
             if (document.documentElement.classList.contains('sidebar-collapsed')) {
                 document.body.classList.add('sidebar-collapsed');
             }
-            const savedTheme = localStorage.getItem('devioz_visual_theme') || 'vibecode';
-            document.body.classList.add('theme-' + savedTheme);
+            var uid = document.body.dataset.userId || '0';
+            var suffix = uid !== '0' ? ('_u' + uid) : '';
+            var savedTheme = localStorage.getItem('devioz_visual_theme' + suffix) || localStorage.getItem('devioz_visual_theme') || 'vibecode';
+            var customMap = {};
+            try { customMap = JSON.parse(document.body.dataset.customWallpapers || '{}') || {}; } catch (_) {}
+            var globalUrl = (document.body.dataset.globalWallpaper || '').trim();
+            if (globalUrl && !customMap['custom-global']) customMap['custom-global'] = globalUrl;
+            var customUrl = customMap[savedTheme] || '';
+            if (customUrl) {
+                document.body.classList.add('has-global-wallpaper', 'theme-custom-global');
+                document.body.style.setProperty('--devioz-global-wallpaper', 'url("' + customUrl.replace(/"/g, '\\"') + '")');
+            } else {
+                document.body.classList.add('theme-' + savedTheme);
+            }
         })();
     </script>
     <!-- Enlace de accesibilidad para lectores de pantalla y navegación por teclado (WCAG) -->

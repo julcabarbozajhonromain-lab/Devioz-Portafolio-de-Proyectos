@@ -177,9 +177,35 @@ function initEscapeBack() {
 /**
  * 1. Control del Tema Corporativo (Devioz Light por defecto)
  */
+function getUserPrefSuffix() {
+    const uid = String(document.body?.dataset?.userId || window.DEVIOZ_USER_ID || '0');
+    return uid !== '0' ? `_u${uid}` : '';
+}
+
+function readUserPref(baseKey, fallback = null) {
+    const suffix = getUserPrefSuffix();
+    const scoped = localStorage.getItem(baseKey + suffix);
+    if (scoped !== null) return scoped;
+    const legacy = localStorage.getItem(baseKey);
+    if (legacy !== null) {
+        if (suffix) localStorage.setItem(baseKey + suffix, legacy);
+        return legacy;
+    }
+    return fallback;
+}
+
+function writeUserPref(baseKey, value) {
+    const suffix = getUserPrefSuffix();
+    localStorage.setItem(baseKey + suffix, value);
+}
+
 function initTheme() {
     const htmlElement = document.documentElement;
-    htmlElement.setAttribute('data-theme', 'light');
+    const savedMode = readUserPref('devioz_ui_mode', 'light');
+    const uiMode = savedMode === 'dark' ? 'dark' : 'light';
+    const savedAccent = readUserPref('devioz_accent_color', 'emerald') || 'emerald';
+    htmlElement.setAttribute('data-theme', uiMode);
+    htmlElement.setAttribute('data-accent', savedAccent);
 }
 
 function initPwaServiceWorker() {
@@ -299,14 +325,14 @@ function initWallpaperCustomizer() {
     const hasGlobalWallpaper = Boolean(globalWallpaperUrl && globalWallpaperKey);
 
     // Si el administrador acaba de subir un nuevo fondo del sistema, activarlo automáticamente
-    const lastKnownGlobalKey = localStorage.getItem('devioz_last_global_wallpaper_key') || '';
+    const lastKnownGlobalKey = readUserPref('devioz_last_global_wallpaper_key', '') || '';
     const isNewGlobalWallpaper = hasGlobalWallpaper && globalWallpaperKey !== lastKnownGlobalKey;
     if (hasGlobalWallpaper) {
-        localStorage.setItem('devioz_last_global_wallpaper_key', globalWallpaperKey);
+        writeUserPref('devioz_last_global_wallpaper_key', globalWallpaperKey);
     }
 
-    const themeOverride = localStorage.getItem('devioz_theme_override') === 'true';
-    let savedTheme = localStorage.getItem('devioz_visual_theme');
+    const themeOverride = readUserPref('devioz_theme_override', 'false') === 'true';
+    let savedTheme = readUserPref('devioz_visual_theme', null);
     if (savedTheme === 'custom-global' && globalWallpaperKey) {
         savedTheme = globalWallpaperKey;
     }
@@ -321,7 +347,37 @@ function initWallpaperCustomizer() {
     } else {
         currentTheme = hasGlobalWallpaper ? globalWallpaperKey : 'vibecode';
     }
+    let currentUiMode = readUserPref('devioz_ui_mode', 'light') === 'dark' ? 'dark' : 'light';
+    let currentAccent = readUserPref('devioz_accent_color', 'emerald') || 'emerald';
     let themeBeforeModal = currentTheme;
+    let modeBeforeModal = currentUiMode;
+    let accentBeforeModal = currentAccent;
+    let modalSavedExplicitly = false;
+
+    function applyUiMode(mode, persist = false) {
+        const normalized = mode === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', normalized);
+        currentUiMode = normalized;
+        if (persist) writeUserPref('devioz_ui_mode', normalized);
+        document.querySelectorAll('.js-ui-mode-btn').forEach(btn => {
+            const active = btn.getAttribute('data-ui-mode') === normalized;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', String(active));
+        });
+    }
+
+    function applyAccent(accentKey, persist = false) {
+        const allowed = ['emerald', 'ocean', 'indigo', 'amber', 'rose'];
+        const normalized = allowed.includes(accentKey) ? accentKey : 'emerald';
+        document.documentElement.setAttribute('data-accent', normalized);
+        currentAccent = normalized;
+        if (persist) writeUserPref('devioz_accent_color', normalized);
+        document.querySelectorAll('.js-accent-dot').forEach(dot => {
+            const active = dot.getAttribute('data-accent-key') === normalized;
+            dot.classList.toggle('active', active);
+            dot.setAttribute('aria-pressed', String(active));
+        });
+    }
 
     function applyTheme(themeKey, persist = false, markAsPersonalChoice = false) {
         if (!allThemeKeys.includes(themeKey)) {
@@ -357,9 +413,9 @@ function initWallpaperCustomizer() {
 
         currentTheme = themeKey;
         if (persist) {
-            localStorage.setItem('devioz_visual_theme', themeKey);
+            writeUserPref('devioz_visual_theme', themeKey);
         }
-        if (markAsPersonalChoice) localStorage.setItem('devioz_theme_override', 'true');
+        if (markAsPersonalChoice) writeUserPref('devioz_theme_override', 'true');
 
         // Sincronizar estado visual de tarjetas (tanto en modal como en pestañas de perfil)
         document.querySelectorAll('.devioz-theme-card, .theme-preview-card').forEach(c => {
@@ -371,8 +427,10 @@ function initWallpaperCustomizer() {
         });
     }
 
-    // Aplicar tema inicial persistido
+    // Aplicar tema, superficie y acento inicial persistidos para este usuario
     applyTheme(currentTheme, true);
+    applyUiMode(currentUiMode, false);
+    applyAccent(currentAccent, false);
 
     // Manejador global para cualquier disparador del modal de temas (Perfil, Dropdown, Menú Más)
     const themeTriggers = document.querySelectorAll('[data-theme-modal-trigger], #popoverThemeToggle');
@@ -381,7 +439,12 @@ function initWallpaperCustomizer() {
             e.preventDefault();
             e.stopPropagation();
 
-            themeBeforeModal = localStorage.getItem('devioz_visual_theme') || 'vibecode';
+            themeBeforeModal = readUserPref('devioz_visual_theme', currentTheme) || currentTheme;
+            modeBeforeModal = readUserPref('devioz_ui_mode', currentUiMode) || 'light';
+            accentBeforeModal = readUserPref('devioz_accent_color', currentAccent) || 'emerald';
+            modalSavedExplicitly = false;
+            applyUiMode(modeBeforeModal, false);
+            applyAccent(accentBeforeModal, false);
 
             // Cerrar cualquier dropdown de Bootstrap abierto para evitar colisiones de backdrop
             document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
@@ -405,14 +468,29 @@ function initWallpaperCustomizer() {
         });
     });
 
-    // Delegación de clic en tarjetas de temas (Modal y página de ajustes)
+    // Delegación de clic en tarjetas de temas (en Modal previsualiza; en Perfil guarda directo)
     document.addEventListener('click', (e) => {
         const card = e.target.closest('.devioz-theme-card, .theme-preview-card');
         if (card) {
             const themeKey = card.getAttribute('data-theme-key');
             if (themeKey) {
-                applyTheme(themeKey, true, true);
+                const insideModal = Boolean(card.closest('#deviozThemeModal'));
+                applyTheme(themeKey, !insideModal, !insideModal);
             }
+            return;
+        }
+        const modeBtn = e.target.closest('.js-ui-mode-btn');
+        if (modeBtn) {
+            const mode = modeBtn.getAttribute('data-ui-mode') || 'light';
+            const insideModal = Boolean(modeBtn.closest('#deviozThemeModal'));
+            applyUiMode(mode, !insideModal);
+            return;
+        }
+        const accentDot = e.target.closest('.js-accent-dot');
+        if (accentDot) {
+            const accentKey = accentDot.getAttribute('data-accent-key') || 'emerald';
+            const insideModal = Boolean(accentDot.closest('#deviozThemeModal'));
+            applyAccent(accentKey, !insideModal);
         }
     });
 
@@ -420,24 +498,48 @@ function initWallpaperCustomizer() {
     const saveBtn = document.getElementById('deviozSaveThemeBtn');
     if (saveBtn) {
         saveBtn.addEventListener('click', () => {
-            localStorage.setItem('devioz_visual_theme', currentTheme);
+            applyTheme(currentTheme, true, true);
+            applyUiMode(currentUiMode, true);
+            applyAccent(currentAccent, true);
             themeBeforeModal = currentTheme;
+            modeBeforeModal = currentUiMode;
+            accentBeforeModal = currentAccent;
+            modalSavedExplicitly = true;
             if (themeModalEl && window.bootstrap?.Modal) {
                 const modal = bootstrap.Modal.getInstance(themeModalEl);
                 if (modal) modal.hide();
             }
             if (typeof window.showToast === 'function') {
-                window.showToast('Tema visual guardado exitosamente', 'success');
+                window.showToast('Apariencia y fondo guardados exitosamente', 'success');
             }
         });
     }
 
+    function resetAppearanceDefaults(closeModal = false) {
+        applyTheme('vibecode', true, true);
+        applyUiMode('light', true);
+        applyAccent('emerald', true);
+        themeBeforeModal = 'vibecode';
+        modeBeforeModal = 'light';
+        accentBeforeModal = 'emerald';
+        modalSavedExplicitly = true;
+        if (closeModal && themeModalEl && window.bootstrap?.Modal) {
+            const modal = bootstrap.Modal.getInstance(themeModalEl);
+            if (modal) modal.hide();
+        }
+        if (typeof window.showToast === 'function') {
+            window.showToast('Se restableció el fondo y apariencia predeterminados.', 'success');
+        }
+    }
+
     const resetThemeBtn = document.getElementById('resetVisualThemeBtn');
     if (resetThemeBtn) {
-        resetThemeBtn.addEventListener('click', () => {
-            applyTheme('vibecode', true, true);
-            if (typeof window.showToast === 'function') window.showToast('Se restableció el tema predeterminado.', 'success');
-        });
+        resetThemeBtn.addEventListener('click', () => resetAppearanceDefaults(false));
+    }
+
+    const resetModalBtn = document.getElementById('deviozResetThemeModalBtn');
+    if (resetModalBtn) {
+        resetModalBtn.addEventListener('click', () => resetAppearanceDefaults(false));
     }
 
     const wallpaperInput = document.getElementById('globalWallpaperInput');
@@ -456,12 +558,15 @@ function initWallpaperCustomizer() {
         });
     }
 
-    // Botón CANCELAR estilo Devioz
+    // Botón CANCELAR estilo Devioz: revierte vista previa si no se guardó explícitamente
     if (themeModalEl) {
         themeModalEl.addEventListener('hidden.bs.modal', () => {
-            // Si el usuario cerró sin guardar cambios explícitos, asegurar que el tema guardado permanezca
-            const confirmedTheme = localStorage.getItem('devioz_visual_theme') || 'vibecode';
-            applyTheme(confirmedTheme, true);
+            if (!modalSavedExplicitly) {
+                applyTheme(themeBeforeModal, false, false);
+                applyUiMode(modeBeforeModal, false);
+                applyAccent(accentBeforeModal, false);
+            }
+            modalSavedExplicitly = false;
         });
     }
 
