@@ -1,0 +1,449 @@
+/* ==============================================================================
+ * DEVIOZ STORE — DESIGN SYSTEM CORPORATIVO (OBS-002)
+ * Arquitectura de tokens semánticos, paleta corporativa oscura predeterminada,
+ * acentos con contraste dinámico WCAG 2.2 AA y compatibilidad total con wallpapers.
+ * ============================================================================== */
+
+/* ------------------------------------------------------------------------------
+ * 1. TOKENS SEMÁNTICOS BASE (CORPORATIVO OSCURO POR DEFECTO)
+ * ------------------------------------------------------------------------------ */
+:root,
+html[data-theme="dark"] {
+    --ds-nav-bg: #111318;
+    --ds-bg: #181B20;
+    --ds-surface: #20242B;
+    --ds-surface-translucent: rgba(32, 36, 43, 0.94);
+    --ds-surface-hover: #292E36;
+    --ds-border: #30363F;
+    --ds-text: #F1F5F9;
+    --ds-text-muted: #A1AAB8;
+
+    /* Colores semánticos de estado (independientes del acento de marca) */
+    --ds-success: #22C55E;
+    --ds-danger: #EF4444;
+    --ds-warning: #F59E0B;
+    --ds-info: #38BDF8;
+
+    /* Acento corporativo predeterminado (Lima #84CC16 con texto #111318: 9.41:1 AAA) */
+    --ds-accent: #84CC16;
+    --ds-accent-hover: #65A30D;
+    --ds-accent-fg: #111318;
+    --ds-accent-ring: rgba(132, 204, 22, 0.28);
+    --ds-accent-soft: rgba(132, 204, 22, 0.14);
+
+    /* Sincronización con variables heredadas del proyecto */
+    --ui-primary: var(--ds-accent);
+    --ui-primary-hover: var(--ds-accent-hover);
+    --bg-card: var(--ds-surface);
+    --bg-card-hover: var(--ds-surface-hover);
+    --border-color: var(--ds-border);
+    --text-primary: var(--ds-text);
+    --text-secondary: var(--ds-text-muted);
+}
+
+/* Superficie Clara (conservada como alternativa seleccionable) */
+html[data-theme="light"] {
+    --ds-nav-bg: #111318;
+    --ds-bg: #F1F5F9;
+    --ds-surface: #FFFFFF;
+    --ds-surface-translucent: rgba(255, 255, 255, 0.97);
+    --ds-surface-hover: #F8FAFC;
+    --ds-border: #DCE3EC;
+    --ds-text: #0F172A;
+    --ds-text-muted: #475569;
+    --text-primary: var(--ds-text);
+    --text-secondary: var(--ds-text-muted);
+}
+
+/* ------------------------------------------------------------------------------
+ * 2. TOKENS DE ACENTO CON CONTRASTE DINÁMICO WCAG 2.2 AA (>= 4.5:1)
+ * ------------------------------------------------------------------------------ */
+html[data-accent="lime"] {
+    --ds-accent: #84CC16;
+    --ds-accent-hover: #65A30D;
+    --ds-accent-fg: #111318; /* 9.41:1 sobre #84CC16; 6.06:1 sobre #65A30D */
+    --ds-accent-ring: rgba(132, 204, 22, 0.30);
+    --ds-accent-soft: rgba(132, 204, 22, 0.15);
+}
+
+html[data-accent="emerald"] {
+    --ds-accent: #10B981;
+    --ds-accent-hover: #059669;
+    --ds-accent-fg: #111318; /* 7.52:1 sobre #10B981; 5.04:1 sobre #059669 */
+    --ds-accent-ring: rgba(16, 185, 129, 0.28);
+    --ds-accent-soft: rgba(16, 185, 129, 0.15);
+}
+
+html[data-accent="ocean"] {
+    --ds-accent: #0EA5E9;
+    --ds-accent-hover: #0284C7;
+    --ds-accent-fg: #111318; /* 6.75:1 sobre #0EA5E9; 4.53:1 sobre #0284C7 */
+    --ds-accent-ring: rgba(14, 165, 233, 0.28);
+    --ds-accent-soft: rgba(14, 165, 233, 0.15);
+}
+
+html[data-accent="indigo"] {
+    --ds-accent: #4F46E5;
+    --ds-accent-hover: #4338CA;
+    --ds-accent-fg: #FFFFFF; /* 6.29:1 sobre #4F46E5; 7.72:1 sobre #4338CA */
+    --ds-accent-ring: rgba(79, 70, 229, 0.32);
+    --ds-accent-soft: rgba(79, 70, 229, 0.16);
+}
+
+html[data-accent="amber"] {
+    --ds-accent: #F59E0B;
+    --ds-accent-hover: #D97706;
+    --ds-accent-fg: #111318; /* 8.67:1 sobre #F59E0B; 6.02:1 sobre #D97706 */
+    --ds-accent-ring: rgba(245, 158, 11, 0.30);
+    --ds-accent-soft: rgba(245, 158, 11, 0.16);
+}
+
+html[data-accent="rose"] {
+    --ds-accent: #E11D48;
+    --ds-accent-hover: #BE123C;
+    --ds-accent-fg: #FFFFFF; /* 4.70:1 sobre #E11D48; 6.13:1 sobre #BE123C */
+    --ds-accent-ring: rgba(225, 29, 72, 0.30);
+    --ds-accent-soft: rgba(225, 29, 72, 0.15);
+}
+
+/* ------------------------------------------------------------------------------
+ * 3. FONDO CORPORATIVO PREDETERMINADO (SIN OCULTAR WALLPAPERS PERSONALIZADOS)
+ * Nota: !important justificado para anular background-image !important base en custom.css
+ * ------------------------------------------------------------------------------ */
+body.theme-corporate-dark {
+    background-color: #181B20 !important;
+    background-image: none !important;
+    color: var(--ds-text);
+}
+
+/* Mantener contenedor principal transparente para respetar cualquier wallpaper */
+html[data-theme="dark"] .app-wrapper,
+html[data-theme="dark"] .main-wrapper,
+html[data-theme="dark"] .main-content {
+    background-color: transparent;
+}
+
+/* ------------------------------------------------------------------------------
+ * 4. NAVBAR, SIDEBAR Y FOOTER CORPORATIVOS (#111318)
+ * Nota: Se usan !important únicamente donde custom.css legacy fijó !important.
+ * ------------------------------------------------------------------------------ */
+html[data-theme="dark"] .sidebar,
+html[data-theme="dark"] .topbar,
+html[data-theme="dark"] .navbar-custom,
+html[data-theme="dark"] .app-footer,
+html[data-theme="dark"] footer.footer {
+    background-color: var(--ds-nav-bg) !important; /* Sobrescribe gradiente !important de custom.css */
+    background-image: none !important;
+    border-color: var(--ds-border) !important;
+    color: var(--ds-text);
+}
+
+html[data-theme="dark"] .sidebar .nav-link,
+html[data-theme="dark"] .sidebar .sidebar-link {
+    color: var(--ds-text-muted);
+}
+
+html[data-theme="dark"] .sidebar .nav-link:hover,
+html[data-theme="dark"] .sidebar .sidebar-link:hover {
+    background-color: var(--ds-surface-hover);
+    color: var(--ds-text);
+}
+
+html[data-theme="dark"] .sidebar .nav-link.active,
+html[data-theme="dark"] .sidebar .sidebar-link.active {
+    background-color: var(--ds-accent-soft);
+    color: var(--ds-accent);
+    border-left: 3px solid var(--ds-accent);
+}
+
+/* ------------------------------------------------------------------------------
+ * 5. SUPERFICIES, TARJETAS, MODALES, TABLAS, FORMULARIOS Y WIZARD (MODO OSCURO)
+ * ------------------------------------------------------------------------------ */
+html[data-theme="dark"] :is(
+    .card-custom,
+    .card,
+    .card-enterprise,
+    .stat-card,
+    .dashboard-stat-link,
+    .ui-card,
+    .ui-panel,
+    .project-wizard-card,
+    .project-wizard-stepper,
+    .modal-content,
+    .dropdown-menu,
+    .devioz-theme-modal-content,
+    .devioz-messenger-wrapper,
+    .devioz-messenger-container
+) {
+    background-color: var(--ds-surface-translucent) !important; /* Sobrescribe #fff !important en custom.css */
+    border-color: var(--ds-border) !important;
+    color: var(--ds-text);
+}
+
+html[data-theme="dark"] :is(
+    .card-custom:hover,
+    .ui-card:hover,
+    .dropdown-item:hover,
+    .dropdown-item:focus,
+    .list-group-item-action:hover
+) {
+    background-color: var(--ds-surface-hover);
+    color: var(--ds-text);
+}
+
+html[data-theme="dark"] .dropdown-item {
+    color: var(--ds-text);
+}
+
+html[data-theme="dark"] #main-content :is(
+    .card-custom,
+    .card,
+    .card-enterprise,
+    .stat-card,
+    .dashboard-stat-link,
+    .ui-card,
+    .ui-panel,
+    .project-wizard-card,
+    .project-wizard-stepper,
+    .modal-content
+) :is(h1, h2, h3, h4, h5, h6, .card-title, .ui-panel-title, .wizard-pane-heading h2, .stat-value, strong, .fw-bold, .text-dark) {
+    color: var(--ds-text) !important; /* Sobrescribe inline style="color:#1F2937" y custom.css:11651 */
+    text-shadow: none !important;
+}
+
+html[data-theme="dark"] #main-content :is(
+    .card-custom,
+    .card,
+    .card-enterprise,
+    .stat-card,
+    .dashboard-stat-link,
+    .ui-card,
+    .ui-panel,
+    .project-wizard-card,
+    .project-wizard-stepper,
+    .modal-content
+) :is(p, label, small, li, .stat-label, .text-secondary, .text-muted, .form-text, .form-label, .form-label-custom, .ui-panel-subtitle, .wizard-pane-heading p, .wizard-inline-note) {
+    color: var(--ds-text-muted) !important; /* Sobrescribe #536273 !important en custom.css:11658 */
+    text-shadow: none !important;
+}
+
+html[data-theme="dark"] .project-wizard-actions,
+html[data-theme="dark"] .wizard-summary,
+html[data-theme="dark"] .wizard-summary > div,
+html[data-theme="dark"] .devioz-appearance-bar,
+html[data-theme="dark"] .devioz-theme-modal-footer {
+    background-color: var(--ds-surface-hover);
+    border-color: var(--ds-border);
+    color: var(--ds-text);
+}
+
+html[data-theme="dark"] :is(.form-control, .form-select, .input-group-text) {
+    background-color: var(--ds-bg);
+    border-color: var(--ds-border);
+    color: var(--ds-text);
+}
+
+html[data-theme="dark"] :is(.form-control, .form-select):focus {
+    background-color: var(--ds-bg);
+    border-color: var(--ds-accent);
+    box-shadow: 0 0 0 3px var(--ds-accent-ring);
+    color: var(--ds-text);
+}
+
+html[data-theme="dark"] :is(.form-control, .form-select)::placeholder {
+    color: var(--ds-text-muted);
+}
+
+html[data-theme="dark"] .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--ds-text);
+    --bs-table-border-color: var(--ds-border);
+    --bs-table-hover-bg: var(--ds-surface-hover);
+    --bs-table-hover-color: var(--ds-text);
+}
+
+html[data-theme="dark"] .table thead,
+html[data-theme="dark"] .table thead tr,
+html[data-theme="dark"] .table thead th {
+    background-color: var(--ds-surface-hover) !important; /* Sobrescribe bg-light / #F8FAFC en tablas */
+    color: var(--ds-text-muted) !important;
+    border-color: var(--ds-border) !important;
+}
+
+html[data-theme="dark"] .table tbody td {
+    background-color: transparent !important;
+    color: var(--ds-text) !important;
+    border-color: var(--ds-border) !important;
+}
+
+html[data-theme="dark"] .devioz-theme-modal-title {
+    color: var(--ds-text) !important;
+}
+
+html[data-theme="dark"] .devioz-theme-modal-footer .btn-devioz-modal-link {
+    color: var(--ds-text-muted) !important;
+}
+
+html[data-theme="dark"] .devioz-theme-modal-footer .btn-devioz-modal-link:hover {
+    color: var(--ds-text) !important;
+}
+
+html[data-theme="dark"] .devioz-theme-modal-footer #deviozResetThemeModalBtn,
+html[data-theme="dark"] .js-ui-mode-btn {
+    background-color: var(--ds-surface) !important;
+    border-color: var(--ds-border) !important;
+    color: var(--ds-text) !important;
+}
+
+html[data-theme="dark"] .devioz-theme-modal-header .btn-close,
+html[data-theme="dark"] .modal-header .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+html[data-theme="dark"] .btn-outline-secondary,
+html[data-theme="dark"] .btn-ghost {
+    border-color: var(--ds-border);
+    color: var(--ds-text);
+}
+
+html[data-theme="dark"] .btn-outline-secondary:hover,
+html[data-theme="dark"] .btn-ghost:hover {
+    background-color: var(--ds-surface-hover);
+    border-color: var(--ds-text-muted);
+    color: var(--ds-text);
+}
+
+/* ------------------------------------------------------------------------------
+ * 6. COMPONENTES CONECTADOS AL ACENTO CORPORATIVO (HOVER, FOCUS, ACTIVE, DISABLED)
+ * ------------------------------------------------------------------------------ */
+html[data-accent] .btn-brand,
+html[data-accent] .btn-devioz-save {
+    background-color: var(--ds-accent) !important; /* Sobrescribe #10B981 !important heredado */
+    border-color: var(--ds-accent) !important;
+    color: var(--ds-accent-fg) !important;
+    font-weight: 700;
+}
+
+html[data-accent] .btn-brand:hover,
+html[data-accent] .btn-devioz-save:hover,
+html[data-accent] .btn-brand:active,
+html[data-accent] .btn-devioz-save:active {
+    background-color: var(--ds-accent-hover) !important;
+    border-color: var(--ds-accent-hover) !important;
+    color: var(--ds-accent-fg) !important;
+}
+
+html[data-accent] .btn-brand:focus-visible,
+html[data-accent] .btn-devioz-save:focus-visible,
+html[data-accent] .btn-brand-outline:focus-visible {
+    outline: 2px solid var(--ds-accent);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--ds-accent-ring);
+}
+
+html[data-accent] .btn-brand:disabled,
+html[data-accent] .btn-devioz-save:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+html[data-accent] .btn-brand-outline {
+    background-color: transparent;
+    border-color: var(--ds-accent);
+    color: var(--ds-accent);
+    font-weight: 600;
+}
+
+html[data-accent] .btn-brand-outline:hover {
+    background-color: var(--ds-accent);
+    border-color: var(--ds-accent);
+    color: var(--ds-accent-fg);
+}
+
+html[data-accent] .project-wizard-step.is-active .project-wizard-step-number {
+    border-color: var(--ds-accent);
+    background-color: var(--ds-accent);
+    color: var(--ds-accent-fg);
+    box-shadow: 0 0 0 4px var(--ds-accent-ring);
+}
+
+html[data-accent] .project-wizard-progress-track span,
+html[data-accent] .progress-bar.bg-brand {
+    background: var(--ds-accent);
+}
+
+/* ------------------------------------------------------------------------------
+ * 7. CONTRASTE EN FONDO CLARO (Minimal Light Gris Perla)
+ * ------------------------------------------------------------------------------ */
+body.theme-light .main-content :is(
+    h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4,
+    .page-header-title, .project-hero-title, .lounge-header-title, .board-header-title
+):not(.project-wizard-hero *) {
+    color: #0F172A !important;
+    text-shadow: none !important;
+}
+
+body.theme-light .main-content :is(p, .text-secondary, .page-header-subtitle):not(.project-wizard-hero *) {
+    color: #334155 !important;
+    text-shadow: none !important;
+}
+
+body.theme-light .main-content a:not(.btn):not(.project-wizard-hero *) {
+    color: #0F766E !important;
+    text-shadow: none !important;
+}
+
+/* ------------------------------------------------------------------------------
+ * 8. BARRA DE APARIENCIA EN MODAL Y RESPONSIVE
+ * ------------------------------------------------------------------------------ */
+.devioz-appearance-bar {
+    background: var(--ds-surface-hover);
+    border-bottom: 1px solid var(--ds-border);
+}
+
+.devioz-accent-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border: 2px solid var(--ds-surface);
+    background: var(--dot-color, #84CC16);
+    box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.45);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    padding: 0;
+}
+
+.devioz-accent-dot:hover {
+    transform: scale(1.12);
+}
+
+.devioz-accent-dot:focus-visible {
+    outline: 2px solid var(--ds-accent);
+    outline-offset: 2px;
+}
+
+.devioz-accent-dot.active {
+    box-shadow: 0 0 0 2px var(--ds-text), 0 0 0 4px var(--ds-accent-ring);
+    transform: scale(1.12);
+}
+
+.js-ui-mode-btn.active,
+html[data-theme="dark"] .js-ui-mode-btn.active {
+    background-color: var(--ds-accent) !important;
+    border-color: var(--ds-accent) !important;
+    color: var(--ds-accent-fg) !important;
+    font-weight: 700;
+}
+
+@media (max-width: 575.98px) {
+    .devioz-theme-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        padding: 0.5rem 1rem 1rem !important;
+    }
+    .devioz-appearance-bar {
+        padding-inline: 1rem !important;
+    }
+    body.has-global-wallpaper {
+        background-attachment: scroll !important;
+    }
+}

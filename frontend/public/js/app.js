@@ -177,33 +177,36 @@ function initEscapeBack() {
 /**
  * 1. Control del Tema Corporativo (Devioz Light por defecto)
  */
-function getUserPrefSuffix() {
+function getAppearanceDefaults() {
+    const cfg = window.DEVIOZ_APPEARANCE_DEFAULTS || {};
+    return {
+        wallpaper: typeof cfg.wallpaper === 'string' && cfg.wallpaper ? cfg.wallpaper : 'corporate-dark',
+        surface: cfg.surface === 'light' ? 'light' : 'dark',
+        accent: typeof cfg.accent === 'string' && cfg.accent ? cfg.accent : 'lime',
+    };
+}
+
+function getUserPrefPrefix() {
     const uid = String(document.body?.dataset?.userId || window.DEVIOZ_USER_ID || '0');
-    return uid !== '0' ? `_u${uid}` : '';
+    const scope = String(document.body?.dataset?.appScope || window.DEVIOZ_APP_SCOPE || 'root');
+    return `devioz_${scope}_u${uid}_`;
 }
 
 function readUserPref(baseKey, fallback = null) {
-    const suffix = getUserPrefSuffix();
-    const scoped = localStorage.getItem(baseKey + suffix);
-    if (scoped !== null) return scoped;
-    const legacy = localStorage.getItem(baseKey);
-    if (legacy !== null) {
-        if (suffix) localStorage.setItem(baseKey + suffix, legacy);
-        return legacy;
-    }
-    return fallback;
+    const val = localStorage.getItem(getUserPrefPrefix() + baseKey);
+    return val !== null ? val : fallback;
 }
 
 function writeUserPref(baseKey, value) {
-    const suffix = getUserPrefSuffix();
-    localStorage.setItem(baseKey + suffix, value);
+    localStorage.setItem(getUserPrefPrefix() + baseKey, value);
 }
 
 function initTheme() {
+    const defaults = getAppearanceDefaults();
     const htmlElement = document.documentElement;
-    const savedMode = readUserPref('devioz_ui_mode', 'light');
-    const uiMode = savedMode === 'dark' ? 'dark' : 'light';
-    const savedAccent = readUserPref('devioz_accent_color', 'emerald') || 'emerald';
+    const savedMode = readUserPref('devioz_ui_mode', defaults.surface);
+    const uiMode = savedMode === 'light' ? 'light' : 'dark';
+    const savedAccent = readUserPref('devioz_accent_color', defaults.accent) || defaults.accent;
     htmlElement.setAttribute('data-theme', uiMode);
     htmlElement.setAttribute('data-accent', savedAccent);
 }
@@ -292,9 +295,10 @@ function initPwaServiceWorker() {
 }
 
 function initWallpaperCustomizer() {
+    const defaults = getAppearanceDefaults();
     const themeModalEl = document.getElementById('deviozThemeModal');
     const builtInThemeKeys = [
-        'vibecode', 'meadow', 'saturn', 'halloween', 'winter',
+        'corporate-dark', 'vibecode', 'meadow', 'saturn', 'halloween', 'winter',
         'nebula', 'jellyfish', 'earth', 'spring', 'meadow-dew',
         'ocean-silk', 'devioz-blue', 'autumn', 'cyber', 'aurora', 'light'
     ];
@@ -324,7 +328,7 @@ function initWallpaperCustomizer() {
     const allThemeKeys = [...builtInThemeKeys, ...customThemeKeys];
     const hasGlobalWallpaper = Boolean(globalWallpaperUrl && globalWallpaperKey);
 
-    // Si el administrador acaba de subir un nuevo fondo del sistema, activarlo automáticamente
+    // Precedencia: si existe una preferencia individual explícita (themeOverride), se respeta siempre.
     const lastKnownGlobalKey = readUserPref('devioz_last_global_wallpaper_key', '') || '';
     const isNewGlobalWallpaper = hasGlobalWallpaper && globalWallpaperKey !== lastKnownGlobalKey;
     if (hasGlobalWallpaper) {
@@ -338,24 +342,24 @@ function initWallpaperCustomizer() {
     }
 
     let currentTheme;
-    if (isNewGlobalWallpaper) {
-        currentTheme = globalWallpaperKey;
-    } else if (hasGlobalWallpaper && !themeOverride) {
+    if (themeOverride && savedTheme && allThemeKeys.includes(savedTheme)) {
+        currentTheme = savedTheme;
+    } else if (hasGlobalWallpaper && (!themeOverride || isNewGlobalWallpaper)) {
         currentTheme = globalWallpaperKey;
     } else if (savedTheme && allThemeKeys.includes(savedTheme)) {
         currentTheme = savedTheme;
     } else {
-        currentTheme = hasGlobalWallpaper ? globalWallpaperKey : 'vibecode';
+        currentTheme = hasGlobalWallpaper ? globalWallpaperKey : defaults.wallpaper;
     }
-    let currentUiMode = readUserPref('devioz_ui_mode', 'light') === 'dark' ? 'dark' : 'light';
-    let currentAccent = readUserPref('devioz_accent_color', 'emerald') || 'emerald';
+    let currentUiMode = readUserPref('devioz_ui_mode', defaults.surface) === 'light' ? 'light' : 'dark';
+    let currentAccent = readUserPref('devioz_accent_color', defaults.accent) || defaults.accent;
     let themeBeforeModal = currentTheme;
     let modeBeforeModal = currentUiMode;
     let accentBeforeModal = currentAccent;
     let modalSavedExplicitly = false;
 
     function applyUiMode(mode, persist = false) {
-        const normalized = mode === 'dark' ? 'dark' : 'light';
+        const normalized = mode === 'light' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', normalized);
         currentUiMode = normalized;
         if (persist) writeUserPref('devioz_ui_mode', normalized);
@@ -367,8 +371,8 @@ function initWallpaperCustomizer() {
     }
 
     function applyAccent(accentKey, persist = false) {
-        const allowed = ['emerald', 'ocean', 'indigo', 'amber', 'rose'];
-        const normalized = allowed.includes(accentKey) ? accentKey : 'emerald';
+        const allowed = ['lime', 'emerald', 'ocean', 'indigo', 'amber', 'rose'];
+        const normalized = allowed.includes(accentKey) ? accentKey : defaults.accent;
         document.documentElement.setAttribute('data-accent', normalized);
         currentAccent = normalized;
         if (persist) writeUserPref('devioz_accent_color', normalized);
@@ -381,7 +385,7 @@ function initWallpaperCustomizer() {
 
     function applyTheme(themeKey, persist = false, markAsPersonalChoice = false) {
         if (!allThemeKeys.includes(themeKey)) {
-            themeKey = hasGlobalWallpaper ? globalWallpaperKey : 'vibecode';
+            themeKey = hasGlobalWallpaper ? globalWallpaperKey : defaults.wallpaper;
         }
 
         const customUrl = customWallpaperMap[themeKey] || '';
@@ -427,8 +431,8 @@ function initWallpaperCustomizer() {
         });
     }
 
-    // Aplicar tema, superficie y acento inicial persistidos para este usuario
-    applyTheme(currentTheme, true);
+    // Aplicar tema, superficie y acento inicial (sin sobrescribir localStorage si no hay cambio explícito)
+    applyTheme(currentTheme, false, false);
     applyUiMode(currentUiMode, false);
     applyAccent(currentAccent, false);
 
@@ -516,19 +520,19 @@ function initWallpaperCustomizer() {
     }
 
     function resetAppearanceDefaults(closeModal = false) {
-        applyTheme('vibecode', true, true);
-        applyUiMode('light', true);
-        applyAccent('emerald', true);
-        themeBeforeModal = 'vibecode';
-        modeBeforeModal = 'light';
-        accentBeforeModal = 'emerald';
+        applyTheme(defaults.wallpaper, true, true);
+        applyUiMode(defaults.surface, true);
+        applyAccent(defaults.accent, true);
+        themeBeforeModal = defaults.wallpaper;
+        modeBeforeModal = defaults.surface;
+        accentBeforeModal = defaults.accent;
         modalSavedExplicitly = true;
         if (closeModal && themeModalEl && window.bootstrap?.Modal) {
             const modal = bootstrap.Modal.getInstance(themeModalEl);
             if (modal) modal.hide();
         }
         if (typeof window.showToast === 'function') {
-            window.showToast('Se restableció el fondo y apariencia predeterminados.', 'success');
+            window.showToast('Se restableció el tema corporativo predeterminado.', 'success');
         }
     }
 

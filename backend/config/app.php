@@ -31,6 +31,13 @@ return [
     'debug' => filter_var($envVal('APP_DEBUG', 'false'), FILTER_VALIDATE_BOOL),
     'url' => rtrim($envVal('APP_URL', $detectedUrl), '/'),
     'timezone' => $envVal('APP_TIMEZONE', 'America/Lima'),
+
+    // Valores predeterminados centralizados del Design System Corporativo (OBS-002)
+    'appearance_defaults' => [
+        'wallpaper' => 'corporate-dark',
+        'surface'   => 'dark',
+        'accent'    => 'lime',
+    ],
     
     // Configuración de subidas (Uploads)
     'upload' => [

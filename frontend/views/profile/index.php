@@ -501,6 +501,12 @@ $hasCustomAvatar = !empty($user->avatar) && str_starts_with($user->avatar, '/upl
                                     </div>
                                 <?php endforeach; ?>
                             <?php endif; ?>
+                            <!-- 0. Corporativo Oscuro (Por defecto) -->
+                            <div class="devioz-theme-card active" data-theme-key="corporate-dark" title="Corporativo Oscuro (Por defecto)" style="background: linear-gradient(145deg, #111318 0%, #181B20 60%, #20242B 100%); border: 1px solid #30363F;">
+                                <span class="devioz-theme-badge-default" style="background:#84CC16; color:#111318;">Por defecto</span>
+                                <span class="devioz-theme-check-icon"><i class="fa-solid fa-check"></i></span>
+                            </div>
+
                             <!-- 1. Amanecer en el Prado -->
                             <div class="devioz-theme-card" data-theme-key="meadow" title="Amanecer en el Prado" style="background-image: url('<?= asset('images/wallpapers/meadow.webp') ?>');">
                                 <span class="devioz-theme-check-icon"><i class="fa-solid fa-check"></i></span>
@@ -523,9 +529,8 @@ $hasCustomAvatar = !empty($user->avatar) && str_starts_with($user->avatar, '/upl
                                 <span class="devioz-theme-check-icon"><i class="fa-solid fa-check"></i></span>
                             </div>
 
-                            <!-- 5. Flor Cósmica (Por defecto) -->
-                            <div class="devioz-theme-card active" data-theme-key="vibecode" title="Flor Cósmica de Cristal" style="background: radial-gradient(at 85% 15%, #6366f1 0px, transparent 55%), radial-gradient(at 15% 85%, #10B981 0px, transparent 55%), linear-gradient(135deg, #090e24 0%, #151b45 50%, #201a4e 100%);">
-                                <span class="devioz-theme-badge-default">Por defecto</span>
+                            <!-- 5. Flor Cósmica -->
+                            <div class="devioz-theme-card" data-theme-key="vibecode" title="Flor Cósmica de Cristal" style="background: radial-gradient(at 85% 15%, #6366f1 0px, transparent 55%), radial-gradient(at 15% 85%, #10B981 0px, transparent 55%), linear-gradient(135deg, #090e24 0%, #151b45 50%, #201a4e 100%);">
                                 <span class="devioz-theme-check-icon"><i class="fa-solid fa-check"></i></span>
                             </div>
 

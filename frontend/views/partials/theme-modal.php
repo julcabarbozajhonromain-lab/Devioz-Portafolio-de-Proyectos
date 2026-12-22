@@ -33,9 +33,10 @@ declare(strict_types=1);
                 <div class="d-flex align-items-center gap-2">
                     <span class="small fw-semibold text-secondary">Color:</span>
                     <div class="d-flex align-items-center gap-2" role="group" aria-label="Color de acento">
-                        <button type="button" class="devioz-accent-dot js-accent-dot" data-accent-key="emerald" title="Esmeralda (Predeterminado)" aria-label="Esmeralda" style="--dot-color:#10B981;"></button>
+                        <button type="button" class="devioz-accent-dot js-accent-dot" data-accent-key="lime" title="Lima Corporativo (Predeterminado)" aria-label="Lima Corporativo" style="--dot-color:#84CC16;"></button>
+                        <button type="button" class="devioz-accent-dot js-accent-dot" data-accent-key="emerald" title="Esmeralda" aria-label="Esmeralda" style="--dot-color:#10B981;"></button>
                         <button type="button" class="devioz-accent-dot js-accent-dot" data-accent-key="ocean" title="Océano" aria-label="Océano" style="--dot-color:#0EA5E9;"></button>
-                        <button type="button" class="devioz-accent-dot js-accent-dot" data-accent-key="indigo" title="Índigo" aria-label="Índigo" style="--dot-color:#6366F1;"></button>
+                        <button type="button" class="devioz-accent-dot js-accent-dot" data-accent-key="indigo" title="Índigo" aria-label="Índigo" style="--dot-color:#4F46E5;"></button>
                         <button type="button" class="devioz-accent-dot js-accent-dot" data-accent-key="amber" title="Ámbar" aria-label="Ámbar" style="--dot-color:#F59E0B;"></button>
                         <button type="button" class="devioz-accent-dot js-accent-dot" data-accent-key="rose" title="Rubí" aria-label="Rubí" style="--dot-color:#E11D48;"></button>
                     </div>
@@ -57,6 +58,15 @@ declare(strict_types=1);
                         </div>
                     <?php endforeach; ?>
                 <?php endif; ?>
+
+                <!-- 0. Corporativo Oscuro (Por defecto) -->
+                <div class="devioz-theme-card active"
+                     data-theme-key="corporate-dark"
+                     title="Corporativo Oscuro Devioz Store (Por defecto)"
+                     style="background: linear-gradient(145deg, #111318 0%, #181B20 60%, #20242B 100%); border: 1px solid #30363F;">
+                    <span class="devioz-theme-badge-default" style="background:#84CC16; color:#111318;">Por defecto</span>
+                    <span class="devioz-theme-check-icon"><i class="fa-solid fa-check"></i></span>
+                </div>
 
                 <!-- Fila 1 -->
                 <!-- 1. Amanecer en el Prado (Meadow Tree) -->
@@ -94,12 +104,11 @@ declare(strict_types=1);
                 </div>
 
                 <!-- Fila 2 -->
-                <!-- 5. Flor Cósmica Cristal (Por defecto) -->
-                <div class="devioz-theme-card active"
+                <!-- 5. Flor Cósmica Cristal -->
+                <div class="devioz-theme-card"
                      data-theme-key="vibecode"
-                     title="Flor Cósmica de Cristal (Por defecto)"
+                     title="Flor Cósmica de Cristal"
                      style="background: radial-gradient(at 85% 15%, #6366f1 0px, transparent 55%), radial-gradient(at 15% 85%, #10B981 0px, transparent 55%), linear-gradient(135deg, #090e24 0%, #151b45 50%, #201a4e 100%);">
-                    <span class="devioz-theme-badge-default">Por defecto</span>
                     <span class="devioz-theme-check-icon"><i class="fa-solid fa-check"></i></span>
                 </div>
 

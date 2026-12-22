@@ -60,50 +60,94 @@ foreach ($customWallpapers as $wp) {
     <!-- Bootstrap 5.3.3 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
 
-    <!-- Estilos Customizados Devioz Store v3.0 -->
+    <!-- Estilos Customizados Devioz Store v3.0 + Design System Corporativo (OBS-002) -->
     <link rel="stylesheet" href="<?= asset('css/custom.css') ?>">
+    <link rel="stylesheet" href="<?= asset('css/design-system.css') ?>">
 
-    <!-- Pre-hidratación inmediata de Sidebar, Tema, Acento y Fondo por Usuario para evitar parpadeos -->
+    <?php
+        $appearanceDefaults = config('app.appearance_defaults', [
+            'wallpaper' => 'corporate-dark',
+            'surface'   => 'dark',
+            'accent'    => 'lime',
+        ]);
+        $appBasePath = trim((string)(parse_url(url('/'), PHP_URL_PATH) ?: '/'), '/');
+        $appScopeKey = preg_replace('/[^a-zA-Z0-9_-]/', '_', $appBasePath !== '' ? $appBasePath : 'root') ?: 'root';
+    ?>
+    <!-- Pre-hidratación inmediata de Sidebar, Tema, Acento y Fondo aislados por entorno y usuario -->
     <script>
         window.APP_NAME = <?= json_encode($appName, JSON_UNESCAPED_UNICODE) ?>;
         window.DEVIOZ_USER_ID = <?= (int)(auth()->id() ?? 0) ?>;
+        window.DEVIOZ_APP_SCOPE = <?= json_encode($appScopeKey, JSON_UNESCAPED_UNICODE) ?>;
+        window.DEVIOZ_APPEARANCE_DEFAULTS = <?= json_encode($appearanceDefaults, JSON_UNESCAPED_UNICODE) ?>;
         (function() {
             var uid = String(window.DEVIOZ_USER_ID || 0);
-            var suffix = uid !== '0' ? ('_u' + uid) : '';
-            var readScoped = function(base, fallback) {
-                var scoped = localStorage.getItem(base + suffix);
-                if (scoped !== null) return scoped;
-                var legacy = localStorage.getItem(base);
-                if (legacy !== null) {
-                    if (suffix) localStorage.setItem(base + suffix, legacy);
-                    return legacy;
+            var scope = String(window.DEVIOZ_APP_SCOPE || 'root');
+            var defaults = window.DEVIOZ_APPEARANCE_DEFAULTS || { wallpaper: 'corporate-dark', surface: 'dark', accent: 'lime' };
+            var prefPrefix = 'devioz_' + scope + '_u' + uid + '_';
+
+            // Aislamiento seguro de claves legacy sin propietario verificado (evita herencia entre usuarios)
+            var legacyKeys = ['devioz_visual_theme', 'devioz_ui_mode', 'devioz_accent_color', 'devioz_theme_override', 'devioz_last_global_wallpaper_key'];
+            var legacyOwner = localStorage.getItem('devioz_legacy_owner_uid');
+            var hasAnyLegacy = legacyKeys.some(function(k) { return localStorage.getItem(k) !== null; });
+            if (hasAnyLegacy && uid !== '0') {
+                if (legacyOwner && legacyOwner === uid) {
+                    legacyKeys.forEach(function(k) {
+                        var v = localStorage.getItem(k);
+                        if (v !== null && localStorage.getItem(prefPrefix + k) === null) {
+                            localStorage.setItem(prefPrefix + k, v);
+                        }
+                        localStorage.removeItem(k);
+                    });
+                    localStorage.removeItem('devioz_legacy_owner_uid');
+                } else {
+                    // Sin evidencia de propiedad: retirar claves legacy para que ningún usuario herede preferencias ajenas
+                    legacyKeys.forEach(function(k) { localStorage.removeItem(k); });
+                    localStorage.removeItem('devioz_legacy_owner_uid');
                 }
-                return fallback;
+            }
+
+            // Migración automática desde claves previas con formato devioz_*_u{uid} (ya pertenecientes a este mismo usuario)
+            if (uid !== '0') {
+                legacyKeys.forEach(function(k) {
+                    var prevScoped = localStorage.getItem(k + '_u' + uid);
+                    if (prevScoped !== null && localStorage.getItem(prefPrefix + k) === null) {
+                        localStorage.setItem(prefPrefix + k, prevScoped);
+                    }
+                    if (prevScoped !== null) localStorage.removeItem(k + '_u' + uid);
+                });
+            }
+
+            var readPref = function(base, fallback) {
+                var val = localStorage.getItem(prefPrefix + base);
+                return val !== null ? val : fallback;
             };
-            var uiMode = readScoped('devioz_ui_mode', 'light');
-            if (uiMode !== 'dark' && uiMode !== 'light') uiMode = 'light';
+
+            var uiMode = readPref('devioz_ui_mode', defaults.surface);
+            if (uiMode !== 'dark' && uiMode !== 'light') uiMode = defaults.surface;
             document.documentElement.setAttribute('data-theme', uiMode);
 
-            var accent = readScoped('devioz_accent_color', 'emerald');
+            var accent = readPref('devioz_accent_color', defaults.accent) || defaults.accent;
             document.documentElement.setAttribute('data-accent', accent);
 
             if (localStorage.getItem('devioz_sidebar_collapsed') === 'true' && window.innerWidth >= 992) {
                 document.documentElement.classList.add('sidebar-collapsed');
             }
-            var savedTheme = readScoped('devioz_visual_theme', 'vibecode');
+            var savedTheme = readPref('devioz_visual_theme', defaults.wallpaper) || defaults.wallpaper;
             document.documentElement.classList.add(savedTheme.indexOf('custom-') === 0 ? 'theme-custom-global' : ('theme-' + savedTheme));
         })();
     </script>
 </head>
-<body data-user-id="<?= (int)(auth()->id() ?? 0) ?>" data-global-wallpaper="<?= e($globalWallpaperUrl) ?>" data-global-wallpaper-key="<?= e($globalWallpaperKey) ?>" data-custom-wallpapers="<?= e(json_encode($customWallpapersMap, JSON_UNESCAPED_SLASHES) ?: '{}') ?>">
+<body data-user-id="<?= (int)(auth()->id() ?? 0) ?>" data-app-scope="<?= e($appScopeKey) ?>" data-global-wallpaper="<?= e($globalWallpaperUrl) ?>" data-global-wallpaper-key="<?= e($globalWallpaperKey) ?>" data-custom-wallpapers="<?= e(json_encode($customWallpapersMap, JSON_UNESCAPED_SLASHES) ?: '{}') ?>">
     <script>
         (function() {
             if (document.documentElement.classList.contains('sidebar-collapsed')) {
                 document.body.classList.add('sidebar-collapsed');
             }
             var uid = document.body.dataset.userId || '0';
-            var suffix = uid !== '0' ? ('_u' + uid) : '';
-            var savedTheme = localStorage.getItem('devioz_visual_theme' + suffix) || localStorage.getItem('devioz_visual_theme') || 'vibecode';
+            var scope = document.body.dataset.appScope || 'root';
+            var defaults = window.DEVIOZ_APPEARANCE_DEFAULTS || { wallpaper: 'corporate-dark', surface: 'dark', accent: 'lime' };
+            var prefPrefix = 'devioz_' + scope + '_u' + uid + '_';
+            var savedTheme = localStorage.getItem(prefPrefix + 'devioz_visual_theme') || defaults.wallpaper;
             var customMap = {};
             try { customMap = JSON.parse(document.body.dataset.customWallpapers || '{}') || {}; } catch (_) {}
             var globalUrl = (document.body.dataset.globalWallpaper || '').trim();
